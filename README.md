@@ -102,7 +102,11 @@ $$\text{Points} = \max\left(150,\ 1000 \times \left(1 - \frac{\text{Temps de ré
 
 ```
 devarena/
-├── server.js                  # Serveur Express + Socket.io : salles, scores, jokers, API admin
+├── server.js                  # Point d'entrée : Express, en-têtes de sécurité, Socket.io
+├── game.js                    # Moteur temps réel : salles, manches, scores, jokers
+├── store.js                   # Données partagées (questions, labs, état de la base)
+├── routes-learning.js         # API des labs commandes et du mode révision
+├── routes-admin.js            # API de l'éditeur admin
 ├── db.js                      # Module PostgreSQL (schéma, seed, parties, top scores)
 ├── questions.json             # Banque de 218 questions (source de vérité)
 ├── commands.json              # 65 labs « tape la commande » (mission, variantes, indice, explication)
@@ -157,7 +161,9 @@ Sans base PostgreSQL, le serveur fonctionne en **mode fichier** (pas de Hall of 
 
 ### 3. Tests
 ```bash
-npm test
+npm test            # les 11 suites
+npm run lint        # ESLint
+npm run test:coverage   # avec mesure de couverture
 ```
 11 suites : validation des questions, des labs et du HTML, cycle de jeu complet, reconnexion joueur, jokers, reconnexion hôte, durcissement, éditeur, labs commandes, récapitulatif de fin de partie, mode révision, sécurité du temps réel.
 

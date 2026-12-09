@@ -182,6 +182,34 @@ const httpOnlyPages = ['public/admin.html', 'public/labs.html', 'public/revision
 });
 
 // 4. Synthèse
+// --- Modules locaux : chacun doit être copié dans l'image Docker (sinon le
+// conteneur plante au démarrage, alors que les tests passent en local) ---
+try {
+  const dockerfile = fs.readFileSync(path.join(__dirname, 'Dockerfile'), 'utf8');
+  const copied = new Set(
+    dockerfile.split('\n')
+      .filter(l => /^COPY\s+(?!--from)/.test(l) && l.includes('server.js'))
+      .flatMap(l => l.trim().split(/\s+/).slice(1, -1))
+  );
+  const seen = new Set();
+  const queue = ['server.js'];
+  while (queue.length) {
+    const file = queue.pop();
+    if (seen.has(file)) continue;
+    seen.add(file);
+    const source = fs.readFileSync(path.join(__dirname, file), 'utf8');
+    for (const m of source.matchAll(/require\('\.\/([\w-]+)(\.js)?'\)/g)) queue.push(`${m[1]}.js`);
+  }
+  const missing = [...seen].filter(f => !copied.has(f));
+  if (missing.length > 0) {
+    errors.push(`Dockerfile : module(s) requis par server.js mais non copiés dans l'image : ${missing.join(', ')}.`);
+  } else {
+    console.log(`   ✓ Dockerfile : les ${seen.size} modules du serveur (${[...seen].join(', ')}) sont copiés dans l'image`);
+  }
+} catch (e) {
+  errors.push(`Vérification du Dockerfile impossible : ${e.message}`);
+}
+
 console.log('\n=============================================');
 if (errors.length === 0) {
   console.log('✅ TOUS LES TESTS SONT AU VERT ! PRÊT POUR LE DÉPLOIEMENT.');

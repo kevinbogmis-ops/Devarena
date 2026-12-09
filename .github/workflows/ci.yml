@@ -21,7 +21,7 @@ permissions:
 
 jobs:
   tests:
-    name: Tests (npm test)
+    name: Lint et tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -30,6 +30,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm run lint
       # Sans PostgreSQL, le serveur passe en mode fichier : c'est le cas testé
       - run: npm test
 

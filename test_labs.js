@@ -62,8 +62,6 @@ const ACCEPTED = {
   39: ['ip addr show'],
   40: ['route -n', 'ip r'],
   41: ['dig example.com MX @1.1.1.1', 'dig @1.1.1.1 -t mx example.com'],
-  42: ['sh ip int br', 'show ip int brief'],
-  43: ['copy run start', 'wr', 'write memory'],
   45: ['aws s3 ls s3://mon-bucket/'],
   // Cisco insensible à la casse
   42: ['sh ip int br', 'show ip int brief', 'SH IP INT BR'],

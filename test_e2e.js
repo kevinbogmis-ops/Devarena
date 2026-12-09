@@ -1,11 +1,10 @@
-const http = require('http');
 const { io: Client } = require('socket.io-client');
 
 console.log('=== [DEVARENA E2E REAL-TIME SOCKET.IO SIMULATION] ===\n');
 
 // 1. Démarrer le serveur sur un port de test dédié
 process.env.PORT = 3099;
-const serverProcess = require('./server.js');
+require("./server.js");
 const SERVER_URL = 'http://localhost:3099';
 
 async function runE2ETest() {
@@ -80,7 +79,6 @@ async function runE2ETest() {
   });
 
   await new Promise(resolve => {
-    let currentQ = null;
 
     player1.on('game:question_started', (q) => {
       console.log(`   ✓ Question #${q.questionNumber} reçue : "${q.question}" [${q.category} / ${q.difficulty}]`);
@@ -88,7 +86,6 @@ async function runE2ETest() {
         throw new Error(`Filtre non respecté ! Reçu ${q.category}/${q.difficulty}, attendu ${FILTER_CATEGORIES}/${FILTER_DIFFICULTIES}`);
       }
       console.log('   ✓ La question respecte le filtre catégorie + niveau');
-      currentQ = q;
 
       // Alice répond immédiatement (option A = index 0)
       setTimeout(() => {

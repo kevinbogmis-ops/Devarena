@@ -69,7 +69,7 @@ async function run() {
   const bank = require('./questions.json');
 
   // --- 1. Un joueur ne peut pas prendre le rôle d'hôte ---
-  const { host, pin, hostToken } = await createRoom();
+  const { host, pin } = await createRoom();
   const alice = await join(pin, 'Alice');
   const mallory = await join(pin, 'Mallory');
   if (!alice.ok || !mallory.ok) throw new Error('Les joueurs n\'ont pas pu rejoindre.');
@@ -190,6 +190,18 @@ async function run() {
   await pause(800);
   if (replies > 10 || replies === 0) throw new Error(`Limite de débit non respectée : ${replies} réponses sur 40 messages.`);
   console.log(`12. ✓ Limite de débit : ${replies} messages traités sur 40 envoyés en rafale`);
+
+  // En-têtes HTTP : pas d'iframe, pas de script étranger, pas de signature Express
+  const page = await fetch(`${SERVER_URL}/admin.html`);
+  const csp = page.headers.get('content-security-policy') || '';
+  if (!/script-src 'self'(;|$)/.test(csp) || !csp.includes("frame-ancestors 'none'")) throw new Error(`CSP absente ou trop permissive : ${csp}`);
+  if (page.headers.get('x-frame-options') !== 'DENY' || page.headers.get('x-content-type-options') !== 'nosniff') {
+    throw new Error('En-têtes X-Frame-Options / nosniff manquants.');
+  }
+  if (page.headers.get('x-powered-by')) throw new Error('L\'en-tête x-powered-by révèle encore Express.');
+  const api = await fetch(`${SERVER_URL}/health`);
+  if (!api.headers.get('content-security-policy')) throw new Error('Les réponses API n\'ont pas les en-têtes de sécurité.');
+  console.log('13. ✓ En-têtes de sécurité : CSP sans script étranger, pas d\'iframe, nosniff, pas de x-powered-by');
 
   console.log('\n✅ SÉCURITÉ TEMPS RÉEL VALIDÉE : HÔTE ET JOUEURS PROTÉGÉS, SERVEUR ROBUSTE !');
   clearTimeout(watchdog);

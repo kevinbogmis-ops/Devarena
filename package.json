@@ -8,7 +8,9 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "test": "node test_validation.js && node test_e2e.js && node test_reconnect.js && node test_jokers.js && node test_host_reconnect.js && node test_hardening.js && node test_admin.js && node test_labs.js && node test_recap.js && node test_revision.js && node test_security.js",
-    "test:db": "node test_pg_persistence.js"
+    "test:db": "node test_pg_persistence.js",
+    "lint": "eslint .",
+    "test:coverage": "node --test --test-concurrency=1 --experimental-test-coverage --test-coverage-exclude=test_*.js --test-coverage-exclude=public/** test_validation.js test_e2e.js test_reconnect.js test_jokers.js test_host_reconnect.js test_hardening.js test_admin.js test_labs.js test_recap.js test_revision.js test_security.js"
   },
   "keywords": [
     "quiz",
@@ -31,6 +33,9 @@
     "socket.io": "^4.7.5"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
     "socket.io-client": "^4.8.3"
   }
 }
