@@ -1952,3 +1952,50 @@ body.under-ddos {
 
 .admin-lab-try-result.is-ok { color: var(--color-d); }
 .admin-lab-try-result.is-ko { color: var(--color-a); }
+
+/* ==========================================================================
+   MANCHES « TAPE LA COMMANDE » (partie multijoueur)
+   ========================================================================== */
+.command-banner {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border: 1px dashed var(--color-d);
+  border-radius: var(--radius-sm);
+  color: var(--color-d);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.command-box { margin-top: 4px; }
+.command-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  background-color: var(--bg-panel-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+}
+.command-input-row:focus-within { border-color: var(--color-d); }
+.command-prompt { color: var(--color-d); font-family: var(--font-mono); font-weight: 700; }
+.command-input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 0;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  color: var(--text-main);
+  font-family: var(--font-mono);
+  font-size: 1rem;
+}
+.command-feedback { min-height: 1.4em; margin-top: 8px; font-size: 0.85rem; color: var(--text-muted); }
+.command-feedback-wrong { color: var(--color-a); font-weight: 600; }
+.command-hint {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-left: 3px solid var(--color-c);
+  color: var(--color-c);
+  font-size: 0.85rem;
+  background-color: var(--bg-panel);
+}

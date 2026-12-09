@@ -64,6 +64,20 @@ Cette énergie se dépense en jokers, **pendant une question et avant d'avoir r�
 
 ---
 
+## ⌨️ Manches commande en partie
+
+Dans le lobby, l'hôte choisit **« Manches commande »** (aucune, 2, 5 ou 10). Ces missions (les mêmes que les [labs](#️-labs-commandes-dans-le-navigateur)) sont **mélangées aux questions** du quiz, selon les catégories et niveaux filtrés.
+
+- **Sur l'écran de l'hôte** : la mission s'affiche, sans options. Sur le téléphone : un terminal où taper la commande. Variantes acceptées comme dans les labs (options dans le désordre, formes longues, `sudo`...).
+- **Points** : même formule que le quiz (plus vite = plus de points, plancher 150, bonus de série), moins **75 pts par essai raté**. Temps de réponse : Débutant 40 s, Intermédiaire 50 s, Avancé 60 s, Expert 75 s.
+- **8 essais maximum** par manche, puis plus de réponse possible (impossible de deviner par force brute). Un essai raté indique si le bon outil ou la bonne sous-commande a été trouvé.
+- **Indice à mi-temps**, bouton **« Passer »** (deux clics). La manche se termine dès que tous les joueurs ont réussi ou passé.
+- **Jokers** : `--fifty` est refusé (pas d'options) ; `rot13 --attack` chiffre la mission de la cible ; les autres jokers fonctionnent normalement.
+- **Récapitulatif de fin de partie** : pour chaque commande ratée, ta dernière tentative, la commande attendue et l'explication.
+- La solution n'est jamais envoyée avant la fin de la manche (anti-triche, vérifié par un test).
+
+---
+
 ## 🧮 Calcul des points
 
 Le score est calculé **côté serveur** : les questions sont envoyées aux joueurs **sans la bonne réponse** (anti-triche).
@@ -89,6 +103,7 @@ $$\text{Points} = \max\left(150,\ 1000 \times \left(1 - \frac{\text{Temps de ré
 - **Partie protégée** : seul l'écran Host (authentifié par un jeton secret, pas par le PIN que tout le monde connaît) peut lancer, enchaîner ou arrêter la partie ; les messages mal formés sont ignorés sans faire tomber le serveur, et le nombre de salles, de joueurs et de messages par seconde est plafonné.
 - **Contrôle du Host** : arrêt de partie à tout moment, retour au lobby avec les mêmes joueurs pour relancer.
 - **Éditeur de questions** : interface d'administration protégée par token (voir plus bas).
+- **Manches « tape la commande » en partie** : l'hôte mélange des missions aux questions ; chaque joueur tape la commande sur son téléphone, plus vite = plus de points (voir [Manches commande](#️-manches-commande-en-partie)).
 - **Mode révision** : quiz solo sur les 218 questions, sans hôte ni chrono ; les questions ratées reviennent jusqu'à ce qu'elles soient réussies, y compris celles ratées en partie multijoueur (voir [Mode révision](#-mode-révision-quiz-solo)).
 - **Labs commandes** : entraînement solo dans un terminal simulé, directement dans le navigateur et sur mobile : une mission, tu tapes la commande (voir [Labs commandes](#️-labs-commandes-dans-le-navigateur)).
 - **Labs pratiques** : terminal Docker reproductible avec DSOXLab pour pratiquer Terraform, Docker, Linux… sur de vrais systèmes (voir [Labs pratiques](#-labs-pratiques-dsoxlab)).
@@ -161,11 +176,11 @@ Sans base PostgreSQL, le serveur fonctionne en **mode fichier** (pas de Hall of 
 
 ### 3. Tests
 ```bash
-npm test            # les 11 suites
+npm test            # les 12 suites
 npm run lint        # ESLint
 npm run test:coverage   # avec mesure de couverture
 ```
-11 suites : validation des questions, des labs et du HTML, cycle de jeu complet, reconnexion joueur, jokers, reconnexion hôte, durcissement, éditeur, labs commandes, récapitulatif de fin de partie, mode révision, sécurité du temps réel.
+12 suites : validation des questions, des labs et du HTML, cycle de jeu complet, reconnexion joueur, jokers, reconnexion hôte, durcissement, éditeur, labs commandes, récapitulatif de fin de partie, mode révision, sécurité du temps réel, manches commande.
 
 Les mêmes tests tournent automatiquement sur GitHub Actions à chaque push (avec l'audit de sécurité des dépendances et le build de l'image Docker), ainsi que chaque lundi pour repérer les nouvelles failles publiées.
 

@@ -124,6 +124,15 @@
               <option value="50">50 questions (Marathon)</option>
             </select>
           </label>
+          <label style="font-size: 0.9rem; color: var(--text-muted);" title="Des missions « tape la commande » mélangées aux questions : les joueurs saisissent la commande sur leur téléphone">
+            ⌨️ Manches commande :
+            <select id="select-command-count" class="input-field" style="width: auto; padding: 6px 12px; margin-left: 8px; font-size: 0.9rem;">
+              <option value="0" selected>Aucune (quiz seul)</option>
+              <option value="2">2 manches</option>
+              <option value="5">5 manches</option>
+              <option value="10">10 manches</option>
+            </select>
+          </label>
         </div>
 
         <!-- Bouton Démarrer -->
@@ -185,6 +194,10 @@
           </div>
         </div>
 
+        <div id="host-command-banner" class="command-banner" style="display: none;">
+          ⌨️ MANCHE COMMANDE : tape la commande sur ton téléphone ! <span id="host-command-hint"></span>
+        </div>
+
         <h2 id="q-text" class="question-text">
           Chargement de la question...
         </h2>
@@ -198,7 +211,7 @@
       </div>
 
       <!-- Grille des 4 Réponses -->
-      <div class="answer-grid">
+      <div id="host-answer-grid" class="answer-grid">
         
         <div id="host-ans-a" class="key-btn key-a">
           <span class="key-badge">A</span>

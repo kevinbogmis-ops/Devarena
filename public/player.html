@@ -151,8 +151,26 @@
     <!-- Barre de jokers -->
     <div id="player-jokers-bar" class="jokers-bar"></div>
 
+    <!-- Manche « tape la commande » : saisie au clavier à la place des 4 touches -->
+    <div id="player-command-box" class="command-box" style="display: none;">
+      <form id="player-command-form" autocomplete="off">
+        <div class="command-input-row">
+          <span class="command-prompt">$</span>
+          <input id="player-command-input" class="command-input" type="text" inputmode="text"
+                 autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"
+                 maxlength="300" placeholder="tape la commande..." aria-label="Commande à taper">
+        </div>
+        <button id="player-command-submit" type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;">↵ Exécuter</button>
+      </form>
+      <div id="player-command-feedback" class="command-feedback" role="status" aria-live="polite"></div>
+      <div id="player-command-hint" class="command-hint" style="display: none;"></div>
+      <div style="text-align: center; margin-top: 10px;">
+        <button id="player-command-skip" type="button" class="btn-abort">⏭ Passer cette manche</button>
+      </div>
+    </div>
+
     <!-- Grille 4 touches de réponse -->
-    <div class="player-grid-mobile">
+    <div id="player-answer-grid" class="player-grid-mobile">
       
       <!-- Touche A -->
       <button id="player-btn-a" class="key-btn key-a">
@@ -180,7 +198,7 @@
 
     </div>
 
-    <div style="text-align: center; color: var(--text-muted); font-size: 0.75rem; margin-top: 4px;">
+    <div id="player-answer-help" style="text-align: center; color: var(--text-muted); font-size: 0.75rem; margin-top: 4px;">
       Appuyez sur la touche correspondante
     </div>
 

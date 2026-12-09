@@ -36,6 +36,19 @@ const playerCodeBox = document.getElementById('player-code-box');
 const playerTimerText = document.getElementById('player-timer-text');
 const playerTimerBar = document.getElementById('player-timer-bar');
 
+// Manche « tape la commande » (saisie au clavier à la place des 4 touches)
+const answerGrid = document.getElementById('player-answer-grid');
+const answerHelp = document.getElementById('player-answer-help');
+const commandBox = document.getElementById('player-command-box');
+const commandForm = document.getElementById('player-command-form');
+const commandInput = document.getElementById('player-command-input');
+const commandSubmit = document.getElementById('player-command-submit');
+const commandFeedback = document.getElementById('player-command-feedback');
+const commandHintBox = document.getElementById('player-command-hint');
+const commandSkip = document.getElementById('player-command-skip');
+let playerIsCommand = false;
+let commandHintText = '';
+
 const btnAnsA = document.getElementById('player-btn-a');
 const btnAnsB = document.getElementById('player-btn-b');
 const btnAnsC = document.getElementById('player-btn-c');
@@ -238,6 +251,12 @@ socket.on('joker:attacked', ({ type, from, duration, amount }) => {
 
   } else if (type === 'rot13') {
     showBanner(`🕵️ ${from} a chiffré tes réponses ! Déchiffrement en cours...`);
+    if (playerIsCommand && playerQuestionText) {
+      const mission = playerQuestionText.textContent;
+      playerQuestionText.textContent = rot13(mission);
+      setTimeout(() => { playerQuestionText.textContent = mission; }, duration || 5000);
+      return;
+    }
     const originals = [];
     playerButtons.forEach((btn, i) => {
       const span = btn.querySelector('.key-text');
@@ -480,9 +499,17 @@ socket.on('game:question_started', (q) => {
   if (playerHeaderScore) playerHeaderScore.textContent = `${myScore} pts`;
   if (playerHeaderStreak) playerHeaderStreak.textContent = myStreak > 1 ? `🔥 x${myStreak}` : '';
 
+  // Manche commande : champ de saisie à la place des 4 touches
+  playerIsCommand = q.type === 'command';
+  commandHintText = playerIsCommand ? (q.hint || '') : '';
+  if (answerGrid) answerGrid.style.display = playerIsCommand ? 'none' : '';
+  if (answerHelp) answerHelp.style.display = playerIsCommand ? 'none' : '';
+  if (commandBox) commandBox.style.display = playerIsCommand ? 'block' : 'none';
+  if (playerIsCommand) resetCommandBox();
+
   // Affichage de la question et des métadonnées (machine à écrire, sauf reconnexion)
   if (playerQuestionText) {
-    if (window.fx && typeof q.remainingSec !== 'number') {
+    if (window.fx && typeof q.remainingSec !== 'number' && !playerIsCommand) {
       window.fx.typewriter(playerQuestionText, q.question, 550);
     } else {
       playerQuestionText.textContent = q.question;
@@ -531,6 +558,7 @@ socket.on('game:question_started', (q) => {
 // Décompte du chronomètre côté joueur
 socket.on('game:timer_tick', ({ remainingSec }) => {
   if (playerTimerText) playerTimerText.textContent = `⏱️ ${remainingSec}s`;
+  revealCommandHintIfDue(remainingSec);
 
   // Écran d'attente après réponse : afficher le temps max avant la révélation
   const answeredTimer = document.getElementById('answered-timer');
@@ -552,6 +580,82 @@ socket.on('game:timer_tick', ({ remainingSec }) => {
     } else if (remainingSec <= 10) {
       playerTimerBar.style.backgroundColor = 'var(--color-c)';
     }
+  }
+});
+
+// --- Manche « tape la commande » ---
+function resetCommandBox() {
+  if (commandInput) { commandInput.value = ''; commandInput.disabled = false; }
+  if (commandSubmit) commandSubmit.disabled = false;
+  if (commandFeedback) { commandFeedback.textContent = ''; commandFeedback.className = 'command-feedback'; }
+  if (commandHintBox) { commandHintBox.style.display = 'none'; commandHintBox.textContent = ''; }
+  if (commandSkip) { commandSkip.classList.remove('is-armed'); commandSkip.textContent = '⏭ Passer cette manche'; }
+  // Pas d'autofocus sur écran tactile : le clavier masquerait la mission
+  if (commandInput && window.matchMedia && !window.matchMedia('(pointer: coarse)').matches) commandInput.focus();
+}
+
+// L'indice n'apparaît qu'à mi-temps
+function revealCommandHintIfDue(remainingSec) {
+  if (playerIsCommand && commandHintText && commandHintBox && remainingSec <= playerMaxTime / 2) {
+    commandHintBox.textContent = `💡 ${commandHintText}`;
+    commandHintBox.style.display = 'block';
+  }
+}
+
+if (commandForm) {
+  commandForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const answer = (commandInput.value || '').trim();
+    if (!answer || hasAnsweredThisQuestion) return;
+    commandSubmit.disabled = true; // réactivé à la réponse du serveur
+    socket.emit('player:submit_command', { pin: myRoomPin, answer });
+  });
+}
+
+if (commandSkip) {
+  commandSkip.addEventListener('click', () => {
+    if (hasAnsweredThisQuestion) return;
+    // Deux clics : évite de passer la manche d'un faux mouvement
+    if (!commandSkip.classList.contains('is-armed')) {
+      commandSkip.classList.add('is-armed');
+      commandSkip.textContent = '⚠ Sûr ? Clique encore pour passer';
+      return;
+    }
+    hasAnsweredThisQuestion = true;
+    closeJokerConfirm();
+    socket.emit('player:skip_command', { pin: myRoomPin });
+    switchView('answered');
+  });
+}
+
+const COMMAND_NEAR_MESSAGES = {
+  subcommand: 'Presque ! Le bon outil et la bonne sous-commande : vérifie les options.',
+  command: 'Le bon outil, mais pas la bonne sous-commande.'
+};
+
+socket.on('player:command_result', ({ correct, near, attemptsLeft, invalid }) => {
+  if (correct) {
+    hasAnsweredThisQuestion = true;
+    closeJokerConfirm();
+    window.soundManager.playLock();
+    switchView('answered');
+    return;
+  }
+  window.soundManager.playWrong();
+  if (commandSubmit) commandSubmit.disabled = false;
+  if (commandFeedback) {
+    const base = invalid ? 'Commande vide ou trop longue.' : (COMMAND_NEAR_MESSAGES[near] || "Ce n'est pas ça.");
+    commandFeedback.textContent = attemptsLeft > 0
+      ? `✘ ${base} (${attemptsLeft} essai${attemptsLeft > 1 ? 's' : ''} restant${attemptsLeft > 1 ? 's' : ''})`
+      : '✘ Plus d\'essais pour cette manche.';
+    commandFeedback.className = 'command-feedback command-feedback-wrong';
+  }
+  if (attemptsLeft <= 0) {
+    hasAnsweredThisQuestion = true;
+    closeJokerConfirm();
+    switchView('answered');
+  } else if (commandInput) {
+    commandInput.select();
   }
 });
 
@@ -621,9 +725,13 @@ socket.on('player:round_result', (result) => {
 
   // Affichage de la solution validée et de l'explication technique
   if (playerCorrectAnswerText) {
-    const letter = result.correctOptionLetter || ['A', 'B', 'C', 'D'][result.correctIndex || 0];
     const text = result.correctAnswerText || '';
-    playerCorrectAnswerText.textContent = `[${letter}] ${text}`;
+    if (result.type === 'command') {
+      playerCorrectAnswerText.textContent = `$ ${text}`;
+    } else {
+      const letter = result.correctOptionLetter || ['A', 'B', 'C', 'D'][result.correctIndex || 0];
+      playerCorrectAnswerText.textContent = `[${letter}] ${text}`;
+    }
   }
 
   if (playerExplanationText) {
@@ -698,8 +806,8 @@ socket.on('player:game_recap', ({ totalQuestions, mistakes }) => {
         </div>
         <div class="recap-question">${escapeHtmlCommon(m.question)}</div>
         ${m.codeSnippet ? `<pre class="recap-code">${escapeHtmlCommon(m.codeSnippet)}</pre>` : ''}
-        <div class="recap-answer recap-wrong">${m.yourAnswer !== null ? `✘ Ta réponse : ${escapeHtmlCommon(m.yourAnswer)}` : '⏱ Pas de réponse à temps'}</div>
-        <div class="recap-answer recap-right">✔ Bonne réponse : ${escapeHtmlCommon(m.correctAnswer)}</div>
+        <div class="recap-answer recap-wrong">${m.yourAnswer !== null ? `✘ ${m.type === 'command' ? 'Ta commande' : 'Ta réponse'} : ${escapeHtmlCommon(m.yourAnswer)}` : (m.type === 'command' ? '⏱ Pas de commande validée' : '⏱ Pas de réponse à temps')}</div>
+        <div class="recap-answer recap-right">✔ ${m.type === 'command' ? 'Commande attendue' : 'Bonne réponse'} : ${escapeHtmlCommon(m.correctAnswer)}</div>
         ${m.explanation ? `<div class="recap-explanation">${formatExplanationHtml(m.explanation)}</div>` : ''}
       </div>`).join('');
   }

@@ -18,6 +18,11 @@ const playerCountBadge = document.getElementById('player-count-badge');
 const playerGrid = document.getElementById('player-lobby-grid');
 const startBtn = document.getElementById('btn-start-game');
 const questionCountSelect = document.getElementById('select-question-count');
+const commandCountSelect = document.getElementById('select-command-count');
+const hostAnswerGrid = document.getElementById('host-answer-grid');
+const hostCommandBanner = document.getElementById('host-command-banner');
+const hostCommandHint = document.getElementById('host-command-hint');
+let hostCommandHintText = ''; // indice de la manche commande en cours, affiché à mi-temps
 
 // Question View elements
 const qCategoryBadge = document.getElementById('q-category-badge');
@@ -385,6 +390,7 @@ if (startBtn) {
     socket.emit('host:start_game', {
       pin: currentRoomPin,
       questionCount: count,
+      commandCount: commandCountSelect ? commandCountSelect.value : 0,
       shuffle: true,
       categories: [...selectedCategories],
       difficulties: [...selectedDifficulties]
@@ -452,8 +458,15 @@ socket.on('game:question_started', (q) => {
     }
   }
 
+  // Manche commande : pas d'options, la mission se joue au téléphone
+  const isCommand = q.type === 'command';
+  if (hostAnswerGrid) hostAnswerGrid.style.display = isCommand ? 'none' : '';
+  if (hostCommandBanner) hostCommandBanner.style.display = isCommand ? 'block' : 'none';
+  if (hostCommandHint) hostCommandHint.textContent = '';
+  hostCommandHintText = isCommand ? (q.hint || '') : '';
+
   // Options
-  q.options.forEach((optText, idx) => {
+  (q.options || []).forEach((optText, idx) => {
     const textSpan = hostAnswerButtons[idx].querySelector('.key-text');
     if (textSpan) textSpan.textContent = optText;
   });
@@ -475,6 +488,9 @@ socket.on('game:question_started', (q) => {
 
 // Ticks de chronomètre
 socket.on('game:timer_tick', ({ remainingSec }) => {
+  if (hostCommandHintText && hostCommandHint && remainingSec <= currentMaxTime / 2) {
+    hostCommandHint.textContent = `💡 ${hostCommandHintText}`;
+  }
   if (timerText) {
     timerText.textContent = remainingSec;
     timerText.classList.toggle('danger', remainingSec <= 5);
@@ -515,14 +531,17 @@ socket.on('host:joker_event', ({ from, icon, jokerName, target }) => {
 });
 
 // 5. Fin du round & Révélation
-socket.on('game:round_ended', ({ correctIndex, correctAnswerText, explanation, leaderboard, isLastQuestion }) => {
+socket.on('game:round_ended', ({ type, correctIndex, correctAnswerText, solvedCount, explanation, leaderboard, isLastQuestion }) => {
   switchView('result');
 
   // Mettre en évidence la bonne réponse : lettre ET texte (les options ne sont plus à l'écran)
   if (resExplanation) {
+    const answerLine = type === 'command'
+      ? `✓ Commande attendue : <code>${escapeHtml(correctAnswerText || '')}</code> <small>(${solvedCount || 0} réussite${solvedCount > 1 ? 's' : ''})</small>`
+      : `✓ Bonne réponse : [${['A', 'B', 'C', 'D'][correctIndex]}] ${escapeHtml(correctAnswerText || '')}`;
     resExplanation.innerHTML = `
       <div style="margin-bottom: 8px; font-size: 1.15rem; line-height: 1.4;">
-        <strong style="color: var(--color-d);">✓ Bonne réponse : [${['A', 'B', 'C', 'D'][correctIndex]}] ${escapeHtml(correctAnswerText || '')}</strong>
+        <strong style="color: var(--color-d);">${answerLine}</strong>
       </div>
       <div class="explanation-text explanation-host">${formatExplanationHtml(explanation)}</div>
     `;

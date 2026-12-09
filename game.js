@@ -3,8 +3,10 @@
 const crypto = require('crypto');
 const db = require('./db');
 const store = require('./store');
+const commandLabs = require('./command-labs');
 
 const allQuestions = store.questions;
+const allLabs = store.labs;
 let io = null;
 
 // Paramètres de nettoyage des salles en mémoire (surchargeable pour les tests)
@@ -70,6 +72,72 @@ function closeRoom(pin, message) {
   delete rooms[pin];
 }
 
+// Manches « tape la commande » : temps selon le niveau (taper prend plus de temps
+// que cliquer), nombre d'essais limité (empêche de deviner par force brute) et
+// pénalité par essai raté (la réussite rapporte au moins le plancher de 150 pts)
+const COMMAND_TIME_LIMITS = { 'Débutant': 40, 'Intermédiaire': 50, 'Avancé': 60, 'Expert': 75 };
+const COMMAND_MAX_ATTEMPTS = 8;
+const COMMAND_WRONG_PENALTY = 75;
+const COMMAND_POINTS_FLOOR = 150;
+
+// Enregistre la réponse définitive d'un joueur (quiz ou commande) : points, série,
+// énergie ⚡, jokers consommés, compteur de l'hôte, et clôture anticipée si tous ont fini.
+function registerAnswer(pin, room, player, { answerIndex, isCorrect, timeTakenMs, penalty = 0 }) {
+  let points;
+
+  if (isCorrect) {
+    // Formule Kahoot! optimisée : 1000 * (1 - (temps / temps_max)) avec plancher à 150 pts
+    const timeRatio = Math.min(1, Math.max(0, timeTakenMs / (room.questionTimeLimit * 1000)));
+    const basePoints = Math.round(1000 * (1 - timeRatio)) - penalty;
+
+    // Bonus de streak (+50 pts par bonne réponse consécutive après la première, max 250)
+    const streakBonus = player.streak > 0 ? Math.min(250, player.streak * 50) : 0;
+    points = Math.max(COMMAND_POINTS_FLOOR, basePoints) + streakBonus;
+
+    // Joker sudo boost : la réponse vaut le double
+    if (player.boostActive) {
+      points *= 2;
+    }
+
+    player.streak += 1;
+    player.totalCorrect += 1;
+
+    // Gain d'énergie ⚡ : 10 × multiplicateur de streak (plafonné à x3, jauge max 100)
+    player.energy = Math.min(ENERGY_MAX, player.energy + energyGain(player.streak));
+  } else {
+    // Joker try/catch : la série survit à une mauvaise réponse
+    if (!player.shieldActive) {
+      player.streak = 0;
+    }
+    points = 0;
+  }
+
+  // Les effets boost et bouclier sont consommés par la réponse
+  player.boostActive = false;
+  player.shieldActive = false;
+
+  player.score += points;
+  player.lastPoints = points;
+
+  room.answers[player.id] = { answerIndex, timeTakenMs, points, isCorrect };
+
+  // Accusé de réception immédiat au joueur
+  io.to(player.id).emit('player:answer_acknowledged', { answerIndex, receivedAt: Date.now() });
+
+  const connectedPlayers = getConnectedPlayers(room);
+  const answeredCount = connectedPlayers.filter(p => room.answers[p.id] !== undefined).length;
+  const totalPlayers = connectedPlayers.length;
+
+  // Mise à jour du compteur pour l'hôte
+  io.to(`host:${pin}`).emit('host:player_answered_count', { answeredCount, totalPlayers });
+
+  // Si tous les joueurs connectés ont répondu, fin immédiate de la question
+  if (answeredCount >= totalPlayers && totalPlayers > 0) {
+    console.log(`[Room ${pin}] Tous les joueurs connectés (${answeredCount}/${totalPlayers}) ont répondu. Clôture anticipée.`);
+    endQuestionRound(pin);
+  }
+}
+
 // Question telle qu'envoyée aux clients : SANS la bonne réponse ni l'explication
 function buildQuestionPayload(room) {
   const currentQ = room.questions[room.currentQuestionIndex];
@@ -78,9 +146,12 @@ function buildQuestionPayload(room) {
     totalQuestions: room.questions.length,
     category: currentQ.category,
     difficulty: currentQ.difficulty,
+    type: currentQ.type || 'quiz',
     question: currentQ.question,
     codeSnippet: currentQ.codeSnippet,
-    options: currentQ.options,
+    options: currentQ.options || [],
+    // Indice d'une manche commande : le client ne l'affiche qu'à mi-temps
+    hint: currentQ.type === 'command' ? currentQ.hint : undefined,
     timeLimit: room.questionTimeLimit
   };
 }
@@ -116,9 +187,29 @@ function getQuestionCatalog() {
   return matrix;
 }
 
+// Un lab « tape la commande » devient une manche : la solution reste dans l'objet
+// serveur (champ lab / solution), jamais dans les payloads envoyés aux clients
+function labToRound(lab) {
+  return {
+    type: 'command',
+    id: null,
+    labId: lab.id,
+    lab,
+    category: lab.category,
+    difficulty: lab.difficulty,
+    question: lab.mission,
+    codeSnippet: lab.context || null,
+    options: [],
+    hint: lab.hint,
+    solution: lab.solution,
+    explanation: lab.explanation,
+    timeLimit: COMMAND_TIME_LIMITS[lab.difficulty] || 50
+  };
+}
+
 // Helper: Filtrer la banque selon les catégories et niveaux choisis (tableaux vides = tout)
-function filterQuestions(categories, difficulties) {
-  let pool = allQuestions;
+function filterQuestions(categories, difficulties, source = allQuestions) {
+  let pool = source;
   if (Array.isArray(categories) && categories.length > 0) {
     pool = pool.filter(q => categories.includes(q.category));
   }
@@ -242,10 +333,13 @@ function buildRoundEndedPayload(room) {
     if (ans.answerIndex >= 0 && ans.answerIndex < 4) optionStats[ans.answerIndex]++;
   });
   const leaderboard = buildLeaderboard(room);
+  const isCommand = currentQ.type === 'command';
   return {
-    correctIndex: currentQ.correctIndex,
+    type: currentQ.type || 'quiz',
+    correctIndex: isCommand ? -1 : currentQ.correctIndex,
     // Texte de la bonne réponse : sur le grand écran, les options ont déjà disparu
-    correctAnswerText: currentQ.options[currentQ.correctIndex],
+    correctAnswerText: isCommand ? currentQ.solution : currentQ.options[currentQ.correctIndex],
+    solvedCount: Object.values(room.answers).filter(a => a.isCorrect).length,
     explanation: currentQ.explanation,
     optionStats,
     leaderboard: leaderboard.slice(0, 5),
@@ -502,7 +596,9 @@ function onConnection(socket) {
       shieldActive: false,
       boostActive: false,
       attackedUntil: {},
-      mistakes: []          // questions ratées, renvoyées au joueur en fin de partie
+      mistakes: [],         // questions ratées, renvoyées au joueur en fin de partie
+      commandAttempts: 0,   // essais ratés sur la manche commande en cours
+      lastWrongCommand: null
     };
 
     socket.join(`room:${cleanPin}`);
@@ -573,7 +669,7 @@ function onConnection(socket) {
   }
 
   // --- 3. DÉMARRAGE DU JEU PAR L'HÔTE ---
-  on('host:start_game', ({ pin, questionCount = 10, shuffle = true, categories = [], difficulties = [] }) => {
+  on('host:start_game', ({ pin, questionCount = 10, commandCount = 0, shuffle = true, categories = [], difficulties = [] }) => {
     const cleanPin = cleanPinOf(pin);
     const room = getHostedRoom(socket, cleanPin);
 
@@ -601,17 +697,25 @@ function onConnection(socket) {
 
     // Filtrage par catégories et niveaux choisis par l'hôte (vide = tout)
     const filteredPool = filterQuestions(categories, difficulties);
-    if (filteredPool.length === 0) {
+    const labPool = filterQuestions(categories, difficulties, allLabs);
+    const wantedCommands = Math.min(50, Math.max(0, parseInt(commandCount, 10) || 0));
+    if (filteredPool.length === 0 && (wantedCommands === 0 || labPool.length === 0)) {
       socket.emit('error_message', {
         message: '⚠️ Aucune question ne correspond aux filtres choisis. Élargissez la sélection de catégories ou de niveaux.'
       });
       return;
     }
 
-    // Préparation de la liste des questions
-    let selectedQuestions = shuffle ? shuffleArray(filteredPool) : [...filteredPool];
-    const count = Math.min(Math.max(1, parseInt(questionCount, 10) || 10), selectedQuestions.length);
-    room.questions = selectedQuestions.slice(0, count);
+    // Préparation de la liste : quiz et manches commande mélangés. Si le filtre
+    // contient moins de quiz que demandé, les manches commande comblent le reste.
+    const total = Math.max(1, parseInt(questionCount, 10) || 10);
+    const commandsWanted = Math.min(Math.max(wantedCommands, total - filteredPool.length), labPool.length, total);
+    const quizCount = Math.min(total - commandsWanted, filteredPool.length);
+    // shuffle:false (tests) conserve l'ordre des fichiers : quiz d'abord, puis commandes
+    const ordered = list => (shuffle ? shuffleArray(list) : [...list]);
+    const quizPart = ordered(filteredPool).slice(0, quizCount);
+    const commandPart = ordered(labPool).slice(0, commandsWanted).map(labToRound);
+    room.questions = shuffle ? shuffleArray([...quizPart, ...commandPart]) : [...quizPart, ...commandPart];
     room.currentQuestionIndex = -1;
     room.state = 'STARTING';
     Object.values(room.players).forEach(p => { p.mistakes = []; });
@@ -701,76 +805,71 @@ function onConnection(socket) {
       return;
     }
 
-    const now = Date.now();
-    const timeTakenMs = Math.max(50, now - room.questionStartTime);
-    const maxTimeMs = room.questionTimeLimit * 1000;
     const currentQ = room.questions[room.currentQuestionIndex];
+    // Les manches « commande » se jouent avec player:submit_command
+    if (currentQ.type === 'command') return;
 
-    const isCorrect = answerIndex === currentQ.correctIndex;
-    let points;
+    registerAnswer(pin, room, player, {
+      answerIndex,
+      isCorrect: answerIndex === currentQ.correctIndex,
+      timeTakenMs: Math.max(50, Date.now() - room.questionStartTime)
+    });
+  });
 
-    if (isCorrect) {
-      // Formule Kahoot! optimisée : 1000 * (1 - (temps / temps_max)) avec plancher à 150 pts
-      const timeRatio = Math.min(1, Math.max(0, timeTakenMs / maxTimeMs));
-      const basePoints = Math.round(1000 * (1 - timeRatio));
+  // --- 4ter. MANCHE « TAPE LA COMMANDE » : essai, abandon ---
+  on('player:submit_command', ({ pin: rawPin, answer }) => {
+    const pin = cleanPinOf(rawPin);
+    const room = rooms[pin];
+    if (!room || room.state !== 'QUESTION') return;
+    const player = room.players[socket.id];
+    const currentQ = room.questions[room.currentQuestionIndex];
+    if (!player || currentQ.type !== 'command' || room.answers[socket.id] !== undefined) return;
 
-      // Bonus de streak (+50 pts par bonne réponse consécutive après la première, max 250)
-      const streakBonus = player.streak > 0 ? Math.min(250, player.streak * 50) : 0;
-      points = Math.max(150, basePoints) + streakBonus;
-
-      // Joker sudo boost : la réponse vaut le double
-      if (player.boostActive) {
-        points *= 2;
-      }
-
-      player.streak += 1;
-      player.totalCorrect += 1;
-
-      // Gain d'énergie ⚡ : 10 × multiplicateur de streak (plafonné à x3, jauge max 100)
-      player.energy = Math.min(ENERGY_MAX, player.energy + energyGain(player.streak));
-    } else {
-      // Joker try/catch : la série survit à une mauvaise réponse
-      if (!player.shieldActive) {
-        player.streak = 0;
-      }
-      points = 0;
+    if (typeof answer !== 'string' || !answer.trim() || answer.length > commandLabs.MAX_ANSWER_LENGTH) {
+      socket.emit('player:command_result', {
+        correct: false, invalid: true, attemptsLeft: COMMAND_MAX_ATTEMPTS - player.commandAttempts
+      });
+      return;
     }
 
-    // Les effets boost et bouclier sont consommés par la réponse
-    player.boostActive = false;
-    player.shieldActive = false;
-
-    player.score += points;
-    player.lastPoints = points;
-
-    room.answers[socket.id] = {
-      answerIndex,
-      timeTakenMs,
-      points,
-      isCorrect
-    };
-
-    // Accusé de réception immédiat au joueur
-    socket.emit('player:answer_acknowledged', {
-      answerIndex,
-      receivedAt: now
-    });
-
-    const connectedPlayers = getConnectedPlayers(room);
-    const answeredCount = connectedPlayers.filter(p => room.answers[p.id] !== undefined).length;
-    const totalPlayers = connectedPlayers.length;
-
-    // Mise à jour du compteur pour l'hôte
-    io.to(`host:${pin}`).emit('host:player_answered_count', {
-      answeredCount,
-      totalPlayers
-    });
-
-    // Si tous les joueurs connectés ont répondu, fin immédiate de la question
-    if (answeredCount >= totalPlayers && totalPlayers > 0) {
-      console.log(`[Room ${pin}] Tous les joueurs connectés (${answeredCount}/${totalPlayers}) ont répondu. Clôture anticipée.`);
-      endQuestionRound(pin);
+    const timeTakenMs = Math.max(50, Date.now() - room.questionStartTime);
+    if (commandLabs.isAccepted(currentQ.lab, answer)) {
+      registerAnswer(pin, room, player, {
+        answerIndex: -1,
+        isCorrect: true,
+        timeTakenMs,
+        penalty: COMMAND_WRONG_PENALTY * player.commandAttempts
+      });
+      socket.emit('player:command_result', { correct: true });
+      return;
     }
+
+    player.commandAttempts += 1;
+    player.lastWrongCommand = answer.trim().slice(0, commandLabs.MAX_ANSWER_LENGTH);
+    const attemptsLeft = COMMAND_MAX_ATTEMPTS - player.commandAttempts;
+    socket.emit('player:command_result', {
+      correct: false,
+      near: commandLabs.nearMiss(currentQ.lab, answer),
+      attemptsLeft
+    });
+    // Plus d'essais : même issue qu'un abandon (pas de points, série remise à zéro)
+    if (attemptsLeft <= 0) {
+      registerAnswer(pin, room, player, { answerIndex: -1, isCorrect: false, timeTakenMs });
+    }
+  });
+
+  on('player:skip_command', ({ pin: rawPin }) => {
+    const pin = cleanPinOf(rawPin);
+    const room = rooms[pin];
+    if (!room || room.state !== 'QUESTION') return;
+    const player = room.players[socket.id];
+    const currentQ = room.questions[room.currentQuestionIndex];
+    if (!player || currentQ.type !== 'command' || room.answers[socket.id] !== undefined) return;
+    registerAnswer(pin, room, player, {
+      answerIndex: -1,
+      isCorrect: false,
+      timeTakenMs: Math.max(50, Date.now() - room.questionStartTime)
+    });
   });
 
   // --- 4bis. UTILISATION D'UN JOKER PAR UN JOUEUR ---
@@ -790,6 +889,11 @@ function onConnection(socket) {
       ? JOKERS[jokerId]
       : null;
     if (!joker) return fail('Joker inconnu.');
+
+    // Pas d'options à éliminer sur une manche commande : refusé avant tout débit d'énergie
+    if (jokerId === 'fifty' && room.questions[room.currentQuestionIndex].type === 'command') {
+      return fail('--fifty ne sert à rien sur une manche commande (il n\'y a pas d\'options).');
+    }
 
     if (room.answers[socket.id] !== undefined) {
       return fail('Trop tard : tu as déjà répondu à cette question.');
@@ -961,6 +1065,7 @@ function startNextQuestion(pin) {
 
   const currentQ = room.questions[room.currentQuestionIndex];
   room.state = 'QUESTION';
+  Object.values(room.players).forEach(p => { p.commandAttempts = 0; p.lastWrongCommand = null; });
   room.answers = {};
   room.questionTimeLimit = currentQ.timeLimit || 20;
   room.questionStartTime = Date.now();
@@ -1031,15 +1136,19 @@ function endQuestionRound(pin) {
     // Question ratée (ou sans réponse) : mémorisée pour le récapitulatif de fin de partie
     if (!isCorrect) {
       if (!Array.isArray(player.mistakes)) player.mistakes = [];
+      const isCommand = currentQ.type === 'command';
       player.mistakes.push({
-        questionId: currentQ.id,
+        type: currentQ.type || 'quiz',
+        questionId: isCommand ? null : currentQ.id,
         questionNumber: room.currentQuestionIndex + 1,
         category: currentQ.category,
         difficulty: currentQ.difficulty,
         question: currentQ.question,
         codeSnippet: currentQ.codeSnippet || null,
-        yourAnswer: playerAnswer ? currentQ.options[playerAnswer.answerIndex] : null,
-        correctAnswer: currentQ.options[currentQ.correctIndex],
+        yourAnswer: isCommand
+          ? player.lastWrongCommand
+          : (playerAnswer ? currentQ.options[playerAnswer.answerIndex] : null),
+        correctAnswer: isCommand ? currentQ.solution : currentQ.options[currentQ.correctIndex],
         explanation: currentQ.explanation || null
       });
     }
@@ -1052,9 +1161,10 @@ function endQuestionRound(pin) {
       rank,
       streak: player.streak,
       energy: player.energy,
-      correctIndex: currentQ.correctIndex,
-      correctOptionLetter: ['A', 'B', 'C', 'D'][currentQ.correctIndex],
-      correctAnswerText: currentQ.options[currentQ.correctIndex],
+      type: currentQ.type || 'quiz',
+      correctIndex: currentQ.type === 'command' ? -1 : currentQ.correctIndex,
+      correctOptionLetter: currentQ.type === 'command' ? null : ['A', 'B', 'C', 'D'][currentQ.correctIndex],
+      correctAnswerText: currentQ.type === 'command' ? currentQ.solution : currentQ.options[currentQ.correctIndex],
       explanation: currentQ.explanation,
       topFive
     });
