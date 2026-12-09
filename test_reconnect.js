@@ -32,7 +32,10 @@ async function run() {
   const alice = Client(SERVER_URL);
   await waitFor(alice, 'connect');
   alice.emit('player:join_room', { pin, nickname: 'Alice' });
-  await waitFor(alice, 'player:join_success');
+  const { rejoinToken } = await waitFor(alice, 'player:join_success');
+  if (typeof rejoinToken !== 'string' || rejoinToken.length < 32) {
+    throw new Error('Jeton de reprise absent à l\'arrivée d\'Alice !');
+  }
 
   const bob = Client(SERVER_URL);
   await waitFor(bob, 'connect');
@@ -61,10 +64,10 @@ async function run() {
   await new Promise(r => setTimeout(r, 400));
   console.log('4. ✓ Alice déconnectée en pleine partie');
 
-  // 5. Alice revient avec le même pseudo
+  // 5. Alice revient avec le même pseudo et son jeton de reprise
   const alice2 = Client(SERVER_URL);
   await waitFor(alice2, 'connect');
-  alice2.emit('player:join_room', { pin, nickname: 'Alice' });
+  alice2.emit('player:join_room', { pin, nickname: 'Alice', rejoinToken });
   const rejoin = await waitFor(alice2, 'player:join_success');
 
   if (!rejoin.resumed) {

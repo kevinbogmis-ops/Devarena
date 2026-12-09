@@ -33,6 +33,12 @@ const ROOM_SWEEP_INTERVAL_MS = parseInt(process.env.ROOM_SWEEP_INTERVAL_MS, 10) 
 const ROOM_GAMEOVER_TTL_MS = parseInt(process.env.ROOM_GAMEOVER_TTL_MS, 10) || 30 * 60 * 1000;
 const ROOM_IDLE_TTL_MS = parseInt(process.env.ROOM_IDLE_TTL_MS, 10) || 2 * 60 * 60 * 1000;
 
+// Garde-fous contre les abus (un client modifié, un script) : nombre de salles,
+// joueurs par salle, et messages Socket.io par seconde et par connexion
+const MAX_ROOMS = parseInt(process.env.MAX_ROOMS, 10) || 500;
+const MAX_PLAYERS_PER_ROOM = parseInt(process.env.MAX_PLAYERS_PER_ROOM, 10) || 50;
+const SOCKET_MAX_EVENTS_PER_SEC = parseInt(process.env.SOCKET_MAX_EVENTS_PER_SEC, 10) || 20;
+
 // Chargement des questions depuis questions.json (source de vérité pour le seed,
 // et solution de repli si PostgreSQL est indisponible).
 // QUESTIONS_FILE surchargeable pour les tests (copie de travail isolée).
@@ -66,6 +72,7 @@ let dbReady = false;
 })();
 
 // Middlewares
+app.disable('x-powered-by');
 app.use(cors({ origin: corsOrigin }));
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
@@ -562,10 +569,9 @@ app.delete('/api/admin/labs/:id', requireAdmin, (req, res) => {
 const rooms = {};
 
 // Helper: Générer un code PIN à 6 chiffres réellement unique.
-// Retourne null si l'espace des PIN est saturé (cas quasi impossible : 900 000 combinaisons).
+// Retourne null si le serveur héberge déjà MAX_ROOMS salles.
 function generateRoomPin() {
-  // Garde-fou : si plus de 90% des PIN sont pris, on refuse plutôt que de boucler à l'infini
-  if (Object.keys(rooms).length >= 810000) {
+  if (Object.keys(rooms).length >= MAX_ROOMS) {
     return null;
   }
   let pin;
@@ -573,6 +579,66 @@ function generateRoomPin() {
     pin = Math.floor(100000 + Math.random() * 900000).toString();
   } while (rooms[pin]);
   return pin;
+}
+
+// Jeton secret (hôte ou joueur) : seul son détenteur peut reprendre la place
+function newSecretToken() {
+  return crypto.randomBytes(16).toString('hex');
+}
+
+function tokenMatches(given, expected) {
+  if (typeof given !== 'string' || typeof expected !== 'string') return false;
+  const a = Buffer.from(given);
+  const b = Buffer.from(expected);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+// Le PIN arrive du client : n'importe quel type est possible
+function cleanPinOf(pin) {
+  return pin == null ? '' : String(pin).trim();
+}
+
+// La salle n'est pilotable que par le socket de l'hôte (authentifié par son jeton
+// à la création ou à la reconnexion), jamais par un joueur qui connaît le PIN
+function getHostedRoom(socket, pin) {
+  const room = rooms[cleanPinOf(pin)];
+  return room && room.hostSocketId === socket.id ? room : null;
+}
+
+// Ferme une salle : timers arrêtés, joueurs prévenus, état supprimé
+function closeRoom(pin, message) {
+  const room = rooms[pin];
+  if (!room) return;
+  clearInterval(room.tickInterval);
+  clearTimeout(room.timer);
+  clearTimeout(room.startTimer);
+  clearTimeout(room.hostGraceTimer);
+  io.to(`room:${pin}`).emit('game:host_disconnected', { message });
+  delete rooms[pin];
+}
+
+// Question telle qu'envoyée aux clients : SANS la bonne réponse ni l'explication
+function buildQuestionPayload(room) {
+  const currentQ = room.questions[room.currentQuestionIndex];
+  return {
+    questionNumber: room.currentQuestionIndex + 1,
+    totalQuestions: room.questions.length,
+    category: currentQ.category,
+    difficulty: currentQ.difficulty,
+    question: currentQ.question,
+    codeSnippet: currentQ.codeSnippet,
+    options: currentQ.options,
+    timeLimit: room.questionTimeLimit
+  };
+}
+
+// Même question, pour un client qui revient en cours de manche
+function buildResumedQuestionPayload(room) {
+  const elapsedSec = Math.floor((Date.now() - room.questionStartTime) / 1000);
+  return {
+    ...buildQuestionPayload(room),
+    remainingSec: Math.max(0, room.questionTimeLimit - elapsedSec)
+  };
 }
 
 // Helper: Mélanger un tableau (Fisher-Yates)
@@ -692,6 +758,20 @@ function broadcastPlayerList(pin) {
 // (permet un rechargement de page ou une micro-coupure sans détruire la partie)
 const HOST_GRACE_MS = 45000;
 
+// Ce qu'un joueur reçoit de son propre état (sans jeton ni données internes)
+function ownPlayerView(p) {
+  return {
+    id: p.id,
+    nickname: p.nickname,
+    score: p.score,
+    streak: p.streak,
+    totalCorrect: p.totalCorrect,
+    lastPoints: p.lastPoints,
+    avatarIndex: p.avatarIndex,
+    energy: p.energy
+  };
+}
+
 // Constructeur du classement (utilisé pour les résultats de manche et la resync hôte)
 function buildLeaderboard(room) {
   return Object.values(room.players)
@@ -753,18 +833,66 @@ function buildGameOverPayload(room) {
 io.on('connection', (socket) => {
   console.log(`[Socket] Connexion établie: ${socket.id}`);
 
+  // Limite de débit : au-delà de SOCKET_MAX_EVENTS_PER_SEC messages par seconde,
+  // les messages suivants sont ignorés (un client normal en envoie quelques-uns)
+  let eventWindowStart = Date.now();
+  let eventCount = 0;
+  let floodLogged = false;
+  socket.use((packet, next) => {
+    const now = Date.now();
+    if (now - eventWindowStart >= 1000) {
+      eventWindowStart = now;
+      eventCount = 0;
+      floodLogged = false;
+    }
+    eventCount++;
+    if (eventCount > SOCKET_MAX_EVENTS_PER_SEC) {
+      if (!floodLogged) {
+        floodLogged = true;
+        console.warn(`[Socket] ${socket.id} dépasse ${SOCKET_MAX_EVENTS_PER_SEC} messages/s : messages ignorés.`);
+      }
+      return; // message abandonné
+    }
+    next();
+  });
+
+  // Enregistre un gestionnaire robuste : données manquantes ou mal formées
+  // remplacées par {}, et une exception ne fait jamais tomber le serveur
+  // (sans ce filet, un seul message vide arrêtait toutes les parties).
+  const on = (event, handler) => {
+    socket.on(event, (payload) => {
+      const data = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {};
+      try {
+        handler(data);
+      } catch (err) {
+        console.error(`[Socket] Erreur dans ${event} (${socket.id}) :`, err);
+      }
+    });
+  };
+
   // --- 1. CRÉATION D'UNE SALLE PAR L'HÔTE ---
-  socket.on('host:create_room', () => {
+  on('host:create_room', () => {
+    // Une connexion n'héberge qu'une salle : l'ancienne est fermée
+    const previousPin = socket.data.hostedPin;
+    if (previousPin && rooms[previousPin] && rooms[previousPin].hostSocketId === socket.id) {
+      socket.leave(`room:${previousPin}`);
+      socket.leave(`host:${previousPin}`);
+      closeRoom(previousPin, "L'arène a été fermée : le Maître du jeu en a ouvert une nouvelle.");
+    }
+
     const pin = generateRoomPin();
     if (!pin) {
       socket.emit('error_message', { message: 'Le serveur est saturé, réessayez dans un instant.' });
       return;
     }
+    const hostToken = newSecretToken();
     rooms[pin] = {
       pin,
       hostSocketId: socket.id,
+      hostToken,
       hostConnected: true,
       hostGraceTimer: null,
+      startTimer: null,
       lastActivity: Date.now(),
       state: 'LOBBY', // LOBBY, QUESTION, ROUND_RESULT, GAME_OVER
       players: {}, // socketId -> { id, nickname, score, streak, totalCorrect, lastPoints }
@@ -783,22 +911,27 @@ io.on('connection', (socket) => {
 
     socket.join(`room:${pin}`);
     socket.join(`host:${pin}`);
+    socket.data.hostedPin = pin;
 
     console.log(`[Room ${pin}] Salle créée par l'hôte ${socket.id}`);
+    // Le jeton n'est envoyé qu'à l'hôte : il le garde pour reprendre la salle
     socket.emit('host:room_created', {
       pin,
+      hostToken,
       totalQuestionsAvailable: allQuestions.length,
       catalog: getQuestionCatalog()
     });
   });
 
   // --- 1bis. RECONNEXION DE L'HÔTE (rechargement de page / micro-coupure) ---
-  socket.on('host:reconnect', ({ pin }) => {
-    const cleanPin = (pin || '').toString().trim();
+  // Le PIN est connu de tous les joueurs : seul le jeton prouve qu'on est l'hôte.
+  on('host:reconnect', ({ pin, hostToken }) => {
+    const cleanPin = cleanPinOf(pin);
     const room = rooms[cleanPin];
 
-    if (!room) {
-      // Salle expirée ou fermée : le client créera une nouvelle salle
+    if (!room || !tokenMatches(hostToken, room.hostToken)) {
+      // Salle expirée, fermée, ou jeton absent/faux : le client créera une nouvelle salle
+      if (room) console.warn(`[Room ${cleanPin}] Reprise de l'hôte refusée (jeton invalide) pour ${socket.id}.`);
       socket.emit('host:reconnect_failed');
       return;
     }
@@ -808,10 +941,18 @@ io.on('connection', (socket) => {
       clearTimeout(room.hostGraceTimer);
       room.hostGraceTimer = null;
     }
+    // Ancienne connexion de l'hôte encore ouverte (réseau qui bascule) : elle ne reçoit plus rien
+    const previousHost = io.sockets.sockets.get(room.hostSocketId);
+    if (previousHost && previousHost.id !== socket.id) {
+      previousHost.leave(`room:${cleanPin}`);
+      previousHost.leave(`host:${cleanPin}`);
+      previousHost.data.hostedPin = null;
+    }
     room.hostSocketId = socket.id;
     room.hostConnected = true;
     socket.join(`room:${cleanPin}`);
     socket.join(`host:${cleanPin}`);
+    socket.data.hostedPin = cleanPin;
 
     console.log(`[Room ${cleanPin}] Hôte reconnecté (${socket.id}), reprise à l'état ${room.state}.`);
 
@@ -826,19 +967,7 @@ io.on('connection', (socket) => {
 
     // Resynchroniser la vue de jeu en cours
     if (room.state === 'QUESTION') {
-      const currentQ = room.questions[room.currentQuestionIndex];
-      const elapsedSec = Math.floor((Date.now() - room.questionStartTime) / 1000);
-      socket.emit('game:question_started', {
-        questionNumber: room.currentQuestionIndex + 1,
-        totalQuestions: room.questions.length,
-        category: currentQ.category,
-        difficulty: currentQ.difficulty,
-        question: currentQ.question,
-        codeSnippet: currentQ.codeSnippet,
-        options: currentQ.options,
-        timeLimit: room.questionTimeLimit,
-        remainingSec: Math.max(0, room.questionTimeLimit - elapsedSec)
-      });
+      socket.emit('game:question_started', buildResumedQuestionPayload(room));
       const connected = getConnectedPlayers(room);
       socket.emit('host:player_answered_count', {
         answeredCount: connected.filter(p => room.answers[p.id] !== undefined).length,
@@ -855,9 +984,12 @@ io.on('connection', (socket) => {
   });
 
   // --- 2. REJOINDRE UNE SALLE (JOUEUR) ---
-  socket.on('player:join_room', ({ pin, nickname }) => {
-    const cleanPin = (pin || '').trim();
-    const cleanNickname = (nickname || '').trim().substring(0, 16);
+  // Chaque joueur reçoit un jeton de reprise à son arrivée. Revenir dans la partie
+  // (rechargement, écran verrouillé, passage du Wi-Fi à la 4G) exige ce jeton :
+  // connaître le pseudo d'un joueur ne suffit plus pour prendre sa place.
+  on('player:join_room', ({ pin, nickname, rejoinToken }) => {
+    const cleanPin = cleanPinOf(pin);
+    const cleanNickname = (typeof nickname === 'string' ? nickname : '').trim().substring(0, 16);
 
     const room = rooms[cleanPin];
     if (!room) {
@@ -870,79 +1002,40 @@ io.on('connection', (socket) => {
       return;
     }
 
-    if (room.state !== 'LOBBY') {
-      // --- TENTATIVE DE RECONNEXION EN COURS DE PARTIE ---
-      if (room.state === 'GAME_OVER') {
-        socket.emit('player:join_error', { message: 'Cette partie est terminée. Demandez un nouveau PIN au Maître du jeu.' });
-        return;
-      }
-
-      const oldId = Object.keys(room.players).find(id =>
-        room.players[id].connected === false &&
-        room.players[id].nickname.toLowerCase() === cleanNickname.toLowerCase()
-      );
-
-      if (!oldId) {
-        socket.emit('player:join_error', {
-          message: 'La partie est déjà en cours. (Si tu étais dans la partie, reconnecte-toi avec exactement le même pseudo.)'
-        });
-        return;
-      }
-
-      // Réassociation du joueur à son nouveau socket : score et série conservés
-      const playerData = room.players[oldId];
-      delete room.players[oldId];
-      playerData.id = socket.id;
-      playerData.connected = true;
-      room.players[socket.id] = playerData;
-      if (room.answers[oldId] !== undefined) {
-        room.answers[socket.id] = room.answers[oldId];
-        delete room.answers[oldId];
-      }
-
-      socket.join(`room:${cleanPin}`);
-      socket.data.roomPin = cleanPin;
-      socket.data.nickname = playerData.nickname;
-
-      console.log(`[Room ${cleanPin}] Reconnexion de "${playerData.nickname}" (score conservé : ${playerData.score} pts).`);
-
-      socket.emit('player:join_success', {
-        pin: cleanPin,
-        player: playerData,
-        resumed: true,
-        state: room.state,
-        jokers: Object.values(JOKERS),
-        energyMax: ENERGY_MAX
-      });
-
-      // Renvoyer la question en cours pour reprendre la partie immédiatement
-      if (room.state === 'QUESTION') {
-        const currentQ = room.questions[room.currentQuestionIndex];
-        const elapsedSec = Math.floor((Date.now() - room.questionStartTime) / 1000);
-        socket.emit('game:question_started', {
-          questionNumber: room.currentQuestionIndex + 1,
-          totalQuestions: room.questions.length,
-          category: currentQ.category,
-          difficulty: currentQ.difficulty,
-          question: currentQ.question,
-          codeSnippet: currentQ.codeSnippet,
-          options: currentQ.options,
-          timeLimit: room.questionTimeLimit,
-          remainingSec: Math.max(0, room.questionTimeLimit - elapsedSec),
-          alreadyAnswered: room.answers[socket.id] !== undefined
-        });
-      }
-
-      broadcastPlayerList(cleanPin);
+    if (room.state === 'GAME_OVER') {
+      socket.emit('player:join_error', { message: 'Cette partie est terminée. Demandez un nouveau PIN au Maître du jeu.' });
       return;
     }
 
-    // Vérification de doublon de pseudo
-    const nicknameExists = Object.values(room.players).some(
-      p => p.nickname.toLowerCase() === cleanNickname.toLowerCase()
+    const sameNicknameId = Object.keys(room.players).find(id =>
+      room.players[id].nickname.toLowerCase() === cleanNickname.toLowerCase()
     );
-    if (nicknameExists) {
+
+    // --- REPRISE : même joueur, prouvé par son jeton ---
+    // Fonctionne aussi si l'ancienne connexion n'est pas encore détectée comme
+    // perdue (changement de réseau) : elle est alors remplacée.
+    if (sameNicknameId && tokenMatches(rejoinToken, room.players[sameNicknameId].rejoinToken)) {
+      resumePlayer(room, cleanPin, sameNicknameId);
+      return;
+    }
+
+    if (room.state !== 'LOBBY') {
+      const isAbsentPlayer = sameNicknameId && room.players[sameNicknameId].connected === false;
+      socket.emit('player:join_error', {
+        message: isAbsentPlayer
+          ? 'Ce pseudo appartient à un joueur déconnecté : il ne peut revenir que depuis son propre appareil.'
+          : 'La partie est déjà en cours. Attends la prochaine pour rejoindre !'
+      });
+      return;
+    }
+
+    if (sameNicknameId) {
       socket.emit('player:join_error', { message: 'Ce pseudo est déjà utilisé dans cette arène. Choisissez-en un autre !' });
+      return;
+    }
+
+    if (Object.keys(room.players).length >= MAX_PLAYERS_PER_ROOM) {
+      socket.emit('player:join_error', { message: `Cette arène est pleine (${MAX_PLAYERS_PER_ROOM} joueurs maximum).` });
       return;
     }
 
@@ -950,6 +1043,7 @@ io.on('connection', (socket) => {
     room.players[socket.id] = {
       id: socket.id,
       nickname: cleanNickname,
+      rejoinToken: newSecretToken(),
       score: 0,
       streak: 0,
       totalCorrect: 0,
@@ -970,10 +1064,11 @@ io.on('connection', (socket) => {
 
     console.log(`[Room ${cleanPin}] Joueur "${cleanNickname}" (${socket.id}) a rejoint.`);
 
-    // Confirmer au joueur
+    // Confirmer au joueur (le jeton de reprise n'est envoyé qu'à lui)
     socket.emit('player:join_success', {
       pin: cleanPin,
-      player: room.players[socket.id],
+      player: ownPlayerView(room.players[socket.id]),
+      rejoinToken: room.players[socket.id].rejoinToken,
       jokers: Object.values(JOKERS),
       energyMax: ENERGY_MAX
     });
@@ -982,24 +1077,72 @@ io.on('connection', (socket) => {
     broadcastPlayerList(cleanPin);
   });
 
+  // Réassocie un joueur (score, série, énergie, réponse en cours) à ce socket
+  function resumePlayer(room, cleanPin, oldId) {
+    const playerData = room.players[oldId];
+
+    if (oldId !== socket.id) {
+      delete room.players[oldId];
+      playerData.id = socket.id;
+      room.players[socket.id] = playerData;
+      if (room.answers[oldId] !== undefined) {
+        room.answers[socket.id] = room.answers[oldId];
+        delete room.answers[oldId];
+      }
+      // Ancienne connexion encore ouverte (autre onglet, réseau qui bascule) : on la coupe
+      const oldSocket = io.sockets.sockets.get(oldId);
+      if (oldSocket) {
+        oldSocket.emit('player:join_error', { message: 'Ta place a été reprise depuis une autre page.' });
+        oldSocket.disconnect(true);
+      }
+    }
+    playerData.connected = true;
+
+    socket.join(`room:${cleanPin}`);
+    socket.data.roomPin = cleanPin;
+    socket.data.nickname = playerData.nickname;
+
+    console.log(`[Room ${cleanPin}] Reprise de "${playerData.nickname}" (score conservé : ${playerData.score} pts).`);
+
+    socket.emit('player:join_success', {
+      pin: cleanPin,
+      player: ownPlayerView(playerData),
+      rejoinToken: playerData.rejoinToken,
+      resumed: true,
+      state: room.state,
+      jokers: Object.values(JOKERS),
+      energyMax: ENERGY_MAX
+    });
+
+    // Renvoyer la question en cours pour reprendre la partie immédiatement
+    if (room.state === 'QUESTION') {
+      socket.emit('game:question_started', {
+        ...buildResumedQuestionPayload(room),
+        alreadyAnswered: room.answers[socket.id] !== undefined
+      });
+    }
+
+    broadcastPlayerList(cleanPin);
+  }
+
   // --- 3. DÉMARRAGE DU JEU PAR L'HÔTE ---
-  socket.on('host:start_game', ({ pin, questionCount = 10, shuffle = true, categories = [], difficulties = [] }) => {
-    const cleanPin = (pin || '').toString().trim();
-    const room = rooms[cleanPin];
-    
+  on('host:start_game', ({ pin, questionCount = 10, shuffle = true, categories = [], difficulties = [] }) => {
+    const cleanPin = cleanPinOf(pin);
+    const room = getHostedRoom(socket, cleanPin);
+
     if (!room) {
-      console.log(`[Host Error] Salle "${cleanPin}" non trouvée lors de la tentative de démarrage.`);
+      // Salle inconnue, ou demande venant d'un autre socket que l'hôte (joueur
+      // qui connaît le PIN) : refusé. L'hôte légitime revient par host:reconnect.
+      console.log(`[Host Error] Démarrage refusé pour "${cleanPin}" (salle inconnue ou socket non hôte).`);
       socket.emit('error_message', { message: 'Salle introuvable ou expirée. Veuillez recharger la page.' });
       return;
     }
 
-    // Réassociation automatique du socket de l'hôte si reconnexion
-    if (room.hostSocketId !== socket.id) {
-      console.log(`[Room ${cleanPin}] Réassociation de l'hôte ${socket.id} (ancien: ${room.hostSocketId})`);
-      room.hostSocketId = socket.id;
-      socket.join(`room:${cleanPin}`);
-      socket.join(`host:${cleanPin}`);
-    }
+    // Partie déjà lancée (double clic, message rejoué) : ignoré
+    if (room.state !== 'LOBBY') return;
+
+    if (!Array.isArray(categories)) categories = [];
+    if (!Array.isArray(difficulties)) difficulties = [];
 
     const playerCount = Object.keys(room.players).length;
     if (playerCount === 0) {
@@ -1020,7 +1163,7 @@ io.on('connection', (socket) => {
 
     // Préparation de la liste des questions
     let selectedQuestions = shuffle ? shuffleArray(filteredPool) : [...filteredPool];
-    const count = Math.min(parseInt(questionCount, 10) || 10, selectedQuestions.length);
+    const count = Math.min(Math.max(1, parseInt(questionCount, 10) || 10), selectedQuestions.length);
     room.questions = selectedQuestions.slice(0, count);
     room.currentQuestionIndex = -1;
     room.state = 'STARTING';
@@ -1037,21 +1180,25 @@ io.on('connection', (socket) => {
       countdown: 3
     });
 
-    setTimeout(() => {
+    // Timer mémorisé : un arrêt pendant le compte à rebours l'annule
+    room.startTimer = setTimeout(() => {
+      room.startTimer = null;
       startNextQuestion(cleanPin);
     }, 3500);
   });
 
   // --- 3bis. ARRÊT DE LA PARTIE PAR L'HÔTE (mauvais filtre, faux départ...) ---
   // Ramène toute la salle au lobby : même PIN, joueurs conservés, scores remis à zéro.
-  socket.on('host:abort_game', ({ pin }) => {
-    const cleanPin = (pin || '').toString().trim();
-    const room = rooms[cleanPin];
-    if (!room || room.hostSocketId !== socket.id) return;
+  on('host:abort_game', ({ pin }) => {
+    const cleanPin = cleanPinOf(pin);
+    const room = getHostedRoom(socket, cleanPin);
+    if (!room) return;
     if (room.state === 'LOBBY' || room.state === 'GAME_OVER') return;
 
     clearInterval(room.tickInterval);
     clearTimeout(room.timer);
+    clearTimeout(room.startTimer);
+    room.startTimer = null;
     room.state = 'LOBBY';
     room.questions = [];
     room.currentQuestionIndex = -1;
@@ -1087,9 +1234,15 @@ io.on('connection', (socket) => {
   });
 
   // --- 4. RÉPONSE D'UN JOUEUR ---
-  socket.on('player:submit_answer', ({ pin, answerIndex }) => {
+  on('player:submit_answer', ({ pin: rawPin, answerIndex }) => {
+    const pin = cleanPinOf(rawPin);
     const room = rooms[pin];
     if (!room || room.state !== 'QUESTION') {
+      return;
+    }
+
+    // Réponse forcément A, B, C ou D (index 0 à 3) : le reste est ignoré
+    if (!Number.isInteger(answerIndex) || answerIndex < 0 || answerIndex > 3) {
       return;
     }
 
@@ -1174,7 +1327,8 @@ io.on('connection', (socket) => {
   });
 
   // --- 4bis. UTILISATION D'UN JOKER PAR UN JOUEUR ---
-  socket.on('player:use_joker', ({ pin, jokerId }) => {
+  on('player:use_joker', ({ pin: rawPin, jokerId }) => {
+    const pin = cleanPinOf(rawPin);
     const room = rooms[pin];
     const fail = (message) => socket.emit('joker:error', { message });
 
@@ -1184,7 +1338,10 @@ io.on('connection', (socket) => {
     const player = room.players[socket.id];
     if (!player) return;
 
-    const joker = JOKERS[jokerId];
+    // hasOwn : '__proto__' ou 'constructor' ne doivent pas passer pour des jokers
+    const joker = typeof jokerId === 'string' && Object.prototype.hasOwnProperty.call(JOKERS, jokerId)
+      ? JOKERS[jokerId]
+      : null;
     if (!joker) return fail('Joker inconnu.');
 
     if (room.answers[socket.id] !== undefined) {
@@ -1272,11 +1429,11 @@ io.on('connection', (socket) => {
   });
 
   // --- 5. PASSAGE À LA QUESTION SUIVANTE PAR L'HÔTE ---
-  socket.on('host:next_question', ({ pin }) => {
-    const room = rooms[pin];
-    if (!room || room.hostSocketId !== socket.id) return;
+  on('host:next_question', ({ pin }) => {
+    const room = getHostedRoom(socket, pin);
+    if (!room) return;
     if (room.state === 'ROUND_RESULT') {
-      startNextQuestion(pin);
+      startNextQuestion(room.pin);
     }
   });
 
@@ -1298,12 +1455,8 @@ io.on('connection', (socket) => {
         if (room.hostGraceTimer) clearTimeout(room.hostGraceTimer);
         room.hostGraceTimer = setTimeout(() => {
           console.log(`[Room ${pin}] Délai de grâce écoulé, l'hôte n'est pas revenu. Fermeture de la salle.`);
-          clearInterval(room.tickInterval);
-          clearTimeout(room.timer);
-          io.to(`room:${pin}`).emit('game:host_disconnected', {
-            message: "L'arène a été fermée : le Maître du jeu ne s'est pas reconnecté à temps."
-          });
-          delete rooms[pin];
+          room.hostGraceTimer = null;
+          closeRoom(pin, "L'arène a été fermée : le Maître du jeu ne s'est pas reconnecté à temps.");
         }, HOST_GRACE_MS);
         return;
       }
@@ -1372,19 +1525,8 @@ function startNextQuestion(pin) {
     p.boostActive = false;
   });
 
-  // Payload diffusé aux clients (SANS la bonne réponse ni l'explication pour éviter la triche)
-  const clientQuestionPayload = {
-    questionNumber: room.currentQuestionIndex + 1,
-    totalQuestions: room.questions.length,
-    category: currentQ.category,
-    difficulty: currentQ.difficulty,
-    question: currentQ.question,
-    codeSnippet: currentQ.codeSnippet,
-    options: currentQ.options,
-    timeLimit: room.questionTimeLimit
-  };
-
-  io.to(`room:${pin}`).emit('game:question_started', clientQuestionPayload);
+  // Diffusé SANS la bonne réponse ni l'explication pour éviter la triche
+  io.to(`room:${pin}`).emit('game:question_started', buildQuestionPayload(room));
   io.to(`host:${pin}`).emit('host:player_answered_count', {
     answeredCount: 0,
     totalPlayers: getConnectedPlayers(room).length
@@ -1517,13 +1659,7 @@ function sweepRooms() {
     const idleFor = now - (room.lastActivity || 0);
     const ttl = room.state === 'GAME_OVER' ? ROOM_GAMEOVER_TTL_MS : ROOM_IDLE_TTL_MS;
     if (idleFor > ttl) {
-      clearInterval(room.tickInterval);
-      clearTimeout(room.timer);
-      clearTimeout(room.hostGraceTimer);
-      io.to(`room:${pin}`).emit('game:host_disconnected', {
-        message: "L'arène a été fermée pour inactivité."
-      });
-      delete rooms[pin];
+      closeRoom(pin, "L'arène a été fermée pour inactivité.");
       removed++;
     }
   }

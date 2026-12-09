@@ -228,26 +228,31 @@ if (customUrlInput) {
 }
 
 // 1. Initialisation / reconnexion de la salle
-// Le PIN est mémorisé dans sessionStorage : un rechargement de page (ou une
-// micro-coupure réseau) tente une reconnexion plutôt que de créer une salle neuve.
-const HOST_SESSION_KEY = 'devarena_host_pin';
+// Le PIN et le jeton secret de l'hôte sont mémorisés dans sessionStorage : un
+// rechargement de page (ou une micro-coupure réseau) reprend la salle plutôt que
+// d'en créer une neuve. Le jeton prouve au serveur que c'est bien l'hôte (le PIN,
+// lui, est connu de tous les joueurs).
+const HOST_SESSION_KEY = 'devarena_host_session';
+let currentHostToken = null;
 
-function getSavedHostPin() {
-  try { return sessionStorage.getItem(HOST_SESSION_KEY); } catch (e) { return null; }
+function getSavedHostSession() {
+  try { return JSON.parse(sessionStorage.getItem(HOST_SESSION_KEY) || 'null'); } catch (e) { return null; }
 }
-function saveHostPin(pin) {
-  try { sessionStorage.setItem(HOST_SESSION_KEY, pin); } catch (e) { /* ignore */ }
+function saveHostSession(pin, hostToken) {
+  try { sessionStorage.setItem(HOST_SESSION_KEY, JSON.stringify({ pin, hostToken })); } catch (e) { /* ignore */ }
 }
-function clearHostPin() {
+function clearHostSession() {
   try { sessionStorage.removeItem(HOST_SESSION_KEY); } catch (e) { /* ignore */ }
 }
 
 // À chaque (re)connexion du socket : reprendre la salle en mémoire/session, sinon en créer une
 socket.on('connect', () => {
-  const knownPin = currentRoomPin || getSavedHostPin();
-  if (knownPin) {
+  const saved = getSavedHostSession();
+  const knownPin = currentRoomPin || (saved && saved.pin);
+  const knownToken = currentHostToken || (saved && saved.hostToken);
+  if (knownPin && knownToken) {
     console.log(`[Host] Tentative de reconnexion à la salle ${knownPin}...`);
-    socket.emit('host:reconnect', { pin: knownPin });
+    socket.emit('host:reconnect', { pin: knownPin, hostToken: knownToken });
   } else {
     socket.emit('host:create_room');
   }
@@ -256,14 +261,16 @@ socket.on('connect', () => {
 // Échec de reconnexion (salle expirée) : on repart sur une salle neuve
 socket.on('host:reconnect_failed', () => {
   console.log('[Host] Reconnexion impossible (salle expirée), création d\'une nouvelle salle.');
-  clearHostPin();
+  clearHostSession();
   currentRoomPin = null;
+  currentHostToken = null;
   socket.emit('host:create_room');
 });
 
-socket.on('host:room_created', ({ pin, totalQuestionsAvailable, catalog }) => {
+socket.on('host:room_created', ({ pin, hostToken, totalQuestionsAvailable, catalog }) => {
   currentRoomPin = pin;
-  saveHostPin(pin);
+  currentHostToken = hostToken;
+  saveHostSession(pin, hostToken);
   if (pinDisplay) pinDisplay.textContent = pin;
   console.log(`[Host] Salle prête avec le PIN ${pin} (${totalQuestionsAvailable} questions dispo)`);
 
@@ -280,7 +287,6 @@ socket.on('host:room_created', ({ pin, totalQuestionsAvailable, catalog }) => {
 // est ensuite fixée par l'événement de jeu resynchronisé qui suit.
 socket.on('host:reconnected', ({ pin, catalog, state }) => {
   currentRoomPin = pin;
-  saveHostPin(pin);
   if (pinDisplay) pinDisplay.textContent = pin;
   questionCatalog = catalog || {};
   renderFilterChips();
@@ -711,8 +717,9 @@ async function loadHostHallOfFame() {
 if (btnRestart) {
   btnRestart.addEventListener('click', () => {
     // Nouvelle arène : on oublie le PIN pour forcer la création d'une salle neuve
-    clearHostPin();
+    clearHostSession();
     currentRoomPin = null;
+    currentHostToken = null;
     window.location.reload();
   });
 }

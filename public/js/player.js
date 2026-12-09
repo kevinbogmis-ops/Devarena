@@ -265,12 +265,48 @@ socket.on('joker:attacked', ({ type, from, duration, amount }) => {
 });
 
 // --- Session de reconnexion (survit au rechargement de la page) ---
+// Le jeton de reprise, donné par le serveur à l'arrivée, est le seul moyen de
+// récupérer sa place (score, série) : le pseudo seul ne suffit pas.
 const SESSION_KEY = 'devarena_session';
+let myRejoinToken = null;
 
 function saveSession() {
   try {
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify({ pin: myRoomPin, nickname: myNickname }));
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify({ pin: myRoomPin, nickname: myNickname, rejoinToken: myRejoinToken }));
   } catch (e) { /* stockage indisponible : reconnexion auto désactivée */ }
+}
+
+// Copie dans localStorage (survit à la fermeture de l'onglet) : en retapant le même
+// PIN et le même pseudo sur ce téléphone, le joueur retrouve sa place.
+const REJOIN_TOKENS_KEY = 'devarena_rejoin_tokens';
+const REJOIN_TOKEN_TTL_MS = 6 * 60 * 60 * 1000;
+
+function rejoinTokenKey(pin, nickname) {
+  return `${pin}:${String(nickname).trim().toLowerCase()}`;
+}
+
+function loadRejoinTokens() {
+  try {
+    const all = JSON.parse(localStorage.getItem(REJOIN_TOKENS_KEY) || '{}');
+    return all && typeof all === 'object' ? all : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function rememberRejoinToken(pin, nickname, token) {
+  try {
+    const now = Date.now();
+    const all = loadRejoinTokens();
+    Object.keys(all).forEach(k => { if (!all[k] || now - all[k].at > REJOIN_TOKEN_TTL_MS) delete all[k]; });
+    all[rejoinTokenKey(pin, nickname)] = { token, at: now };
+    localStorage.setItem(REJOIN_TOKENS_KEY, JSON.stringify(all));
+  } catch (e) { /* ignore */ }
+}
+
+function getStoredRejoinToken(pin, nickname) {
+  const entry = loadRejoinTokens()[rejoinTokenKey(pin, nickname)];
+  return entry && Date.now() - entry.at <= REJOIN_TOKEN_TTL_MS ? entry.token : null;
 }
 
 function clearSession() {
@@ -291,13 +327,17 @@ let initialAutoRejoinDone = false;
 socket.on('connect', () => {
   if (myRoomPin && myNickname) {
     console.log('[Player] Socket reconnecté, tentative de reprise de la partie...');
-    socket.emit('player:join_room', { pin: myRoomPin, nickname: myNickname });
+    socket.emit('player:join_room', { pin: myRoomPin, nickname: myNickname, rejoinToken: myRejoinToken });
   } else if (!initialAutoRejoinDone) {
     initialAutoRejoinDone = true;
     const saved = getSavedSession();
     if (saved && saved.pin && saved.nickname) {
       console.log('[Player] Session trouvée, tentative de reconnexion automatique...');
-      socket.emit('player:join_room', { pin: saved.pin, nickname: saved.nickname });
+      socket.emit('player:join_room', {
+        pin: saved.pin,
+        nickname: saved.nickname,
+        rejoinToken: saved.rejoinToken || getStoredRejoinToken(saved.pin, saved.nickname)
+      });
     }
   }
 });
@@ -337,7 +377,7 @@ if (btnJoin) {
     btnJoin.disabled = true;
     btnJoin.textContent = 'Connexion au serveur...';
 
-    socket.emit('player:join_room', { pin, nickname });
+    socket.emit('player:join_room', { pin, nickname, rejoinToken: getStoredRejoinToken(pin, nickname) });
   });
 }
 
@@ -360,9 +400,13 @@ socket.on('player:join_error', ({ message }) => {
   window.soundManager.playWrong();
 });
 
-socket.on('player:join_success', ({ pin, player, resumed, state, jokers, energyMax: srvEnergyMax }) => {
+socket.on('player:join_success', ({ pin, player, rejoinToken, resumed, state, jokers, energyMax: srvEnergyMax }) => {
   myRoomPin = pin;
   myNickname = player.nickname;
+  if (rejoinToken) {
+    myRejoinToken = rejoinToken;
+    rememberRejoinToken(pin, player.nickname, rejoinToken);
+  }
   myAvatarIndex = player.avatarIndex;
   myScore = player.score || 0;
   myStreak = player.streak || 0;
@@ -377,7 +421,10 @@ socket.on('player:join_success', ({ pin, player, resumed, state, jokers, energyM
   if (waitingPlayerAvatar) waitingPlayerAvatar.textContent = getAvatarEmoji(myAvatarIndex);
   if (waitingPlayerName) waitingPlayerName.textContent = myNickname;
 
-  if (resumed && state !== 'QUESTION') {
+  if (resumed && state === 'LOBBY') {
+    // Reprise avant le lancement (réseau qui a basculé) : retour à la salle d'attente
+    switchView('waiting');
+  } else if (resumed && state !== 'QUESTION') {
     // Reconnecté entre deux questions : écran d'attente avec confirmation
     switchView('answered');
     const statusMsg = document.getElementById('answered-status-msg');

@@ -1,22 +1,22 @@
 # ==========================================================================
 # DEVARENA - DOCKERFILE OPTIMISÉ POUR LA PRODUCTION
-# Base : Node.js 20 Alpine (Légère, sécurisée et minimale)
+# Base : Node.js 24 LTS Alpine (Légère, sécurisée et minimale)
 # ==========================================================================
 
 # Étape 1 : Installation des dépendances
-FROM node:20-alpine AS deps
+FROM node:24-alpine AS deps
 WORKDIR /app
 
 # Copie des manifestes de dépendances
 COPY package.json package-lock.json* ./
 
 # Installation des dépendances de production uniquement
-RUN npm ci --only=production --ignore-scripts
+RUN npm ci --omit=dev --ignore-scripts
 
 # ==========================================================================
 # Étape 2 : Image finale d'exécution (Runtime)
 # ==========================================================================
-FROM node:20-alpine AS runner
+FROM node:24-alpine AS runner
 WORKDIR /app
 
 # Définition des variables d'environnement de production

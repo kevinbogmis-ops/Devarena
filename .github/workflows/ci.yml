@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
       - run: npm ci
       # Sans PostgreSQL, le serveur passe en mode fichier : c'est le cas testé
@@ -40,7 +40,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
       # Échoue sur toute faille grave ou critique dans les dépendances de production
       - run: npm audit --omit=dev --audit-level=high
 

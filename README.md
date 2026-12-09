@@ -85,7 +85,8 @@ $$\text{Points} = \max\left(150,\ 1000 \times \left(1 - \frac{\text{Temps de ré
 - **Jokers & jauge d'énergie** : voir [Les jokers](#-les-jokers).
 - **Classements** : Top 5 envoyé aux joueurs après chaque question, podium animé, **Hall of Fame** all-time (PostgreSQL).
 - **Apprendre de ses erreurs** : chaque question a une explication, affichée à tous après la manche. En fin de partie, chaque joueur reçoit la liste de ses questions ratées avec la bonne réponse et l'explication.
-- **Reconnexion** : un joueur qui perd le réseau revient avec son score et sa série ; si l'écran Host se ferme, la partie continue 45 s le temps qu'il revienne.
+- **Reconnexion** : un joueur qui perd le réseau revient avec son score et sa série (depuis le même appareil : un jeton secret protège sa place, son pseudo seul ne suffit pas) ; si l'écran Host se ferme, la partie continue 45 s le temps qu'il revienne.
+- **Partie protégée** : seul l'écran Host (authentifié par un jeton secret, pas par le PIN que tout le monde connaît) peut lancer, enchaîner ou arrêter la partie ; les messages mal formés sont ignorés sans faire tomber le serveur, et le nombre de salles, de joueurs et de messages par seconde est plafonné.
 - **Contrôle du Host** : arrêt de partie à tout moment, retour au lobby avec les mêmes joueurs pour relancer.
 - **Éditeur de questions** : interface d'administration protégée par token (voir plus bas).
 - **Mode révision** : quiz solo sur les 218 questions, sans hôte ni chrono ; les questions ratées reviennent jusqu'à ce qu'elles soient réussies, y compris celles ratées en partie multijoueur (voir [Mode révision](#-mode-révision-quiz-solo)).
@@ -125,6 +126,8 @@ devarena/
         ├── host.js            # Contrôleur de l'écran Host
         ├── player.js          # Contrôleur de l'écran joueur
         ├── admin.js           # Contrôleur de l'éditeur
+        ├── labs.js            # Contrôleur des labs commandes
+        ├── revision.js        # Contrôleur du mode révision
         ├── fx.js              # Animations (machine à écrire, compteurs, confettis)
         ├── sound.js           # Synthé Web Audio (bruitages + musique chiptune)
         └── qrcode.js          # Génération du QR code
@@ -156,13 +159,13 @@ Sans base PostgreSQL, le serveur fonctionne en **mode fichier** (pas de Hall of 
 ```bash
 npm test
 ```
-10 suites : validation des questions, des labs et du HTML, cycle de jeu complet, reconnexion joueur, jokers, reconnexion hôte, durcissement, éditeur, labs commandes, récapitulatif de fin de partie, mode révision.
+11 suites : validation des questions, des labs et du HTML, cycle de jeu complet, reconnexion joueur, jokers, reconnexion hôte, durcissement, éditeur, labs commandes, récapitulatif de fin de partie, mode révision, sécurité du temps réel.
 
 Les mêmes tests tournent automatiquement sur GitHub Actions à chaque push (avec l'audit de sécurité des dépendances et le build de l'image Docker), ainsi que chaque lundi pour repérer les nouvelles failles publiées.
 
 Sans Node.js installé, les tests peuvent tourner dans un conteneur jetable :
 ```bash
-docker run --rm -v "${PWD}:/app" -w /app node:20-alpine npm test
+docker run --rm -v "${PWD}:/app" -w /app node:24-alpine npm test
 ```
 
 ---
@@ -211,9 +214,13 @@ DEVARENA_PORT=8088 docker compose up -d
 | `ADMIN_GLOBAL_MAX_FAILS` | `50` | Échecs de token tolérés au total, tous visiteurs confondus, avant blocage |
 | `ADMIN_FAIL_WINDOW_MS` | `900000` (15 min) | Fenêtre de comptage des échecs (et durée du blocage) |
 | `QUESTIONS_FILE` | `questions.json` | Chemin du fichier de questions (surchargé par les tests pour travailler sur une copie) |
+| `COMMANDS_FILE` | `commands.json` | Chemin du fichier des labs commandes (idem) |
 | `ROOM_GAMEOVER_TTL_MS` | `1800000` (30 min) | Délai avant suppression d'une salle terminée |
 | `ROOM_IDLE_TTL_MS` | `7200000` (2 h) | Délai avant suppression d'une salle inactive |
 | `ROOM_SWEEP_INTERVAL_MS` | `300000` (5 min) | Fréquence de nettoyage des salles abandonnées |
+| `MAX_ROOMS` | `500` | Nombre maximum de salles simultanées sur le serveur |
+| `MAX_PLAYERS_PER_ROOM` | `50` | Nombre maximum de joueurs par salle |
+| `SOCKET_MAX_EVENTS_PER_SEC` | `20` | Messages temps réel acceptés par seconde et par connexion (au-delà, ignorés) |
 
 ### 📝 Éditeur de questions et de labs (admin)
 

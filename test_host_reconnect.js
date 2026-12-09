@@ -24,8 +24,11 @@ async function run() {
   let host = Client(SERVER_URL);
   await waitFor(host, 'connect');
   host.emit('host:create_room');
-  const { pin } = await waitFor(host, 'host:room_created');
-  console.log(`1. ✓ Salle créée : PIN ${pin}`);
+  const { pin, hostToken } = await waitFor(host, 'host:room_created');
+  if (typeof hostToken !== 'string' || hostToken.length < 32) {
+    throw new Error('Jeton d\'hôte absent ou trop court à la création de la salle !');
+  }
+  console.log(`1. ✓ Salle créée : PIN ${pin} (jeton d'hôte reçu)`);
 
   const player = Client(SERVER_URL);
   await waitFor(player, 'connect');
@@ -51,11 +54,11 @@ async function run() {
   const roundResult = await waitFor(player, 'player:round_result');
   console.log(`5. ✓ La partie continue sans l'hôte (Alice a pu répondre, score ${roundResult.currentScore})`);
 
-  // 5. L'hôte se reconnecte avec le même PIN (nouveau socket)
+  // 5. L'hôte se reconnecte avec le même PIN et son jeton (nouveau socket)
   host = Client(SERVER_URL);
   await waitFor(host, 'connect');
   const resumedPromise = waitFor(player, 'game:host_resumed');
-  host.emit('host:reconnect', { pin });
+  host.emit('host:reconnect', { pin, hostToken });
   const reconnected = await waitFor(host, 'host:reconnected');
 
   if (reconnected.pin !== pin) {
@@ -78,7 +81,7 @@ async function run() {
   // 7. Reconnexion sur un PIN inexistant -> échec propre
   const ghost = Client(SERVER_URL);
   await waitFor(ghost, 'connect');
-  ghost.emit('host:reconnect', { pin: '000000' });
+  ghost.emit('host:reconnect', { pin: '000000', hostToken });
   await waitFor(ghost, 'host:reconnect_failed');
   console.log('9. ✓ Reconnexion sur salle inexistante : échec propre (host:reconnect_failed)');
 
