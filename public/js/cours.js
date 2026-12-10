@@ -78,102 +78,8 @@ function renderList() {
 
 // --- Visualisation ---
 
-function fileChip(f, staged, mark) {
-  if (staged && f.s !== 'ok') f = { name: f.name, s: 'staged' };
-  const tag = f.s === 'staged' ? 'préparé' : f.s === 'new' ? 'non suivi' : f.s === 'mod' ? 'modifié' : '';
-  return `<span class="viz-file viz-file-${f.s}${mark ? ' mark-' + mark : ''}">${icon('square-terminal', 14)}${escapeHtmlCommon(f.name)}${tag ? `<em>${tag}</em>` : ''}</span>`;
-}
-
-function graphSvg(state, prev) {
-  const commits = state.commits;
-  if (!commits.length) return '<p class="viz-empty">Aucun commit pour l\'instant</p>';
-  const prevIds = new Set(prev ? prev.commits.map(c => c.id) : commits.map(c => c.id));
-  const prevRefs = prev ? prev.refs : state.refs;
-  const GAP = 96, X0 = 48, Y0 = 52, LANE = 56;
-  const pos = {};
-  commits.forEach((c, i) => { pos[c.id] = { x: X0 + i * GAP, y: Y0 + c.lane * LANE }; });
-  const lanes = Math.max(...commits.map(c => c.lane)) + 1;
-  const width = X0 * 2 + (commits.length - 1) * GAP + 60;
-  const height = Y0 + (lanes - 1) * LANE + 52 + (lanes > 1 ? 30 : 0);
-  let lines = '', nodes = '', pills = '';
-  commits.forEach(c => {
-    (c.parents || []).forEach(pid => {
-      const a = pos[pid], b = pos[c.id];
-      if (!a) return;
-      lines += `<path d="M${a.x} ${a.y} C ${(a.x + b.x) / 2} ${a.y}, ${(a.x + b.x) / 2} ${b.y}, ${b.x} ${b.y}" class="viz-edge${prevIds.has(c.id) ? '' : ' is-new'}"/>`;
-    });
-  });
-  const refsByCommit = {};
-  Object.entries(state.refs).forEach(([name, id]) => { (refsByCommit[id] = refsByCommit[id] || []).push(name); });
-  commits.forEach(c => {
-    const p = pos[c.id];
-    const isNew = !prevIds.has(c.id);
-    const msg = c.msg.length > 15 ? c.msg.slice(0, 14) + '…' : c.msg;
-    nodes += `<g><title>${escapeHtmlCommon(c.msg)}</title><circle cx="${p.x}" cy="${p.y}" r="${isNew ? 11 : 9}" class="viz-node${isNew ? ' is-new' : ''}"/>
-      <text x="${p.x}" y="${p.y + 26}" text-anchor="middle" class="viz-id${isNew ? ' is-new' : ''}">${escapeHtmlCommon(c.id)}</text>
-      <text x="${p.x}" y="${p.y + 40}" text-anchor="middle" class="viz-msg${isNew ? ' is-new' : ''}">${escapeHtmlCommon(msg)}</text></g>`;
-    (refsByCommit[c.id] || []).forEach((name, k) => {
-      const isHead = name === state.head;
-      const moved = prev && prevRefs[name] !== c.id;
-      const headMoved = prev && isHead && prev.head !== state.head;
-      const w = name.length * 7 + (isHead ? 58 : 18);
-      const py = c.lane > 0 ? p.y + 50 + k * 24 : p.y - 40 - k * 24;
-      pills += `<g transform="translate(${p.x - w / 2},${py})"><rect width="${w}" height="20" rx="6" class="viz-ref${isHead ? ' is-head' : ''}${moved || headMoved ? ' is-changed' : ''}"/>
-        <text x="${w / 2}" y="14" text-anchor="middle" class="viz-ref-text${isHead ? ' is-head' : ''}">${isHead ? 'HEAD → ' : ''}${escapeHtmlCommon(name)}</text></g>`;
-    });
-  });
-  return `<svg class="viz-graph" width="${width}" height="${height + 24}" viewBox="0 -24 ${width} ${height + 24}" role="img" aria-label="Historique des commits">${lines}${nodes}${pills}</svg>`;
-}
-
-function zoneHtml(key, title, sub, inner, flash) {
-  return `<div class="viz-zone viz-${key}${flash ? ' flash' : ''}"><div class="viz-zone-head"><span>${title}</span><small>${sub}</small></div><div class="viz-zone-body">${inner}</div></div>`;
-}
-
-// Dessine la scène. Avec `prev`, ce qui vient d'apparaître (vert), de changer (orange)
-// ou de disparaître (rouge, fantôme barré) est coloré jusqu'à l'étape suivante.
-function renderViz(state, prev) {
-  const sig = (s, k) => JSON.stringify(s ? s[k] : null);
-  const changed = k => prev && sig(prev, k) !== sig(state, k);
-  const find = (arr, name) => arr.find(f => f.name === name);
-
-  let work = state.work.map(f => {
-    const staged = state.index.includes(f.name);
-    let mark = '';
-    if (prev) {
-      const was = find(prev.work, f.name);
-      if (!was) mark = 'new';
-      else if (was.s !== f.s || prev.index.includes(f.name) !== staged) mark = 'changed';
-    }
-    return fileChip(f, staged, mark);
-  });
-  if (prev) {
-    prev.work.filter(f => !find(state.work, f.name)).forEach(f => {
-      work.push(`<span class="viz-file mark-removed">${icon('square-terminal', 14)}${escapeHtmlCommon(f.name)}</span>`);
-    });
-  }
-  const workInner = work.length ? work.join('') : '<p class="viz-empty">Vide</p>';
-
-  let index = state.index.map(n => `<span class="viz-file viz-file-staged${prev && !prev.index.includes(n) ? ' mark-new' : ''}">${icon('square-terminal', 14)}${escapeHtmlCommon(n)}</span>`);
-  if (prev) {
-    prev.index.filter(n => !state.index.includes(n)).forEach(n => {
-      index.push(`<span class="viz-file mark-removed">${icon('square-terminal', 14)}${escapeHtmlCommon(n)}</span>`);
-    });
-  }
-  const indexInner = index.length ? index.join('') : '<p class="viz-empty">Rien de préparé</p>';
-
-  const repoInner = state.repo ? graphSvg(state, prev) : '<p class="viz-empty">Pas encore de dépôt (.git)</p>';
-  let html = zoneHtml('work', 'Dossier de travail', 'tes fichiers', workInner, changed('work') || (prev && changed('index')));
-  html += zoneHtml('index', 'Index', 'zone de préparation', indexInner, changed('index'));
-  html += zoneHtml('repo', 'Dépôt local', '.git', repoInner, changed('commits') || changed('refs') || changed('head') || changed('repo'));
-  if (state.remote) {
-    const prevRemote = prev && prev.remote ? prev.remote : [];
-    const r = state.remote.length
-      ? state.remote.map(id => `<span class="viz-remote-commit${prev && !prevRemote.includes(id) ? ' mark-new' : ''}">${escapeHtmlCommon(id)}</span>`).join('')
-      : '<p class="viz-empty">Dépôt distant vide</p>';
-    html += zoneHtml('remote', 'Dépôt distant', 'GitHub, GitLab…', r, changed('remote'));
-  }
-  $('viz').innerHTML = html;
-}
+let scene = null;
+function renderViz(state, prev) { scene.render(state, prev); }
 
 function renderTerm(cmd, out) {
   const term = $('viz-term');
@@ -278,6 +184,7 @@ function openLesson(id) {
   if (!found) { closeLesson(); return; }
   lesson = found.lesson;
   stepRan = [];
+  scene = createScene($('viz'));
   $('view-list').style.display = 'none';
   $('view-lesson').style.display = '';
   $('lesson-title').textContent = lesson.title;
@@ -390,6 +297,10 @@ async function init() {
     return;
   }
   $('lesson-back').addEventListener('click', () => { history.pushState('', '', location.pathname); route(); });
+  const motionBtn = $('motion-toggle');
+  const paintMotion = () => { const off = sceneMotionOff(); motionBtn.textContent = off ? 'Animations coupées' : 'Animations'; motionBtn.setAttribute('aria-pressed', String(!off)); };
+  motionBtn.addEventListener('click', () => { sceneSetMotion(sceneMotionOff()); paintMotion(); });
+  paintMotion();
   $('step-form').addEventListener('submit', submitCommand);
   $('step-reveal').addEventListener('click', () => { $('step-input').value = lesson.steps[stepIndex].cmd; $('step-input').focus(); setFeedback('Voici la commande : valide avec Entrée.', 'warn'); });
   $('step-prev').addEventListener('click', () => { playSound('playClick'); showStep(stepIndex - 1, false); });

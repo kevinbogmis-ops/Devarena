@@ -1079,7 +1079,8 @@
                 "remote": []
               },
               "cmd": "git remote add origin https://github.com/equipe/projet.git",
-              "title": "Relier"
+              "title": "Relier",
+              "match": "^git remote add origin \\S+$"
             },
             {
               "say": "`git push -u origin main` envoie tes commits vers `origin`. Le dépôt distant contient maintenant les mêmes commits que toi.",

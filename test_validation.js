@@ -179,6 +179,7 @@ const requiredFiles = [
   'courses.json',
   'public/cours.html',
   'public/js/cours.js',
+  'public/js/scene.js',
   'Dockerfile',
   '.dockerignore',
   'package.json',
