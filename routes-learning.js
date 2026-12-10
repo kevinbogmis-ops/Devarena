@@ -3,10 +3,28 @@
 const express = require('express');
 const commandLabs = require('./command-labs');
 const store = require('./store');
+const fs = require('fs');
+const path = require('path');
 
 const router = express.Router();
 const allLabs = store.labs;
 const allQuestions = store.questions;
+
+// ==========================================================================
+// COURS — leçons courtes avec visualisation pas à pas (courses.json, lu à la demande
+// pour que l'éditeur de fichier suffise : pas de redémarrage après une modification).
+// Les quiz de cours sont de l'auto-évaluation : leurs réponses partent avec la leçon.
+// ==========================================================================
+const COURSES_FILE = process.env.COURSES_FILE || path.join(__dirname, 'courses.json');
+
+router.get('/api/courses', (req, res) => {
+  try {
+    res.json(JSON.parse(fs.readFileSync(COURSES_FILE, 'utf8')));
+  } catch (err) {
+    console.error('[Courses] Lecture impossible :', err.message);
+    res.status(500).json({ error: 'Cours indisponibles.' });
+  }
+});
 
 // ==========================================================================
 // LABS « TAPE LA COMMANDE » — entraînement solo dans un terminal simulé.

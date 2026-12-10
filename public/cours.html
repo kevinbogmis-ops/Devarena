@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DevArena | Cours</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b0d14'/%3E%3Cpath d='M30 34l20 16-20 16M56 68h16' fill='none' stroke='%235ad1c0' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+  <header class="app-header">
+    <a href="index.html" class="logo-link">
+      <i data-icon="terminal" data-size="20" class="logo-mark"></i>
+      <span class="logo-text">Dev<span class="highlight">Arena</span></span>
+      <span class="logo-tag">Cours</span>
+    </a>
+    <div>
+      <a href="index.html" class="btn-sound-toggle"><i data-icon="arrow-left"></i> Accueil</a>
+      <a href="labs.html" class="btn-sound-toggle"><i data-icon="square-terminal"></i> Labs</a>
+      <button id="sound-toggle-btn" class="btn-sound-toggle"></button>
+    </div>
+  </header>
+
+  <main class="container courses-page">
+
+    <!-- Vue 1 : choix du module et de la leçon -->
+    <section id="view-list">
+      <div id="course-modules"></div>
+    </section>
+
+    <!-- Vue 2 : une leçon -->
+    <section id="view-lesson" style="display: none;">
+      <button type="button" id="lesson-back" class="btn-sound-toggle"><i data-icon="arrow-left"></i> Toutes les leçons</button>
+      <h1 id="lesson-title" class="lesson-title"></h1>
+      <p id="lesson-goal" class="lesson-goal"></p>
+
+      <div id="lesson-steps-view" class="lesson-grid">
+        <div class="lesson-text terminal-window">
+          <div class="terminal-header">
+            <div class="terminal-dots"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span></div>
+            <span class="terminal-title">leçon</span>
+            <div class="terminal-status"><span id="step-counter"></span></div>
+          </div>
+          <div class="lesson-body">
+            <div id="step-dots" class="step-dots" aria-hidden="true"></div>
+            <h2 id="step-title" class="step-title"></h2>
+            <p id="step-say" class="step-say"></p>
+            <div id="step-cmd-box" class="step-cmd" style="display: none;">
+              <code id="step-cmd"></code>
+              <button type="button" id="step-run" class="btn btn-primary"><i data-icon="play"></i> Exécuter</button>
+            </div>
+            <div class="lesson-actions">
+              <button type="button" id="step-prev" class="btn btn-secondary"><i data-icon="arrow-left"></i> Précédent</button>
+              <button type="button" id="step-next" class="btn btn-primary">Suivant <i data-icon="arrow-right"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lesson-visual terminal-window">
+          <div class="terminal-header">
+            <div class="terminal-dots"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span></div>
+            <span class="terminal-title">ce qui se passe vraiment</span>
+          </div>
+          <div class="visual-body">
+            <div id="viz" class="viz"></div>
+            <pre id="viz-term" class="viz-term" aria-live="polite"></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fin de leçon : à retenir + quiz -->
+      <div id="lesson-end" class="terminal-window lesson-end" style="display: none;">
+        <div class="terminal-header">
+          <div class="terminal-dots"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span></div>
+          <span class="terminal-title">à retenir</span>
+          <div class="terminal-status"><span id="quiz-counter"></span></div>
+        </div>
+        <div class="lesson-body">
+          <ul id="recap-list" class="recap-list"></ul>
+          <div id="quiz-box">
+            <h2 id="quiz-q" class="step-title"></h2>
+            <div id="quiz-options" class="quiz-options"></div>
+            <div id="quiz-why" class="quiz-why" style="display: none;"></div>
+            <div class="lesson-actions">
+              <button type="button" id="quiz-next" class="btn btn-primary" style="display: none;">Suivant <i data-icon="arrow-right"></i></button>
+            </div>
+          </div>
+          <div id="lesson-done" style="display: none;">
+            <p id="lesson-done-text" class="lesson-done-text"></p>
+            <div class="lesson-actions">
+              <a id="lesson-lab-link" class="btn btn-secondary" href="labs.html" style="display: none;"><i data-icon="square-terminal"></i> Pratiquer dans les labs</a>
+              <button type="button" id="lesson-again" class="btn btn-secondary"><i data-icon="rotate-ccw"></i> Revoir la leçon</button>
+              <button type="button" id="lesson-following" class="btn btn-primary">Leçon suivante <i data-icon="arrow-right"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    &copy; 2026 DevArena &middot; Cours originaux. Pour aller plus loin : <a href="https://www.stephane-robert.info/docs/" target="_blank" rel="noopener">le site de Stéphane Robert</a>
+  </footer>
+
+  <script src="js/icons.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/client.js"></script>
+  <script src="js/cours.js"></script>
+</body>
+</html>

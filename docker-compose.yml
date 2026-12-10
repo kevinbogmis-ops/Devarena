@@ -41,6 +41,7 @@ services:
       - ./questions.json:/app/questions.json
       # Idem pour les labs « tape la commande », modifiables dans l'éditeur
       - ./commands.json:/app/commands.json
+      - ./courses.json:/app/courses.json
     depends_on:
       db:
         condition: service_healthy

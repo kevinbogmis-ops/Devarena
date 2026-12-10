@@ -1,0 +1,1440 @@
+{
+  "source": "Cours originaux DevArena. Pour aller plus loin : https://www.stephane-robert.info/docs/",
+  "modules": [
+    {
+      "id": "git",
+      "category": "Git",
+      "title": "Git pour débutants",
+      "intro": "De zéro à l'équipe : créer un dépôt, enregistrer, brancher, fusionner, partager et annuler. Chaque leçon dure moins de 5 minutes.",
+      "more": {
+        "label": "Git chez Stéphane Robert",
+        "url": "https://www.stephane-robert.info/docs/"
+      },
+      "lessons": [
+        {
+          "id": "git-1",
+          "title": "Créer un dépôt",
+          "minutes": 3,
+          "goal": "Transformer un simple dossier en dépôt Git, pour que Git surveille tes fichiers.",
+          "steps": [
+            {
+              "say": "Tu as un dossier de projet avec un fichier `app.py`. Pour l'instant Git ne sait rien de lui : c'est un dossier ordinaire.",
+              "state": {
+                "repo": false,
+                "work": [
+                  {
+                    "name": "app.py",
+                    "s": "new"
+                  }
+                ],
+                "index": [],
+                "commits": [],
+                "refs": {},
+                "head": "main"
+              }
+            },
+            {
+              "say": "`git init` crée un dossier caché `.git`. C'est la mémoire de Git : tout l'historique y sera rangé. Ton dossier devient un **dépôt**.",
+              "state": {
+                "repo": true,
+                "work": [
+                  {
+                    "name": "app.py",
+                    "s": "new"
+                  }
+                ],
+                "index": [],
+                "commits": [],
+                "refs": {},
+                "head": "main"
+              },
+              "cmd": "git init",
+              "out": [
+                "Dépôt Git vide initialisé dans /projet/.git/"
+              ],
+              "title": "Initialiser"
+            },
+            {
+              "say": "`git status` est ta boussole. Ici il dit que tu es sur la branche `main`, qu'il n'y a encore aucun commit, et que `app.py` n'est pas suivi.",
+              "state": {
+                "repo": true,
+                "work": [
+                  {
+                    "name": "app.py",
+                    "s": "new"
+                  }
+                ],
+                "index": [],
+                "commits": [],
+                "refs": {},
+                "head": "main"
+              },
+              "cmd": "git status",
+              "out": [
+                "Sur la branche main",
+                "",
+                "Aucun commit",
+                "",
+                "Fichiers non suivis :",
+                "  app.py"
+              ],
+              "title": "Regarder l'état"
+            }
+          ],
+          "recap": [
+            "Un **dépôt** est un dossier surveillé par Git (il contient un dossier caché `.git`).",
+            "`git init` crée le dépôt, une seule fois par projet.",
+            "`git status` dit toujours où tu en es : relis-le souvent."
+          ],
+          "quiz": [
+            {
+              "q": "Que crée la commande `git init` ?",
+              "options": [
+                "Un fichier README",
+                "Un dossier caché `.git` qui contient l'historique",
+                "Une copie du projet sur Internet",
+                "Un premier commit"
+              ],
+              "answer": 1,
+              "why": "`git init` ne crée que le dossier `.git`. Pas de commit, pas de copie en ligne : tu feras ça après."
+            },
+            {
+              "q": "Quelle commande te montre l'état actuel de ton dépôt ?",
+              "options": [
+                "git state",
+                "git info",
+                "git status",
+                "git show"
+              ],
+              "answer": 2,
+              "why": "`git status` liste les fichiers modifiés, préparés ou non suivis."
+            }
+          ],
+          "labs": [
+            15
+          ]
+        },
+        {
+          "id": "git-2",
+          "title": "Ton premier commit",
+          "minutes": 4,
+          "goal": "Enregistrer une version de ton projet : la préparer avec `git add`, puis la figer avec `git commit`.",
+          "steps": [
+            {
+              "say": "Git travaille en trois zones : ton **dossier de travail** (tes fichiers), l'**index** (la zone de préparation) et le **dépôt** (l'historique). Au départ `app.py` n'est que dans le dossier de travail.",
+              "state": {
+                "repo": true,
+                "work": [
+                  {
+                    "name": "app.py",
+                    "s": "new"
+                  }
+                ],
+                "index": [],
+                "commits": [],
+                "refs": {},
+                "head": "main"
+              }
+            },
+            {
+              "say": "`git add app.py` copie le fichier dans l'**index**. Tu dis à Git : « celui-ci fera partie de la prochaine version ». Rien n'est encore enregistré.",
+              "state": {
+                "repo": true,
+                "work": [
+                  {
+                    "name": "app.py",
+                    "s": "new"
+                  }
+                ],
+                "index": [
+                  "app.py"
+                ],
+                "commits": [],
+                "refs": {},
+                "head": "main"
+              },
+              "cmd": "git add app.py",
+              "title": "Préparer"
+            },
+            {
+              "say": "`git commit -m \"Premier commit\"` fige ce qui est dans l'index : Git crée un **commit**, une photo de ton projet avec un message. L'index se vide.",
+              "state": {
+                "repo": true,
+                "work": [
+                  {
+                    "name": "app.py",
+                    "s": "ok"
+                  }
+                ],
+                "index": [],
+                "commits": [
+                  {
+                    "id": "a1b2",
+                    "msg": "Premier commit",
+                    "lane": 0,
+                    "parents": []
+                  }
+                ],
+                "refs": {
+                  "main": "a1b2"
+                },
+                "head": "main"
+              },
+              "cmd": "git commit -m \"Premier commit\"",
+              "out": [
+                "[main a1b2] Premier commit",
+                " 1 fichier modifié"
+              ],
+              "title": "Enregistrer"
+            }
+          ],
+          "recap": [
+            "`git add` **prépare** (index), `git commit` **enregistre** (dépôt).",
+            "Un commit = une version du projet + un message qui dit ce que tu as fait.",
+            "Écris des messages courts et clairs : « Ajoute la page de connexion »."
+          ],
+          "quiz": [
+            {
+              "q": "Dans quel ordre faut-il utiliser ces commandes ?",
+              "options": [
+                "git commit puis git add",
+                "git add puis git commit",
+                "git init puis git commit puis git add",
+                "Peu importe"
+              ],
+              "answer": 1,
+              "why": "On prépare d'abord avec `git add`, puis on enregistre avec `git commit`."
+            },
+            {
+              "q": "À quoi sert l'index (staging area) ?",
+              "options": [
+                "À sauvegarder sur Internet",
+                "À choisir précisément ce qui ira dans le prochain commit",
+                "À supprimer des fichiers",
+                "À lister les branches"
+              ],
+              "answer": 1,
+              "why": "L'index te laisse choisir quels fichiers partent dans le commit, au lieu de tout enregistrer d'un bloc."
+            },
+            {
+              "q": "Que contient un commit ?",
+              "options": [
+                "Seulement un message",
+                "Une photo du projet à cet instant, avec un message",
+                "Uniquement les fichiers modifiés par erreur",
+                "Le contenu d'Internet"
+              ],
+              "answer": 1,
+              "why": "Un commit garde l'état du projet et un message pour s'y retrouver."
+            }
+          ],
+          "labs": []
+        },
+        {
+          "id": "git-3",
+          "title": "Modifier, comparer, recommiter",
+          "minutes": 4,
+          "goal": "Voir ce qui a changé avant d'enregistrer, et enchaîner un deuxième commit.",
+          "steps": [
+            {
+              "say": "Tu as modifié `app.py`. Git le remarque tout seul : le fichier est marqué **modifié** dans le dossier de travail.",
+              "state": {
+                "repo": true,
+                "work": [
+                  {
+                    "name": "app.py",
+                    "s": "mod"
+                  }
+                ],
+                "index": [],
+                "commits": [
+                  {
+                    "id": "a1b2",
+                    "msg": "Premier commit",
+                    "lane": 0,
+                    "parents": []
+                  }
+                ],
+                "refs": {
+                  "main": "a1b2"
+                },
+                "head": "main"
+              }
+            },
+            {
+              "say": "`git diff` montre les lignes changées (`+` ajoutée, `-` retirée). Prends l'habitude de le lancer avant chaque `git add`.",
+              "state": {
+                "repo": true,
+                "work": [
+                  {
+                    "name": "app.py",
+                    "s": "mod"
+                  }
+                ],
+                "index": [],
+                "commits": [
+                  {
+                    "id": "a1b2",
+                    "msg": "Premier commit",
+                    "lane": 0,
+                    "parents": []
+                  }
+                ],
+                "refs": {
+                  "main": "a1b2"
+                },
+                "head": "main"
+              },
+              "cmd": "git diff",
+              "out": [
+                "--- a/app.py",
+                "+++ b/app.py",
+                "+print(\"Bonjour\")"
+              ],
+              "title": "Comparer"
+            },
+            {
+              "say": "`git add app.py` prépare la modification dans l'index.",
+              "state": {
+                "repo": true,
+                "work": [
+                  {
+                    "name": "app.py",
+                    "s": "mod"
+                  }
+                ],
+                "index": [
+                  "app.py"
+                ],
+                "commits": [
+                  {
+                    "id": "a1b2",
+                    "msg": "Premier commit",
+                    "lane": 0,
+                    "parents": []
+                  }
+                ],
+                "refs": {
+                  "main": "a1b2"
+                },
+                "head": "main"
+              },
+              "cmd": "git add app.py"
+            },
+            {
+              "say": "`git commit` crée un deuxième commit. Il pointe vers le premier : l'historique forme une chaîne.",
+              "state": {
+                "repo": true,
+                "work": [
+                  {
+                    "name": "app.py",
+                    "s": "ok"
+                  }
+                ],
+                "index": [],
+                "commits": [
+                  {
+                    "id": "a1b2",
+                    "msg": "Premier commit",
+                    "lane": 0,
+                    "parents": []
+                  },
+                  {
+                    "id": "c3d4",
+                    "msg": "Ajoute un message",
+                    "lane": 0,
+                    "parents": [
+                      "a1b2"
+                    ]
+                  }
+                ],
+                "refs": {
+                  "main": "c3d4"
+                },
+                "head": "main"
+              },
+              "cmd": "git commit -m \"Ajoute un message\"",
+              "out": [
+                "[main c3d4] Ajoute un message"
+              ],
+              "title": "Recommiter"
+            }
+          ],
+          "recap": [
+            "Le cycle de base : **modifier → diff → add → commit**.",
+            "`git diff` compare le dossier de travail à l'index.",
+            "Chaque commit pointe vers le précédent : c'est une chaîne."
+          ],
+          "quiz": [
+            {
+              "q": "Que montre `git diff` ?",
+              "options": [
+                "La liste des commits",
+                "Les lignes modifiées qui ne sont pas encore préparées",
+                "Les branches",
+                "L'adresse du dépôt distant"
+              ],
+              "answer": 1,
+              "why": "`git diff` affiche les changements pas encore ajoutés à l'index."
+            },
+            {
+              "q": "Après un `git commit`, que devient l'index ?",
+              "options": [
+                "Il garde les fichiers",
+                "Il est vidé : tout est enregistré",
+                "Il est supprimé du disque",
+                "Il est envoyé en ligne"
+              ],
+              "answer": 1,
+              "why": "Les fichiers préparés sont rangés dans le commit, l'index repart de zéro."
+            }
+          ],
+          "labs": []
+        },
+        {
+          "id": "git-4",
+          "title": "Lire l'historique",
+          "minutes": 3,
+          "goal": "Retrouver ce qui a été fait, par qui, et quand.",
+          "steps": [
+            {
+              "say": "Ton dépôt a maintenant trois commits. Chacun a un identifiant court (`e5f6`, `c3d4`…) et un message.",
+              "state": {
+                "repo": true,
+                "work": [
+                  {
+                    "name": "app.py",
+                    "s": "ok"
+                  }
+                ],
+                "index": [],
+                "commits": [
+                  {
+                    "id": "a1b2",
+                    "msg": "Premier commit",
+                    "lane": 0,
+                    "parents": []
+                  },
+                  {
+                    "id": "c3d4",
+                    "msg": "Ajoute un message",
+                    "lane": 0,
+                    "parents": [
+                      "a1b2"
+                    ]
+                  },
+                  {
+                    "id": "e5f6",
+                    "msg": "Ajoute un test",
+                    "lane": 0,
+                    "parents": [
+                      "c3d4"
+                    ]
+                  }
+                ],
+                "refs": {
+                  "main": "e5f6"
+                },
+                "head": "main"
+              }
+            },
+            {
+              "say": "`git log --oneline` liste les commits du plus récent au plus ancien, un par ligne. Parfait pour s'y retrouver.",
+              "state": {
+                "repo": true,
+                "work": [
+                  {
+                    "name": "app.py",
+                    "s": "ok"
+                  }
+                ],
+                "index": [],
+                "commits": [
+                  {
+                    "id": "a1b2",
+                    "msg": "Premier commit",
+                    "lane": 0,
+                    "parents": []
+                  },
+                  {
+                    "id": "c3d4",
+                    "msg": "Ajoute un message",
+                    "lane": 0,
+                    "parents": [
+                      "a1b2"
+                    ]
+                  },
+                  {
+                    "id": "e5f6",
+                    "msg": "Ajoute un test",
+                    "lane": 0,
+                    "parents": [
+                      "c3d4"
+                    ]
+                  }
+                ],
+                "refs": {
+                  "main": "e5f6"
+                },
+                "head": "main"
+              },
+              "cmd": "git log --oneline",
+              "out": [
+                "e5f6 Ajoute un test",
+                "c3d4 Ajoute un message",
+                "a1b2 Premier commit"
+              ],
+              "title": "Lire"
+            },
+            {
+              "say": "Avec `--graph --all`, tu vois aussi les branches. Tu t'en serviras dès que tu travailleras à plusieurs.",
+              "state": {
+                "repo": true,
+                "work": [
+                  {
+                    "name": "app.py",
+                    "s": "ok"
+                  }
+                ],
+                "index": [],
+                "commits": [
+                  {
+                    "id": "a1b2",
+                    "msg": "Premier commit",
+                    "lane": 0,
+                    "parents": []
+                  },
+                  {
+                    "id": "c3d4",
+                    "msg": "Ajoute un message",
+                    "lane": 0,
+                    "parents": [
+                      "a1b2"
+                    ]
+                  },
+                  {
+                    "id": "e5f6",
+                    "msg": "Ajoute un test",
+                    "lane": 0,
+                    "parents": [
+                      "c3d4"
+                    ]
+                  }
+                ],
+                "refs": {
+                  "main": "e5f6"
+                },
+                "head": "main"
+              },
+              "cmd": "git log --oneline --graph --all",
+              "out": [
+                "* e5f6 Ajoute un test",
+                "* c3d4 Ajoute un message",
+                "* a1b2 Premier commit"
+              ]
+            }
+          ],
+          "recap": [
+            "`git log` raconte l'histoire du projet.",
+            "`--oneline` = un commit par ligne, `--graph --all` = toutes les branches dessinées."
+          ],
+          "quiz": [
+            {
+              "q": "Quelle commande affiche l'historique en une ligne par commit ?",
+              "options": [
+                "git history",
+                "git log --oneline",
+                "git list",
+                "git status -l"
+              ],
+              "answer": 1,
+              "why": "`git log --oneline` est la version compacte de l'historique."
+            }
+          ],
+          "labs": [
+            17
+          ]
+        },
+        {
+          "id": "git-5",
+          "title": "Les branches",
+          "minutes": 5,
+          "goal": "Travailler sur une nouveauté sans toucher à la version stable.",
+          "steps": [
+            {
+              "say": "Une **branche** est une ligne de commits indépendante. `main` porte la version stable. Pour une nouveauté, on crée une branche à part.",
+              "state": {
+                "repo": true,
+                "work": [
+                  {
+                    "name": "app.py",
+                    "s": "ok"
+                  }
+                ],
+                "index": [],
+                "commits": [
+                  {
+                    "id": "a1b2",
+                    "msg": "Premier commit",
+                    "lane": 0,
+                    "parents": []
+                  },
+                  {
+                    "id": "c3d4",
+                    "msg": "Ajoute un message",
+                    "lane": 0,
+                    "parents": [
+                      "a1b2"
+                    ]
+                  },
+                  {
+                    "id": "e5f6",
+                    "msg": "Ajoute un test",
+                    "lane": 0,
+                    "parents": [
+                      "c3d4"
+                    ]
+                  }
+                ],
+                "refs": {
+                  "main": "e5f6"
+                },
+                "head": "main"
+              }
+            },
+            {
+              "say": "`git switch -c feature/login` crée la branche `feature/login` et t'y place. `HEAD` indique où tu te trouves.",
+              "state": {
+                "repo": true,
+                "work": [
+                  {
+                    "name": "app.py",
+                    "s": "ok"
+                  }
+                ],
+                "index": [],
+                "commits": [
+                  {
+                    "id": "a1b2",
+                    "msg": "Premier commit",
+                    "lane": 0,
+                    "parents": []
+                  },
+                  {
+                    "id": "c3d4",
+                    "msg": "Ajoute un message",
+                    "lane": 0,
+                    "parents": [
+                      "a1b2"
+                    ]
+                  },
+                  {
+                    "id": "e5f6",
+                    "msg": "Ajoute un test",
+                    "lane": 0,
+                    "parents": [
+                      "c3d4"
+                    ]
+                  }
+                ],
+                "refs": {
+                  "main": "e5f6",
+                  "feature/login": "e5f6"
+                },
+                "head": "feature/login"
+              },
+              "cmd": "git switch -c feature/login",
+              "out": [
+                "Basculé sur la nouvelle branche 'feature/login'"
+              ],
+              "title": "Créer la branche"
+            },
+            {
+              "say": "Tu commits sur la branche : seul `feature/login` avance. `main` ne bouge pas, la version stable est protégée.",
+              "state": {
+                "repo": true,
+                "work": [
+                  {
+                    "name": "app.py",
+                    "s": "ok"
+                  }
+                ],
+                "index": [],
+                "commits": [
+                  {
+                    "id": "a1b2",
+                    "msg": "Premier commit",
+                    "lane": 0,
+                    "parents": []
+                  },
+                  {
+                    "id": "c3d4",
+                    "msg": "Ajoute un message",
+                    "lane": 0,
+                    "parents": [
+                      "a1b2"
+                    ]
+                  },
+                  {
+                    "id": "e5f6",
+                    "msg": "Ajoute un test",
+                    "lane": 0,
+                    "parents": [
+                      "c3d4"
+                    ]
+                  },
+                  {
+                    "id": "1a2b",
+                    "msg": "Ajoute le login",
+                    "lane": 1,
+                    "parents": [
+                      "e5f6"
+                    ]
+                  }
+                ],
+                "refs": {
+                  "main": "e5f6",
+                  "feature/login": "1a2b"
+                },
+                "head": "feature/login"
+              },
+              "cmd": "git commit -m \"Ajoute le login\"",
+              "out": [
+                "[feature/login 1a2b] Ajoute le login"
+              ],
+              "title": "Travailler"
+            }
+          ],
+          "recap": [
+            "Une branche = une ligne de commits parallèle.",
+            "`git switch -c nom` crée une branche et bascule dessus.",
+            "`HEAD` = la branche sur laquelle tu es."
+          ],
+          "quiz": [
+            {
+              "q": "Pourquoi créer une branche ?",
+              "options": [
+                "Pour ralentir Git",
+                "Pour développer sans modifier la version stable",
+                "Pour supprimer l'historique",
+                "Pour envoyer en ligne"
+              ],
+              "answer": 1,
+              "why": "La branche isole ton travail jusqu'à ce qu'il soit prêt."
+            },
+            {
+              "q": "Quelle commande crée une branche et bascule dessus ?",
+              "options": [
+                "git branch -d x",
+                "git switch -c x",
+                "git merge x",
+                "git init x"
+              ],
+              "answer": 1,
+              "why": "`git switch -c x` fait les deux en une fois."
+            }
+          ],
+          "labs": [
+            16
+          ]
+        },
+        {
+          "id": "git-6",
+          "title": "Fusionner",
+          "minutes": 4,
+          "goal": "Ramener le travail d'une branche dans `main`.",
+          "steps": [
+            {
+              "say": "Pendant ce temps, `main` a avancé de son côté (`Ajoute la doc`) et `feature/login` aussi. Les deux lignes ont divergé.",
+              "state": {
+                "repo": true,
+                "work": [
+                  {
+                    "name": "app.py",
+                    "s": "ok"
+                  }
+                ],
+                "index": [],
+                "commits": [
+                  {
+                    "id": "a1b2",
+                    "msg": "Premier commit",
+                    "lane": 0,
+                    "parents": []
+                  },
+                  {
+                    "id": "c3d4",
+                    "msg": "Ajoute un message",
+                    "lane": 0,
+                    "parents": [
+                      "a1b2"
+                    ]
+                  },
+                  {
+                    "id": "e5f6",
+                    "msg": "Ajoute un test",
+                    "lane": 0,
+                    "parents": [
+                      "c3d4"
+                    ]
+                  },
+                  {
+                    "id": "7c8d",
+                    "msg": "Ajoute la doc",
+                    "lane": 0,
+                    "parents": [
+                      "e5f6"
+                    ]
+                  },
+                  {
+                    "id": "1a2b",
+                    "msg": "Ajoute le login",
+                    "lane": 1,
+                    "parents": [
+                      "e5f6"
+                    ]
+                  }
+                ],
+                "refs": {
+                  "main": "7c8d",
+                  "feature/login": "1a2b"
+                },
+                "head": "main"
+              }
+            },
+            {
+              "say": "On retourne sur `main` : c'est toujours la branche qui **reçoit** la fusion.",
+              "state": {
+                "repo": true,
+                "work": [
+                  {
+                    "name": "app.py",
+                    "s": "ok"
+                  }
+                ],
+                "index": [],
+                "commits": [
+                  {
+                    "id": "a1b2",
+                    "msg": "Premier commit",
+                    "lane": 0,
+                    "parents": []
+                  },
+                  {
+                    "id": "c3d4",
+                    "msg": "Ajoute un message",
+                    "lane": 0,
+                    "parents": [
+                      "a1b2"
+                    ]
+                  },
+                  {
+                    "id": "e5f6",
+                    "msg": "Ajoute un test",
+                    "lane": 0,
+                    "parents": [
+                      "c3d4"
+                    ]
+                  },
+                  {
+                    "id": "7c8d",
+                    "msg": "Ajoute la doc",
+                    "lane": 0,
+                    "parents": [
+                      "e5f6"
+                    ]
+                  },
+                  {
+                    "id": "1a2b",
+                    "msg": "Ajoute le login",
+                    "lane": 1,
+                    "parents": [
+                      "e5f6"
+                    ]
+                  }
+                ],
+                "refs": {
+                  "main": "7c8d",
+                  "feature/login": "1a2b"
+                },
+                "head": "main"
+              },
+              "cmd": "git switch main",
+              "out": [
+                "Basculé sur la branche 'main'"
+              ]
+            },
+            {
+              "say": "`git merge feature/login` réunit les deux histoires dans un **commit de fusion** qui a deux parents.",
+              "state": {
+                "repo": true,
+                "work": [
+                  {
+                    "name": "app.py",
+                    "s": "ok"
+                  }
+                ],
+                "index": [],
+                "commits": [
+                  {
+                    "id": "a1b2",
+                    "msg": "Premier commit",
+                    "lane": 0,
+                    "parents": []
+                  },
+                  {
+                    "id": "c3d4",
+                    "msg": "Ajoute un message",
+                    "lane": 0,
+                    "parents": [
+                      "a1b2"
+                    ]
+                  },
+                  {
+                    "id": "e5f6",
+                    "msg": "Ajoute un test",
+                    "lane": 0,
+                    "parents": [
+                      "c3d4"
+                    ]
+                  },
+                  {
+                    "id": "7c8d",
+                    "msg": "Ajoute la doc",
+                    "lane": 0,
+                    "parents": [
+                      "e5f6"
+                    ]
+                  },
+                  {
+                    "id": "1a2b",
+                    "msg": "Ajoute le login",
+                    "lane": 1,
+                    "parents": [
+                      "e5f6"
+                    ]
+                  },
+                  {
+                    "id": "9e0f",
+                    "msg": "Fusion de feature/login",
+                    "lane": 0,
+                    "parents": [
+                      "7c8d",
+                      "1a2b"
+                    ]
+                  }
+                ],
+                "refs": {
+                  "main": "9e0f",
+                  "feature/login": "1a2b"
+                },
+                "head": "main"
+              },
+              "cmd": "git merge feature/login",
+              "out": [
+                "Fusion faite avec la stratégie 'ort'.",
+                " 1 fichier modifié"
+              ],
+              "title": "Fusionner"
+            }
+          ],
+          "recap": [
+            "On se place sur la branche qui reçoit, puis `git merge autre-branche`.",
+            "Si les deux branches ont avancé, Git crée un commit de fusion à deux parents.",
+            "En cas de conflit, Git te demande de choisir à la main les lignes à garder."
+          ],
+          "quiz": [
+            {
+              "q": "Sur quelle branche faut-il être pour fusionner `feature/login` dans `main` ?",
+              "options": [
+                "feature/login",
+                "main",
+                "Peu importe",
+                "Aucune"
+              ],
+              "answer": 1,
+              "why": "On se place sur la branche qui reçoit : `main`."
+            },
+            {
+              "q": "Qu'est-ce qu'un commit de fusion ?",
+              "options": [
+                "Un commit supprimé",
+                "Un commit qui a deux parents",
+                "Un commit sans message",
+                "Un commit distant"
+              ],
+              "answer": 1,
+              "why": "Il rattache les deux lignes d'histoire en un seul point."
+            }
+          ],
+          "labs": []
+        },
+        {
+          "id": "git-7",
+          "title": "Le dépôt distant",
+          "minutes": 5,
+          "goal": "Partager ton travail avec les autres via GitHub ou GitLab.",
+          "steps": [
+            {
+              "say": "Jusqu'ici tout reste sur ta machine. Un **dépôt distant** (GitHub, GitLab…) est une copie en ligne que toute l'équipe peut lire et alimenter.",
+              "state": {
+                "repo": true,
+                "work": [
+                  {
+                    "name": "app.py",
+                    "s": "ok"
+                  }
+                ],
+                "index": [],
+                "commits": [
+                  {
+                    "id": "a1b2",
+                    "msg": "Premier commit",
+                    "lane": 0,
+                    "parents": []
+                  },
+                  {
+                    "id": "c3d4",
+                    "msg": "Ajoute un message",
+                    "lane": 0,
+                    "parents": [
+                      "a1b2"
+                    ]
+                  },
+                  {
+                    "id": "e5f6",
+                    "msg": "Ajoute un test",
+                    "lane": 0,
+                    "parents": [
+                      "c3d4"
+                    ]
+                  }
+                ],
+                "refs": {
+                  "main": "e5f6"
+                },
+                "head": "main",
+                "remote": []
+              }
+            },
+            {
+              "say": "`git remote add origin <url>` donne un nom (`origin`) à l'adresse du dépôt en ligne. C'est un simple raccourci.",
+              "state": {
+                "repo": true,
+                "work": [
+                  {
+                    "name": "app.py",
+                    "s": "ok"
+                  }
+                ],
+                "index": [],
+                "commits": [
+                  {
+                    "id": "a1b2",
+                    "msg": "Premier commit",
+                    "lane": 0,
+                    "parents": []
+                  },
+                  {
+                    "id": "c3d4",
+                    "msg": "Ajoute un message",
+                    "lane": 0,
+                    "parents": [
+                      "a1b2"
+                    ]
+                  },
+                  {
+                    "id": "e5f6",
+                    "msg": "Ajoute un test",
+                    "lane": 0,
+                    "parents": [
+                      "c3d4"
+                    ]
+                  }
+                ],
+                "refs": {
+                  "main": "e5f6"
+                },
+                "head": "main",
+                "remote": []
+              },
+              "cmd": "git remote add origin https://github.com/equipe/projet.git",
+              "title": "Relier"
+            },
+            {
+              "say": "`git push -u origin main` envoie tes commits vers `origin`. Le dépôt distant contient maintenant les mêmes commits que toi.",
+              "state": {
+                "repo": true,
+                "work": [
+                  {
+                    "name": "app.py",
+                    "s": "ok"
+                  }
+                ],
+                "index": [],
+                "commits": [
+                  {
+                    "id": "a1b2",
+                    "msg": "Premier commit",
+                    "lane": 0,
+                    "parents": []
+                  },
+                  {
+                    "id": "c3d4",
+                    "msg": "Ajoute un message",
+                    "lane": 0,
+                    "parents": [
+                      "a1b2"
+                    ]
+                  },
+                  {
+                    "id": "e5f6",
+                    "msg": "Ajoute un test",
+                    "lane": 0,
+                    "parents": [
+                      "c3d4"
+                    ]
+                  }
+                ],
+                "refs": {
+                  "main": "e5f6"
+                },
+                "head": "main",
+                "remote": [
+                  "a1b2",
+                  "c3d4",
+                  "e5f6"
+                ]
+              },
+              "cmd": "git push -u origin main",
+              "out": [
+                "Envoi des objets : 100 %",
+                "* [new branch] main -> main"
+              ],
+              "title": "Envoyer"
+            },
+            {
+              "say": "Un collègue a ajouté un commit. `git pull` récupère les nouveautés et les fusionne dans ta branche.",
+              "state": {
+                "repo": true,
+                "work": [
+                  {
+                    "name": "app.py",
+                    "s": "ok"
+                  }
+                ],
+                "index": [],
+                "commits": [
+                  {
+                    "id": "a1b2",
+                    "msg": "Premier commit",
+                    "lane": 0,
+                    "parents": []
+                  },
+                  {
+                    "id": "c3d4",
+                    "msg": "Ajoute un message",
+                    "lane": 0,
+                    "parents": [
+                      "a1b2"
+                    ]
+                  },
+                  {
+                    "id": "e5f6",
+                    "msg": "Ajoute un test",
+                    "lane": 0,
+                    "parents": [
+                      "c3d4"
+                    ]
+                  },
+                  {
+                    "id": "b7c8",
+                    "msg": "Corrige un bug",
+                    "lane": 0,
+                    "parents": [
+                      "e5f6"
+                    ]
+                  }
+                ],
+                "refs": {
+                  "main": "b7c8"
+                },
+                "head": "main",
+                "remote": [
+                  "a1b2",
+                  "c3d4",
+                  "e5f6",
+                  "b7c8"
+                ]
+              },
+              "cmd": "git pull",
+              "out": [
+                "Mise à jour e5f6..b7c8",
+                "Fast-forward"
+              ],
+              "title": "Récupérer"
+            }
+          ],
+          "recap": [
+            "`origin` est le nom habituel du dépôt distant.",
+            "`git push` envoie tes commits, `git pull` récupère ceux des autres.",
+            "Fais un `git pull` avant de commencer à travailler : tu évites bien des conflits."
+          ],
+          "quiz": [
+            {
+              "q": "Quelle commande envoie tes commits vers le dépôt distant ?",
+              "options": [
+                "git pull",
+                "git push",
+                "git clone",
+                "git fetch --all"
+              ],
+              "answer": 1,
+              "why": "`git push` pousse tes commits ; `git pull` fait le chemin inverse."
+            },
+            {
+              "q": "Que désigne `origin` ?",
+              "options": [
+                "Ton premier commit",
+                "Le nom habituel du dépôt distant",
+                "Une branche",
+                "Un fichier caché"
+              ],
+              "answer": 1,
+              "why": "C'est juste un surnom pour l'adresse du dépôt en ligne."
+            }
+          ],
+          "labs": []
+        },
+        {
+          "id": "git-8",
+          "title": "Annuler sans paniquer",
+          "minutes": 4,
+          "goal": "Défaire une erreur proprement, selon qu'elle est locale ou déjà partagée.",
+          "steps": [
+            {
+              "say": "Cas 1 : tu as modifié `app.py` par erreur et rien n'est encore enregistré.",
+              "state": {
+                "repo": true,
+                "work": [
+                  {
+                    "name": "app.py",
+                    "s": "mod"
+                  }
+                ],
+                "index": [],
+                "commits": [
+                  {
+                    "id": "a1b2",
+                    "msg": "Premier commit",
+                    "lane": 0,
+                    "parents": []
+                  },
+                  {
+                    "id": "c3d4",
+                    "msg": "Ajoute un message",
+                    "lane": 0,
+                    "parents": [
+                      "a1b2"
+                    ]
+                  },
+                  {
+                    "id": "e5f6",
+                    "msg": "Ajoute un test",
+                    "lane": 0,
+                    "parents": [
+                      "c3d4"
+                    ]
+                  }
+                ],
+                "refs": {
+                  "main": "e5f6"
+                },
+                "head": "main"
+              }
+            },
+            {
+              "say": "`git restore app.py` remet le fichier tel qu'il était dans le dernier commit. Attention : tes modifications non enregistrées sont perdues.",
+              "state": {
+                "repo": true,
+                "work": [
+                  {
+                    "name": "app.py",
+                    "s": "ok"
+                  }
+                ],
+                "index": [],
+                "commits": [
+                  {
+                    "id": "a1b2",
+                    "msg": "Premier commit",
+                    "lane": 0,
+                    "parents": []
+                  },
+                  {
+                    "id": "c3d4",
+                    "msg": "Ajoute un message",
+                    "lane": 0,
+                    "parents": [
+                      "a1b2"
+                    ]
+                  },
+                  {
+                    "id": "e5f6",
+                    "msg": "Ajoute un test",
+                    "lane": 0,
+                    "parents": [
+                      "c3d4"
+                    ]
+                  }
+                ],
+                "refs": {
+                  "main": "e5f6"
+                },
+                "head": "main"
+              },
+              "cmd": "git restore app.py",
+              "title": "Annuler en local"
+            },
+            {
+              "say": "Cas 2 : tu as préparé un fichier de trop. `git restore --staged config.yml` le retire de l'index sans toucher à son contenu.",
+              "state": {
+                "repo": true,
+                "work": [
+                  {
+                    "name": "app.py",
+                    "s": "ok"
+                  },
+                  {
+                    "name": "config.yml",
+                    "s": "mod"
+                  }
+                ],
+                "index": [
+                  "config.yml"
+                ],
+                "commits": [
+                  {
+                    "id": "a1b2",
+                    "msg": "Premier commit",
+                    "lane": 0,
+                    "parents": []
+                  },
+                  {
+                    "id": "c3d4",
+                    "msg": "Ajoute un message",
+                    "lane": 0,
+                    "parents": [
+                      "a1b2"
+                    ]
+                  },
+                  {
+                    "id": "e5f6",
+                    "msg": "Ajoute un test",
+                    "lane": 0,
+                    "parents": [
+                      "c3d4"
+                    ]
+                  }
+                ],
+                "refs": {
+                  "main": "e5f6"
+                },
+                "head": "main"
+              },
+              "cmd": "git restore --staged config.yml",
+              "title": "Retirer de l'index"
+            },
+            {
+              "say": "Cas 3 : le mauvais commit est déjà partagé. `git revert HEAD` ne réécrit pas l'histoire : il ajoute un nouveau commit qui annule le dernier.",
+              "state": {
+                "repo": true,
+                "work": [
+                  {
+                    "name": "app.py",
+                    "s": "ok"
+                  }
+                ],
+                "index": [],
+                "commits": [
+                  {
+                    "id": "a1b2",
+                    "msg": "Premier commit",
+                    "lane": 0,
+                    "parents": []
+                  },
+                  {
+                    "id": "c3d4",
+                    "msg": "Ajoute un message",
+                    "lane": 0,
+                    "parents": [
+                      "a1b2"
+                    ]
+                  },
+                  {
+                    "id": "e5f6",
+                    "msg": "Ajoute un test",
+                    "lane": 0,
+                    "parents": [
+                      "c3d4"
+                    ]
+                  },
+                  {
+                    "id": "d9e0",
+                    "msg": "Revert « Ajoute un test »",
+                    "lane": 0,
+                    "parents": [
+                      "e5f6"
+                    ]
+                  }
+                ],
+                "refs": {
+                  "main": "d9e0"
+                },
+                "head": "main"
+              },
+              "cmd": "git revert HEAD",
+              "out": [
+                "[main d9e0] Revert « Ajoute un test »"
+              ],
+              "title": "Annuler un commit partagé"
+            }
+          ],
+          "recap": [
+            "Pas encore commité : `git restore`.",
+            "Préparé par erreur : `git restore --staged`.",
+            "Déjà partagé : `git revert`, qui annule en ajoutant un commit."
+          ],
+          "quiz": [
+            {
+              "q": "Un commit erroné est déjà poussé et partagé. Quelle est la bonne façon de l'annuler ?",
+              "options": [
+                "git revert",
+                "Supprimer le dossier .git",
+                "git init",
+                "git restore --staged"
+              ],
+              "answer": 0,
+              "why": "`git revert` ajoute un commit d'annulation et ne réécrit pas l'historique des autres."
+            },
+            {
+              "q": "Quelle commande retire un fichier de l'index sans perdre ses modifications ?",
+              "options": [
+                "git restore --staged fichier",
+                "git rm fichier",
+                "git clean",
+                "git reset --hard"
+              ],
+              "answer": 0,
+              "why": "`git restore --staged` défait seulement le `git add`."
+            }
+          ],
+          "labs": [
+            18,
+            20
+          ]
+        }
+      ]
+    }
+  ]
+}

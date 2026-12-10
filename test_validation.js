@@ -120,6 +120,35 @@ try {
   errors.push(`Erreur de lecture/parsing de commands.json : ${e.message}`);
 }
 
+// 1ter. Validation de courses.json (cours illustrés)
+console.log('\n1ter. Vérification de courses.json...');
+try {
+  const courses = JSON.parse(fs.readFileSync(path.join(__dirname, 'courses.json'), 'utf8'));
+  const labIds = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, 'commands.json'), 'utf8')).map(l => l.id));
+  const lessonIds = new Set();
+  let nLessons = 0;
+  (courses.modules || []).forEach(m => {
+    if (!m.id || !m.title || !Array.isArray(m.lessons) || m.lessons.length === 0) errors.push(`courses.json : module invalide (${m.id}).`);
+    (m.lessons || []).forEach(l => {
+      nLessons++;
+      if (lessonIds.has(l.id)) errors.push(`courses.json : id de leçon en double (${l.id}).`);
+      lessonIds.add(l.id);
+      if (!l.title || !l.goal || !Array.isArray(l.steps) || l.steps.length === 0) errors.push(`courses.json : leçon ${l.id} incomplète.`);
+      if ((l.minutes || 0) > 5) errors.push(`courses.json : leçon ${l.id} trop longue (${l.minutes} min, 5 max).`);
+      (l.steps || []).forEach((st, i) => {
+        if (!st.say || !st.state || !Array.isArray(st.state.work) || !Array.isArray(st.state.commits)) errors.push(`courses.json : ${l.id} étape ${i + 1} invalide.`);
+      });
+      (l.quiz || []).forEach((q, i) => {
+        if (!q.q || !Array.isArray(q.options) || q.options.length !== 4 || !Number.isInteger(q.answer) || q.answer < 0 || q.answer > 3 || !q.why) errors.push(`courses.json : ${l.id} question ${i + 1} invalide.`);
+      });
+      (l.labs || []).forEach(id => { if (!labIds.has(id)) errors.push(`courses.json : ${l.id} renvoie vers le lab ${id}, qui n'existe pas.`); });
+    });
+  });
+  console.log(`   ✓ ${nLessons} leçons validées`);
+} catch (e) {
+  errors.push(`Erreur de lecture/parsing de courses.json : ${e.message}`);
+}
+
 // 2. Validation des fichiers statiques & HTML
 console.log('\n2. Vérification des fichiers du Frontend...');
 const requiredFiles = [
@@ -141,6 +170,9 @@ const requiredFiles = [
   'public/js/revision.js',
   'command-labs.js',
   'commands.json',
+  'courses.json',
+  'public/cours.html',
+  'public/js/cours.js',
   'Dockerfile',
   '.dockerignore',
   'package.json',
@@ -159,7 +191,7 @@ requiredFiles.forEach(file => {
 
 // 3. Vérification des balises script et liens CSS dans les HTML
 console.log('\n3. Cohérence des imports dans les fichiers HTML...');
-const httpOnlyPages = ['public/admin.html', 'public/labs.html', 'public/revision.html'];
+const httpOnlyPages = ['public/admin.html', 'public/labs.html', 'public/revision.html', 'public/cours.html'];
 ['public/index.html', 'public/host.html', 'public/player.html', ...httpOnlyPages].forEach(htmlFile => {
   const content = fs.readFileSync(path.join(__dirname, htmlFile), 'utf8');
   if (!content.includes('css/style.css')) {
