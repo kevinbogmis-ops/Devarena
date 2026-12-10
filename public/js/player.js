@@ -202,15 +202,18 @@ function rot13(str) {
 
 // --- Réception des événements jokers ---
 
-socket.on('joker:use_ack', ({ jokerId, energy, scoreAfter, stolenAmount, target }) => {
+socket.on('joker:use_ack', ({ jokerId, energy, scoreAfter, stolenAmount, target, reflected }) => {
   myEnergy = energy;
   const joker = jokersCatalog.find(j => j.id === jokerId);
   if (joker) jokersUsedLocal[joker.type] = true;
 
-  if (jokerId === 'boost' || jokerId === 'shield') {
+  if (jokerId === 'boost' || jokerId === 'shield' || jokerId === 'revert') {
     activeJokerBadges[jokerId] = true;
   }
-  if (jokerId === 'steal' && stolenAmount > 0) {
+  if (reflected) {
+    // git revert chez la cible : l'attaque se retourne contre nous (le vol est géré par joker:attacked)
+    showBanner(`↩️ ${target} avait un git revert : ton attaque t'est retombée dessus !`);
+  } else if (jokerId === 'steal' && stolenAmount > 0) {
     myScore = scoreAfter;
     if (playerHeaderScore) playerHeaderScore.textContent = `${myScore} pts`;
     showBanner(`💰 exploit réussi : +${stolenAmount} pts volés à ${target} !`, true);
@@ -280,7 +283,36 @@ socket.on('joker:attacked', ({ type, from, duration, amount }) => {
     myScore = Math.max(0, myScore - (amount || 0));
     if (playerHeaderScore) playerHeaderScore.textContent = `${myScore} pts`;
     showBanner(`💰 ${from} t'a volé ${amount} pts avec un exploit !`);
+
+  } else if (type === 'virus') {
+    showBanner(`🦠 ${from} t'a infecté avec virus.exe : −30 % de points sur cette question !`);
+    document.body.classList.add('infected');
+
+  } else if (type === 'mitm') {
+    showBanner(`🕸️ ${from} intercepte ta connexion : il récupère 25 % de tes points si tu réponds juste.`);
   }
+});
+
+// git revert déclenché : l'attaque est repartie vers son auteur
+socket.on('joker:reverted', ({ from, amount, scoreAfter }) => {
+  if (Number.isInteger(amount) && amount > 0 && Number.isInteger(scoreAfter)) {
+    myScore = scoreAfter;
+    if (playerHeaderScore) playerHeaderScore.textContent = `${myScore} pts`;
+  }
+  showBanner(`↩️ git revert : l'attaque de ${from} lui est renvoyée !${amount > 0 ? ` +${amount} pts` : ''}`, true);
+  activeJokerBadges.revert = false;
+  renderJokersBar();
+  window.soundManager.playJokerActivate('revert');
+});
+
+// MITM : la cible a répondu juste, on touche notre part
+socket.on('joker:mitm_gain', ({ amount, from, scoreAfter }) => {
+  if (Number.isInteger(scoreAfter)) {
+    myScore = scoreAfter;
+    if (playerHeaderScore) playerHeaderScore.textContent = `${myScore} pts`;
+  }
+  showBanner(`🕸️ MITM : +${amount} pts interceptés chez ${from} !`, true);
+  window.soundManager.playJokerActivate('steal');
 });
 
 // --- Session de reconnexion (survit au rechargement de la page) ---
@@ -491,6 +523,7 @@ socket.on('game:question_started', (q) => {
   if (answeredTimer) answeredTimer.style.display = 'none';
   jokersUsedLocal = { defensive: false, offensive: false };
   activeJokerBadges = {};
+  document.body.classList.remove('infected');
   closeJokerConfirm();
   renderJokersBar();
   updateEnergyDisplay();
@@ -689,6 +722,7 @@ socket.on('player:answer_acknowledged', () => {
 
 // 4. Résultat individuel du round
 socket.on('player:round_result', (result) => {
+  document.body.classList.remove('infected');
   switchView('result');
 
   myScore = result.currentScore;

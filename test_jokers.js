@@ -31,10 +31,10 @@ async function run() {
   await waitFor(alice, 'connect');
   alice.emit('player:join_room', { pin, nickname: 'Alice' });
   const aliceJoin = await waitFor(alice, 'player:join_success');
-  if (!Array.isArray(aliceJoin.jokers) || aliceJoin.jokers.length !== 6) {
-    throw new Error(`Le catalogue de jokers devait contenir 6 entrées (reçu: ${aliceJoin.jokers?.length}).`);
+  if (!Array.isArray(aliceJoin.jokers) || aliceJoin.jokers.length !== 9) {
+    throw new Error(`Le catalogue de jokers devait contenir 9 entrées (reçu: ${aliceJoin.jokers?.length}).`);
   }
-  console.log(`1. ✓ Salle ${pin} prête, catalogue de 6 jokers reçu au join`);
+  console.log(`1. ✓ Salle ${pin} prête, catalogue de 9 jokers reçu au join`);
 
   const bob = Client(SERVER_URL);
   await waitFor(bob, 'connect');

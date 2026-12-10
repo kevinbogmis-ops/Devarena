@@ -684,6 +684,11 @@ body.under-ddos {
   animation: ddos-shake 0.25s infinite;
 }
 
+/* virus.exe : halo vert maladif tant que la question dure */
+body.infected {
+  box-shadow: inset 0 0 60px rgba(63, 185, 80, 0.35);
+}
+
 /* Effet rot13 : réponses chiffrées */
 .key-text.rot13-scrambled {
   color: var(--color-a) !important;

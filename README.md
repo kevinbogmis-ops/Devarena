@@ -46,6 +46,7 @@ Cette énergie se dépense en jokers, **pendant une question et avant d'avoir r�
 | 🎯 `--fifty` | 30 ⚡ | Élimine 2 mauvaises réponses de ton écran |
 | 🛡️ `try/catch` | 40 ⚡ | Ta série 🔥 survit même si tu réponds faux |
 | 🚀 `sudo boost` | 45 ⚡ | Ta réponse à cette question vaut le double de points |
+| ↩️ `git revert` | 50 ⚡ | La prochaine attaque reçue pendant cette question est annulée et **renvoyée à son auteur** (un `exploit --steal` renvoyé te rapporte les points à toi) |
 
 ### ⚔️ Jokers offensifs (contre un adversaire)
 
@@ -54,12 +55,15 @@ Cette énergie se dépense en jokers, **pendant une question et avant d'avoir r�
 | 💥 `DDoS.sh` | 25 ⚡ | Fait glitcher l'écran de la cible pendant 4 s |
 | 🕵️ `rot13 --attack` | 35 ⚡ | Chiffre les réponses de la cible pendant 5 s |
 | 💰 `exploit --steal` | 60 ⚡ | Vole immédiatement 10 % des points de la cible |
+| 🦠 `virus.exe` | 40 ⚡ | La cible perd 30 % de ses points sur cette question si elle répond juste |
+| 🕸️ `MITM` | 50 ⚡ | Si la cible répond juste, tu gagnes 25 % de ses points (elle ne perd rien) |
 
 ### Règles
 
 - **Ciblage automatique** : une attaque vise toujours le joueur **juste au-dessus de toi** au classement (le n°1 attaque le n°2). Le leader est donc le plus exposé, ce qui permet aux autres de remonter.
 - **Maximum 1 joker défensif + 1 joker offensif par question.**
-- Une même attaque ne se cumule pas : impossible de DDoS un joueur déjà sous DDoS.
+- Une même attaque ne se cumule pas : impossible de DDoS un joueur déjà sous DDoS, ni d'infecter ou d'espionner deux fois la même cible.
+- `virus.exe` et `MITM` ne marchent que si la cible **n'a pas encore répondu** (sinon refusé, sans débit d'énergie).
 - Chaque utilisation s'affiche en direct sur l'écran du Maître du jeu.
 
 ---
@@ -176,11 +180,11 @@ Sans base PostgreSQL, le serveur fonctionne en **mode fichier** (pas de Hall of 
 
 ### 3. Tests
 ```bash
-npm test            # les 12 suites
+npm test            # les 13 suites
 npm run lint        # ESLint
 npm run test:coverage   # avec mesure de couverture
 ```
-12 suites : validation des questions, des labs et du HTML, cycle de jeu complet, reconnexion joueur, jokers, reconnexion hôte, durcissement, éditeur, labs commandes, récapitulatif de fin de partie, mode révision, sécurité du temps réel, manches commande.
+13 suites : validation des questions, des labs et du HTML, cycle de jeu complet, reconnexion joueur, jokers, nouveaux jokers (revert, virus, MITM), reconnexion hôte, durcissement, éditeur, labs commandes, récapitulatif de fin de partie, mode révision, sécurité du temps réel, manches commande.
 
 Les mêmes tests tournent automatiquement sur GitHub Actions à chaque push (avec l'audit de sécurité des dépendances et le build de l'image Docker), ainsi que chaque lundi pour repérer les nouvelles failles publiées.
 
@@ -383,7 +387,6 @@ Ce profil ajoute un moteur `docker:dind` **privilégié**, nécessaire pour cons
 
 DevArena évolue au fil des parties. Quelques idées dans la liste :
 
-- Nouveaux jokers : `git revert`, `virus.exe`, `MITM`
 - Éditeur : prévisualisation des questions, import/export
 - Toujours plus de questions et de catégories
 

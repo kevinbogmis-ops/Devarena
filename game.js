@@ -99,6 +99,25 @@ function registerAnswer(pin, room, player, { answerIndex, isCorrect, timeTakenMs
       points *= 2;
     }
 
+    // Joker virus.exe : -30 % des points de cette question
+    if (player.virusActive) {
+      points = Math.round(points * (1 - VIRUS_POINTS_LOSS));
+    }
+
+    // Joker MITM : l'attaquant intercepte 25 % de ces points (la cible garde tout)
+    const interceptor = player.mitmBy ? room.players[player.mitmBy] : null;
+    if (interceptor && interceptor.connected !== false) {
+      const gain = Math.floor(points * MITM_POINTS_SHARE);
+      if (gain > 0) {
+        interceptor.score += gain;
+        io.to(interceptor.id).emit('joker:mitm_gain', {
+          amount: gain,
+          from: player.nickname,
+          scoreAfter: interceptor.score
+        });
+      }
+    }
+
     player.streak += 1;
     player.totalCorrect += 1;
 
@@ -115,6 +134,9 @@ function registerAnswer(pin, room, player, { answerIndex, isCorrect, timeTakenMs
   // Les effets boost et bouclier sont consommés par la réponse
   player.boostActive = false;
   player.shieldActive = false;
+  player.revertActive = false;
+  player.virusActive = false;
+  player.mitmBy = null;
 
   player.score += points;
   player.lastPoints = points;
@@ -249,8 +271,33 @@ const JOKERS = {
   steal: {
     id: 'steal', name: 'exploit --steal', icon: '💰', type: 'offensive', cost: 60,
     desc: 'Vole immédiatement 10% des points du joueur au-dessus de toi.'
+  },
+  revert: {
+    id: 'revert', name: 'git revert', icon: '↩️', type: 'defensive', cost: 50,
+    desc: 'La prochaine attaque reçue pendant cette question est annulée et renvoyée à l\'attaquant.'
+  },
+  virus: {
+    id: 'virus', name: 'virus.exe', icon: '🦠', type: 'offensive', cost: 40,
+    desc: 'Infecte le joueur au-dessus de toi : il perd 30% de ses points sur cette question (s\'il n\'a pas encore répondu).'
+  },
+  mitm: {
+    id: 'mitm', name: 'MITM', icon: '🕸️', type: 'offensive', cost: 50,
+    desc: 'Intercepte le joueur au-dessus de toi : si sa réponse est juste, tu gagnes 25% de ses points (il ne perd rien).'
   }
 };
+
+const VIRUS_POINTS_LOSS = 0.30;
+const MITM_POINTS_SHARE = 0.25;
+
+// Effets de jokers valables pour UNE question : remis à zéro à chaque nouvelle question
+function resetJokerEffects(p) {
+  p.jokersUsed = { defensive: false, offensive: false };
+  p.shieldActive = false;
+  p.boostActive = false;
+  p.revertActive = false;
+  p.virusActive = false;
+  p.mitmBy = null;
+}
 
 // Gain d'énergie sur bonne réponse : 10 ⚡ × multiplicateur de streak (plafonné à x3)
 function energyGain(streak) {
@@ -597,6 +644,9 @@ function onConnection(socket) {
       jokersUsed: { defensive: false, offensive: false },
       shieldActive: false,
       boostActive: false,
+      revertActive: false,
+      virusActive: false,
+      mitmBy: null,
       attackedUntil: {},
       mistakes: [],         // questions ratées, renvoyées au joueur en fin de partie
       commandAttempts: 0,   // essais ratés sur la manche commande en cours
@@ -771,9 +821,7 @@ function onConnection(socket) {
       p.totalCorrect = 0;
       p.lastPoints = 0;
       p.energy = 0;
-      p.jokersUsed = { defensive: false, offensive: false };
-      p.shieldActive = false;
-      p.boostActive = false;
+      resetJokerEffects(p);
       p.attackedUntil = {};
       p.mistakes = [];
     });
@@ -910,38 +958,71 @@ function onConnection(socket) {
     let targetNickname = null;
     let stolenAmount = 0;
 
+    let reflected = false;
+
     if (joker.type === 'offensive') {
-      const target = pickTarget(room, socket.id);
-      if (!target) {
+      const picked = pickTarget(room, socket.id);
+      if (!picked) {
         return fail('Aucun adversaire connecté à attaquer.');
       }
+
+      // git revert : l'attaque est renvoyée. `victim` subit l'effet, `source` en est l'auteur.
+      reflected = !!picked.revertActive;
+      const victim = reflected ? player : picked;
+      const source = reflected ? picked : player;
 
       if (jokerId === 'ddos' || jokerId === 'rot13') {
         const now = Date.now();
         const duration = jokerId === 'ddos' ? 4000 : 5000;
-        target.attackedUntil = target.attackedUntil || {};
-        if ((target.attackedUntil[jokerId] || 0) > now) {
+        victim.attackedUntil = victim.attackedUntil || {};
+        if ((victim.attackedUntil[jokerId] || 0) > now) {
           return fail('Ta cible est déjà sous cette attaque !');
         }
-        target.attackedUntil[jokerId] = now + duration;
-        io.to(target.id).emit('joker:attacked', {
+        victim.attackedUntil[jokerId] = now + duration;
+        io.to(victim.id).emit('joker:attacked', {
           type: jokerId,
-          from: player.nickname,
-          duration
+          from: source.nickname,
+          duration,
+          reflected
         });
       } else if (jokerId === 'steal') {
-        stolenAmount = Math.floor(target.score * 0.10);
+        stolenAmount = Math.floor(victim.score * 0.10);
         if (stolenAmount <= 0) {
           return fail('Ta cible n\'a pas assez de points à voler.');
         }
-        target.score -= stolenAmount;
-        player.score += stolenAmount;
-        io.to(target.id).emit('joker:attacked', {
+        victim.score -= stolenAmount;
+        source.score += stolenAmount;
+        io.to(victim.id).emit('joker:attacked', {
           type: 'steal',
+          from: source.nickname,
+          amount: stolenAmount,
+          reflected
+        });
+      } else if (jokerId === 'virus' || jokerId === 'mitm') {
+        if (room.answers[victim.id] !== undefined) {
+          return fail('Ta cible a déjà répondu : trop tard pour ' + joker.name + '.');
+        }
+        if (jokerId === 'virus') {
+          if (victim.virusActive) return fail('Ta cible est déjà infectée !');
+          victim.virusActive = true;
+        } else {
+          if (victim.mitmBy) return fail('Ta cible est déjà sous écoute !');
+          victim.mitmBy = source.id;
+        }
+        io.to(victim.id).emit('joker:attacked', { type: jokerId, from: source.nickname, reflected });
+      }
+
+      if (reflected) {
+        picked.revertActive = false;
+        // Le porteur du git revert est prévenu (et reçoit les points si c'était un vol)
+        io.to(picked.id).emit('joker:reverted', {
           from: player.nickname,
-          amount: stolenAmount
+          type: jokerId,
+          amount: jokerId === 'steal' ? stolenAmount : 0,
+          scoreAfter: picked.score
         });
       }
+      const target = picked;
       targetNickname = target.nickname;
     } else {
       // Jokers défensifs
@@ -954,6 +1035,8 @@ function onConnection(socket) {
         player.shieldActive = true;
       } else if (jokerId === 'boost') {
         player.boostActive = true;
+      } else if (jokerId === 'revert') {
+        player.revertActive = true;
       }
     }
 
@@ -967,8 +1050,10 @@ function onConnection(socket) {
       jokerId,
       energy: player.energy,
       scoreAfter: player.score,
-      stolenAmount,
-      target: targetNickname
+      // Un vol renvoyé fait perdre des points à l'attaquant : le gain annoncé est nul
+      stolenAmount: reflected ? 0 : stolenAmount,
+      target: targetNickname,
+      reflected
     });
 
     // Fil d'événements sur l'écran du Maître du jeu
@@ -977,7 +1062,8 @@ function onConnection(socket) {
       jokerId,
       jokerName: joker.name,
       icon: joker.icon,
-      target: targetNickname
+      target: targetNickname,
+      reflected
     });
   });
 
@@ -1073,11 +1159,7 @@ function startNextQuestion(pin) {
   room.questionStartTime = Date.now();
 
   // Réinitialisation des jokers pour la nouvelle question (1 défensif + 1 offensif max)
-  Object.values(room.players).forEach(p => {
-    p.jokersUsed = { defensive: false, offensive: false };
-    p.shieldActive = false;
-    p.boostActive = false;
-  });
+  Object.values(room.players).forEach(resetJokerEffects);
 
   // Diffusé SANS la bonne réponse ni l'explication pour éviter la triche
   io.to(`room:${pin}`).emit('game:question_started', buildQuestionPayload(room));

@@ -524,12 +524,12 @@ socket.on('host:player_answered_count', ({ answeredCount, totalPlayers }) => {
 // Fil d'événements jokers pendant la question
 const jokerEventFeed = document.getElementById('joker-event-feed');
 
-socket.on('host:joker_event', ({ from, icon, jokerName, target }) => {
+socket.on('host:joker_event', ({ from, icon, jokerName, target, reflected }) => {
   if (!jokerEventFeed) return;
   jokerEventFeed.style.display = 'block';
   const line = document.createElement('div');
   line.style.animation = 'fadeIn 0.3s ease';
-  line.textContent = `⚔️ ${from} lance ${icon} ${jokerName}${target ? ` sur ${target} !` : ' !'}`;
+  line.textContent = `⚔️ ${from} lance ${icon} ${jokerName}${target ? ` sur ${target} !` : ' !'}${reflected ? ' ↩️ Renvoyé par git revert !' : ''}`;
   jokerEventFeed.appendChild(line);
   window.soundManager.playTick();
 });

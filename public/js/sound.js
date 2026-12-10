@@ -220,6 +220,19 @@ class SoundManager {
         this.tone({ type: 'triangle', freq: 340, slideTo: 620, at: 0.15, dur: 0.14, vol: 0.13 });
         this.tone({ type: 'triangle', freq: 480, at: 0.31, dur: 0.16, vol: 0.13 });
         break;
+      case 'revert': // ↩️ rembobinage
+        this.tone({ type: 'triangle', freq: 880, slideTo: 330, dur: 0.18, vol: 0.14 });
+        this.tone({ type: 'triangle', freq: 660, slideTo: 247, at: 0.16, dur: 0.18, vol: 0.12 });
+        break;
+      case 'virus': // 🦠 glitch grave
+        this.tone({ type: 'sawtooth', freq: 180, slideTo: 90, dur: 0.3, vol: 0.14 });
+        this.noise({ at: 0.1, dur: 0.15, vol: 0.1, filterFreq: 900 });
+        break;
+      case 'mitm': // 🕸️ écoute discrète
+        this.tone({ type: 'sine', freq: 520, dur: 0.08, vol: 0.12 });
+        this.tone({ type: 'sine', freq: 780, at: 0.1, dur: 0.08, vol: 0.12 });
+        this.tone({ type: 'sine', freq: 520, at: 0.2, dur: 0.14, vol: 0.1 });
+        break;
       case 'steal': // 💰 ka-ching de pièces
         this.tone({ type: 'square', freq: 1318.5, dur: 0.09, vol: 0.14 });
         this.tone({ type: 'square', freq: 1567.98, at: 0.1, dur: 0.2, vol: 0.14 });
@@ -243,6 +256,14 @@ class SoundManager {
       case 'rot13': // interférence chiffrée
         this.tone({ type: 'square', freq: 840, slideTo: 260, dur: 0.3, vol: 0.12 });
         this.noise({ dur: 0.25, vol: 0.08, filterFreq: 3000 });
+        break;
+      case 'virus': // 🦠 infection
+        this.tone({ type: 'sawtooth', freq: 140, slideTo: 60, dur: 0.5, vol: 0.16 });
+        this.noise({ dur: 0.3, vol: 0.1, filterFreq: 700 });
+        break;
+      case 'mitm': // 🕸️ interception
+        this.tone({ type: 'square', freq: 400, slideTo: 800, dur: 0.12, vol: 0.1 });
+        this.tone({ type: 'square', freq: 800, slideTo: 400, at: 0.14, dur: 0.12, vol: 0.1 });
         break;
       case 'steal': // pièces qui s'envolent (ka-ching inversé)
         this.tone({ type: 'square', freq: 1567.98, slideTo: 780, dur: 0.18, vol: 0.14 });
