@@ -111,7 +111,7 @@ $$\text{Points} = \max\left(150,\ 1000 \times \left(1 - \frac{\text{Temps de ré
 - **Mode révision** : quiz solo sur les 218 questions, sans hôte ni chrono ; les questions ratées reviennent jusqu'à ce qu'elles soient réussies, y compris celles ratées en partie multijoueur (voir [Mode révision](#-mode-révision-quiz-solo)).
 - **Labs commandes** : entraînement solo dans un terminal simulé, directement dans le navigateur et sur mobile : une mission, tu tapes la commande (voir [Labs commandes](#️-labs-commandes-dans-le-navigateur)).
 - **Labs pratiques** : terminal Docker reproductible avec DSOXLab pour pratiquer Terraform, Docker, Linux… sur de vrais systèmes (voir [Labs pratiques](#-labs-pratiques-dsoxlab)).
-- **Design « Dark IDE / Terminal »** : police `Fira Code`, touches façon clavier mécanique 3D, animations (machine à écrire, podium, confettis).
+- **Design « ink »** : thème sombre bleuté, un seul accent, police `Geist` (interface) et `Geist Mono` (code), icônes Lucide en ligne, touches A/B/C/D façon clavier mécanique 3D, animations (machine à écrire, podium, confettis).
 - **Son 100 % généré** : bruitages 8-bit et musique de fond chiptune synthétisés par la Web Audio API, **aucun fichier audio**.
 - **Prêt pour Docker** : image Alpine multi-stage, utilisateur non-root, `HEALTHCHECK`, arrêt propre ; Docker Compose avec PostgreSQL et tunnel Cloudflare pour jouer à distance en HTTPS.
 
@@ -143,7 +143,7 @@ devarena/
     ├── admin.html             # Éditeur de questions
     ├── labs.html              # Labs commandes (terminal d'entraînement solo)
     ├── revision.html          # Mode révision (quiz solo, progression locale)
-    ├── css/style.css          # Design system Dark IDE
+    ├── css/style.css          # Design system « ink » (Geist, un accent, aucune lueur)
     └── js/
         ├── client.js          # Utilitaires partagés
         ├── host.js            # Contrôleur de l'écran Host

@@ -5,20 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>DevArena | Révision solo</title>
   <link rel="stylesheet" href="css/style.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220%22%20%22100%22%20%22100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b0d14'/%3E%3Cpath d='M30 34l20 16-20 16M56 68h16' fill='none' stroke='%235ad1c0' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 </head>
 <body>
   <!-- Barre d'en-tête globale -->
   <header class="app-header">
     <a href="index.html" class="logo-link">
-      <span style="font-size: 1.6rem;">⚡</span>
+      <i data-icon="terminal" data-size="20" class="logo-mark"></i>
       <span class="logo-text">Dev<span class="highlight">Arena</span></span>
-      <span class="logo-tag">RÉVISION</span>
+      <span class="logo-tag">Révision</span>
     </a>
-    <div style="display: flex; align-items: center; gap: 10px;">
-      <a href="index.html" class="btn-sound-toggle" style="text-decoration: none;">← Accueil</a>
-      <a href="labs.html" class="btn-sound-toggle" style="text-decoration: none;">⌨️ Labs</a>
-      <button id="sound-toggle-btn" class="btn-sound-toggle">🔊 Son: ON</button>
+    <div>
+      <a href="index.html" class="btn-sound-toggle"><i data-icon="arrow-left"></i> Accueil</a>
+      <a href="labs.html" class="btn-sound-toggle"><i data-icon="square-terminal"></i> Labs</a>
+      <button id="sound-toggle-btn" class="btn-sound-toggle"></button>
     </div>
   </header>
 
@@ -44,19 +44,19 @@
         </p>
 
         <div class="rev-stats">
-          <div class="rev-stat"><span id="rev-stat-review" class="rev-stat-value rev-review">0</span><span class="rev-stat-label">🔁 à revoir</span></div>
-          <div class="rev-stat"><span id="rev-stat-learning" class="rev-stat-value rev-learning">0</span><span class="rev-stat-label">📈 en cours</span></div>
-          <div class="rev-stat"><span id="rev-stat-mastered" class="rev-stat-value rev-mastered">0</span><span class="rev-stat-label">✅ maîtrisées</span></div>
-          <div class="rev-stat"><span id="rev-stat-new" class="rev-stat-value">0</span><span class="rev-stat-label">🆕 jamais vues</span></div>
+          <div class="rev-stat"><span id="rev-stat-review" class="rev-stat-value rev-review">0</span><span class="rev-stat-label">à revoir</span></div>
+          <div class="rev-stat"><span id="rev-stat-learning" class="rev-stat-value rev-learning">0</span><span class="rev-stat-label">en cours</span></div>
+          <div class="rev-stat"><span id="rev-stat-mastered" class="rev-stat-value rev-mastered">0</span><span class="rev-stat-label">maîtrisées</span></div>
+          <div class="rev-stat"><span id="rev-stat-new" class="rev-stat-value">0</span><span class="rev-stat-label">jamais vues</span></div>
         </div>
 
-        <div class="labs-filter-label">📚 Catégorie <span class="rev-chip-hint">(maîtrisées / total)</span></div>
+        <div class="labs-filter-label">Catégorie <span class="rev-chip-hint">(maîtrisées / total)</span></div>
         <div id="rev-category-chips" class="filter-chips"></div>
 
-        <div class="labs-filter-label">🎯 Niveau</div>
+        <div class="labs-filter-label">Niveau</div>
         <div id="rev-difficulty-chips" class="filter-chips"></div>
 
-        <div class="labs-filter-label">⏱ Taille de la session</div>
+        <div class="labs-filter-label">Taille de la session</div>
         <div id="rev-size-chips" class="filter-chips"></div>
 
         <div class="labs-progress" aria-hidden="true">
@@ -65,8 +65,8 @@
         <p id="rev-filter-summary" class="rev-filter-summary"></p>
 
         <div class="rev-setup-actions">
-          <button type="button" id="rev-start-btn" class="btn btn-primary">▶ Lancer la session</button>
-          <button type="button" id="rev-review-btn" class="btn btn-secondary">🔁 Revoir mes erreurs</button>
+          <button type="button" id="rev-start-btn" class="btn btn-primary"><i data-icon="play"></i> Lancer la session</button>
+          <button type="button" id="rev-review-btn" class="btn btn-secondary"><i data-icon="repeat"></i> Revoir mes erreurs</button>
         </div>
         <button type="button" id="rev-reset-btn" class="btn-abort rev-reset">Réinitialiser ma progression</button>
       </div>
@@ -103,12 +103,12 @@
         <div id="rev-feedback" class="rev-feedback" style="display: none;">
           <div id="rev-feedback-title" class="rev-feedback-title"></div>
           <div id="rev-feedback-explanation" class="explanation-text"></div>
-          <div id="rev-feedback-requeue" class="rev-requeue" style="display: none;">🔁 Elle reviendra un peu plus loin dans cette session.</div>
+          <div id="rev-feedback-requeue" class="rev-requeue" style="display: none;"><i data-icon="repeat"></i> Elle reviendra un peu plus loin dans cette session.</div>
         </div>
 
         <div class="lab-actions">
-          <button type="button" id="rev-stop-btn" class="btn btn-secondary lab-action">⏹ Terminer</button>
-          <button type="button" id="rev-next-btn" class="btn btn-primary lab-action" style="display: none;">Suivant →</button>
+          <button type="button" id="rev-stop-btn" class="btn btn-secondary lab-action"><i data-icon="square"></i> Terminer</button>
+          <button type="button" id="rev-next-btn" class="btn btn-primary lab-action" style="display: none;">Suivant <i data-icon="arrow-right"></i></button>
         </div>
       </div>
     </section>
@@ -122,24 +122,26 @@
           <span class="dot dot-green"></span>
         </div>
         <span class="terminal-title">devarena-revision --summary</span>
-        <div class="terminal-status"><span>SESSION TERMINÉE</span></div>
+        <div class="terminal-status"><span>Session terminée</span></div>
       </div>
       <div class="lab-body rev-summary">
         <div id="rev-summary-score" class="rev-summary-score"></div>
         <p id="rev-summary-text" class="rev-summary-text"></p>
         <div class="rev-setup-actions">
-          <button type="button" id="rev-summary-review-btn" class="btn btn-secondary">🔁 Revoir mes erreurs</button>
-          <button type="button" id="rev-summary-again-btn" class="btn btn-primary">▶ Nouvelle session</button>
+          <button type="button" id="rev-summary-review-btn" class="btn btn-secondary"><i data-icon="repeat"></i> Revoir mes erreurs</button>
+          <button type="button" id="rev-summary-again-btn" class="btn btn-primary"><i data-icon="play"></i> Nouvelle session</button>
         </div>
-        <button type="button" id="rev-summary-setup-btn" class="btn-sound-toggle rev-back">← Progression et filtres</button>
+        <button type="button" id="rev-summary-setup-btn" class="btn-sound-toggle rev-back"><i data-icon="arrow-left"></i> Progression et filtres</button>
       </div>
     </section>
 
   </main>
 
-  <footer style="text-align: center; padding: 16px; color: var(--text-muted); font-size: 0.8rem; border-top: 1px solid var(--border-color);">
-    &copy; 2026 <strong>DevArena</strong> &bull; Conçu et développé par <strong>Kevin BOGMIS</strong>
+  <footer class="app-footer">
+    &copy; 2026 DevArena &middot; Conçu et développé par Kevin BOGMIS
   </footer>
+
+  <script src="js/icons.js"></script>
 
   <script src="js/sound.js"></script>
   <script src="js/client.js"></script>

@@ -3,117 +3,85 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DevArena | Le Kahoot! des Développeurs & DevOps</title>
+  <title>DevArena | Quiz en direct pour ingénieurs DevOps et réseau</title>
   <link rel="stylesheet" href="css/style.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220%22%20%22100%22%20%22100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b0d14'/%3E%3Cpath d='M30 34l20 16-20 16M56 68h16' fill='none' stroke='%235ad1c0' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 </head>
 <body>
-  <!-- Barre d'en-tête globale -->
   <header class="app-header">
     <a href="index.html" class="logo-link">
-      <span style="font-size: 1.6rem;">⚡</span>
+      <i data-icon="terminal" data-size="20" class="logo-mark"></i>
       <span class="logo-text">Dev<span class="highlight">Arena</span></span>
       <span class="logo-tag">v1.0.0</span>
     </a>
-    <div style="display: flex; align-items: center; gap: 10px;">
-      <a href="revision.html" class="btn-sound-toggle" style="text-decoration: none;" title="Révision solo de toute la banque de questions, sans chrono">📚 Révision</a>
-      <a href="labs.html" class="btn-sound-toggle" style="text-decoration: none;" title="Entraînement solo : tape la bonne commande">⌨️ Labs</a>
-      <a href="admin.html" class="btn-sound-toggle" style="text-decoration: none;" title="Éditeur de questions (accès protégé par token)">⚙️ Éditeur</a>
-      <button id="sound-toggle-btn" class="btn-sound-toggle">🔊 Son: ON</button>
+    <div>
+      <a href="revision.html" class="btn-sound-toggle" title="Révision solo de toute la banque de questions, sans chrono"><i data-icon="book-open"></i> Révision</a>
+      <a href="labs.html" class="btn-sound-toggle" title="Entraînement solo : tape la bonne commande"><i data-icon="square-terminal"></i> Labs</a>
+      <a href="admin.html" class="btn-sound-toggle" title="Éditeur de questions (accès protégé par token)"><i data-icon="sliders"></i> Éditeur</a>
+      <button id="sound-toggle-btn" class="btn-sound-toggle"></button>
     </div>
   </header>
 
-  <!-- Contenu Principal -->
-  <main class="container" style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 80vh;">
-    
-    <div class="terminal-window" style="max-width: 760px;">
-      <div class="terminal-header">
-        <div class="terminal-dots">
-          <span class="dot dot-red"></span>
-          <span class="dot dot-yellow"></span>
-          <span class="dot dot-green"></span>
-        </div>
-        <span class="terminal-title">bash - devarena-hub --init</span>
-        <div class="terminal-status">
-          <span class="pulse"></span>
-          <span>ONLINE</span>
-        </div>
-      </div>
-
-      <div style="padding: 36px 30px; text-align: center;">
-        <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="var(--color-purple)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 8px; filter: drop-shadow(0 0 6px rgba(188, 140, 255, 0.35));" aria-hidden="true">
-          <path d="M6 11h4M8 9v4"/>
-          <circle cx="15.5" cy="10.5" r="0.8" fill="var(--color-a)" stroke="none"/>
-          <circle cx="17.5" cy="12.5" r="0.8" fill="var(--color-cyan)" stroke="none"/>
-          <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/>
-        </svg>
-        <h1 style="font-size: 2.2rem; font-weight: 800; margin-bottom: 12px; letter-spacing: -0.5px;">
-          L'Arène Multijoueur des <span style="color: var(--color-d);">DevOps & Ingénieurs</span>
-        </h1>
-        <p style="color: var(--text-muted); font-size: 1.05rem; max-width: 580px; margin: 0 auto 32px auto;">
-          Testez vos connaissances en temps réel sur <strong>Docker, Kubernetes, Terraform, Ansible, AWS, Git, Linux, Cisco, Réseau &amp; Supabase</strong> dans une ambiance Terminal Dark IDE ultra-compétitive.
+  <main class="container home">
+    <section class="home-hero">
+      <div class="home-copy">
+        <h1 class="home-title">Révise l'infra en jouant contre tes collègues</h1>
+        <p class="home-lead">
+          Une salle, un code PIN, et des questions et labs de commandes sur Docker, Kubernetes, Terraform, Ansible, AWS, Git, Linux, Cisco, Réseau et Supabase. Un grand écran pour le maître du jeu, le téléphone pour répondre.
         </p>
 
-        <!-- Grille des 2 actions principales -->
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 24px;">
-          
-          <!-- Carte Maître du Jeu -->
-          <a href="host.html" class="btn-secondary" style="padding: 28px 20px; border-radius: var(--radius-md); text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 12px; border: 1px solid var(--border-color); text-align: center;">
-            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="var(--color-b)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 6px rgba(88, 166, 255, 0.3));" aria-hidden="true">
-              <rect x="2" y="3" width="20" height="14" rx="2"/>
-              <path d="M8 21h8M12 17v4"/>
-              <path d="M7 8l3 2.5L7 13M12 13h5"/>
-            </svg>
-            <div>
-              <div style="font-size: 1.2rem; font-weight: 700; color: var(--color-b); margin-bottom: 4px;">
-                $ devarena host --new
-              </div>
-              <div style="font-size: 0.85rem; color: var(--text-muted);">
-                Créer une arène sur grand écran, générer le code PIN et piloter la partie.
-              </div>
-            </div>
-            <span class="btn btn-primary" style="width: 100%; margin-top: 8px;">Créer une Salle (Host)</span>
+        <div class="home-actions">
+          <a href="host.html" class="home-card">
+            <span class="home-card-cmd">devarena host --new</span>
+            <span class="home-card-title"><i data-icon="monitor" data-size="18"></i> Créer une salle</span>
+            <span class="home-card-text">Sur grand écran : génère le code PIN et pilote la partie.</span>
+            <span class="btn btn-primary">Créer une salle</span>
           </a>
-
-          <!-- Carte Joueur Mobile -->
-          <a href="player.html" class="btn-secondary" style="padding: 28px 20px; border-radius: var(--radius-md); text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 12px; border: 1px solid var(--border-color); text-align: center;">
-            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="var(--color-a)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 6px rgba(248, 81, 73, 0.3));" aria-hidden="true">
-              <rect x="6" y="2" width="12" height="20" rx="2.5"/>
-              <path d="M12 18.5h.01"/>
-              <path d="M9.5 8.5l2 2-2 2M13 12.5h2"/>
-            </svg>
-            <div>
-              <div style="font-size: 1.2rem; font-weight: 700; color: var(--color-d); margin-bottom: 4px;">
-                $ devarena join --pin
-              </div>
-              <div style="font-size: 0.85rem; color: var(--text-muted);">
-                Rejoindre une arène existante depuis son smartphone ou navigateur avec un code PIN.
-              </div>
-            </div>
-            <span class="btn btn-cyber" style="width: 100%; margin-top: 8px;">Rejoindre la Partie (Player)</span>
+          <a href="player.html" class="home-card">
+            <span class="home-card-cmd">devarena join --pin</span>
+            <span class="home-card-title"><i data-icon="smartphone" data-size="18"></i> Rejoindre une partie</span>
+            <span class="home-card-text">Depuis ton téléphone ou ton navigateur, avec le code PIN.</span>
+            <span class="btn btn-secondary">Rejoindre</span>
           </a>
-
         </div>
 
-        <!-- Tags Technologiques -->
-        <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 20px;">
-          <span class="badge badge-docker">🐳 Docker</span>
-          <span class="badge badge-kubernetes">☸️ Kubernetes</span>
-          <span class="badge badge-terraform">🟣 Terraform</span>
-          <span class="badge badge-ansible">🔴 Ansible</span>
-          <span class="badge badge-aws">☁️ AWS Cloud</span>
-          <span class="badge badge-git">🔀 Git</span>
-          <span class="badge badge-linux">🐧 Linux</span>
-          <span class="badge badge-cisco">🌐 Cisco Networking</span>
-          <span class="badge badge-réseau">🔌 Réseau</span>
-          <span class="badge badge-supabase">⚡ Supabase Postgres</span>
+        <div class="home-tags">
+          <span class="badge badge-docker">Docker</span>
+          <span class="badge badge-kubernetes">Kubernetes</span>
+          <span class="badge badge-terraform">Terraform</span>
+          <span class="badge badge-ansible">Ansible</span>
+          <span class="badge badge-aws">AWS</span>
+          <span class="badge badge-git">Git</span>
+          <span class="badge badge-linux">Linux</span>
+          <span class="badge badge-cisco">Cisco</span>
+          <span class="badge badge-réseau">Réseau</span>
+          <span class="badge badge-supabase">Supabase</span>
         </div>
-
       </div>
-    </div>
+
+      <!-- Aperçu : une vraie question, avec les touches de réponse -->
+      <div class="home-preview" aria-hidden="true">
+        <div class="question-card home-preview-card">
+          <div class="question-meta">
+            <div class="meta-badges">
+              <span class="badge badge-docker">Docker</span>
+              <span class="badge badge-devops">Débutant</span>
+            </div>
+            <span class="home-preview-timer">18 s</span>
+          </div>
+          <div class="question-text">Quelle commande liste les conteneurs en cours d'exécution ?</div>
+          <div class="home-keys">
+            <div class="key-btn key-a"><span class="key-badge">A</span><span class="key-text">docker images</span></div>
+            <div class="key-btn key-b"><span class="key-badge">B</span><span class="key-text">docker ps</span></div>
+            <div class="key-btn key-c"><span class="key-badge">C</span><span class="key-text">docker run</span></div>
+            <div class="key-btn key-d"><span class="key-badge">D</span><span class="key-text">docker build</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- Hall of Fame : meilleurs scores all-time (persistés en base) -->
-    <div id="hall-of-fame" class="terminal-window" style="max-width: 760px; margin-top: 24px; display: none;">
+    <div id="hall-of-fame" class="terminal-window home-fame" style="display: none;">
       <div class="terminal-header">
         <div class="terminal-dots">
           <span class="dot dot-red"></span>
@@ -122,24 +90,22 @@
         </div>
         <span class="terminal-title">devarena --hall-of-fame</span>
         <div class="terminal-status">
-          <span>🏆 TOP 10 ALL-TIME</span>
+          <i data-icon="trophy"></i><span>Top 10 all-time</span>
         </div>
       </div>
-      <div style="padding: 20px;">
-        <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 14px;">
-          $ SELECT nickname, score FROM game_players ORDER BY score DESC LIMIT 10;
-        </div>
+      <div class="home-fame-body">
+        <div class="home-fame-query">SELECT nickname, score FROM game_players ORDER BY score DESC LIMIT 10;</div>
         <div id="hall-of-fame-list" class="leaderboard-list"></div>
       </div>
     </div>
-
   </main>
 
-  <footer style="text-align: center; padding: 16px; color: var(--text-muted); font-size: 0.8rem; border-top: 1px solid var(--border-color);">
-    &copy; 2026 <strong>DevArena</strong> &bull; Conçu et développé par <strong>Kevin BOGMIS</strong> &bull; 100% Conteneurisable avec Docker &bull; Node.js, Express &amp; Socket.io
+  <footer class="app-footer">
+    &copy; 2026 DevArena &middot; Conçu et développé par Kevin BOGMIS &middot; Node.js, Express et Socket.io
   </footer>
 
   <script src="/socket.io/socket.io.js"></script>
+  <script src="js/icons.js"></script>
   <script src="js/sound.js"></script>
   <script src="js/client.js"></script>
 </body>

@@ -249,39 +249,39 @@ const ENERGY_MAX = 100;
 
 const JOKERS = {
   fifty: {
-    id: 'fifty', name: '--fifty', icon: '🎯', type: 'defensive', cost: 30,
+    id: 'fifty', name: '--fifty', icon: 'crosshair', type: 'defensive', cost: 30,
     desc: 'Élimine 2 mauvaises réponses de ton écran.'
   },
   shield: {
-    id: 'shield', name: 'try/catch', icon: '🛡️', type: 'defensive', cost: 40,
-    desc: 'Ta série 🔥 survit même si tu réponds faux à cette question.'
+    id: 'shield', name: 'try/catch', icon: 'shield', type: 'defensive', cost: 40,
+    desc: 'Ta série survit même si tu réponds faux à cette question.'
   },
   boost: {
-    id: 'boost', name: 'sudo boost', icon: '🚀', type: 'defensive', cost: 45,
+    id: 'boost', name: 'sudo boost', icon: 'rocket', type: 'defensive', cost: 45,
     desc: 'Ta réponse à cette question vaut le double de points.'
   },
   ddos: {
-    id: 'ddos', name: 'DDoS.sh', icon: '💥', type: 'offensive', cost: 25,
+    id: 'ddos', name: 'DDoS.sh', icon: 'activity', type: 'offensive', cost: 25,
     desc: 'Fait glitcher l\'écran du joueur au-dessus de toi pendant 4s.'
   },
   rot13: {
-    id: 'rot13', name: 'rot13 --attack', icon: '🕵️', type: 'offensive', cost: 35,
+    id: 'rot13', name: 'rot13 --attack', icon: 'eye-off', type: 'offensive', cost: 35,
     desc: 'Chiffre les réponses du joueur au-dessus de toi pendant 5s.'
   },
   steal: {
-    id: 'steal', name: 'exploit --steal', icon: '💰', type: 'offensive', cost: 60,
+    id: 'steal', name: 'exploit --steal', icon: 'coins', type: 'offensive', cost: 60,
     desc: 'Vole immédiatement 10% des points du joueur au-dessus de toi.'
   },
   revert: {
-    id: 'revert', name: 'git revert', icon: '↩️', type: 'defensive', cost: 50,
+    id: 'revert', name: 'git revert', icon: 'undo', type: 'defensive', cost: 50,
     desc: 'La prochaine attaque reçue pendant cette question est annulée et renvoyée à l\'attaquant.'
   },
   virus: {
-    id: 'virus', name: 'virus.exe', icon: '🦠', type: 'offensive', cost: 40,
+    id: 'virus', name: 'virus.exe', icon: 'bug', type: 'offensive', cost: 40,
     desc: 'Infecte le joueur au-dessus de toi : il perd 30% de ses points sur cette question (s\'il n\'a pas encore répondu).'
   },
   mitm: {
-    id: 'mitm', name: 'MITM', icon: '🕸️', type: 'offensive', cost: 50,
+    id: 'mitm', name: 'MITM', icon: 'network', type: 'offensive', cost: 50,
     desc: 'Intercepte le joueur au-dessus de toi : si sa réponse est juste, tu gagnes 25% de ses points (il ne perd rien).'
   }
 };
@@ -742,7 +742,7 @@ function onConnection(socket) {
     const playerCount = Object.keys(room.players).length;
     if (playerCount === 0) {
       socket.emit('error_message', { 
-        message: '⚠️ Aucun joueur n\'a encore rejoint cette arène ! Rejoignez depuis /player.html avec le code PIN ' + cleanPin + ' pour démarrer.' 
+        message: 'Aucun joueur n\'a encore rejoint cette arène. Rejoignez depuis /player.html avec le code PIN ' + cleanPin + ' pour démarrer.' 
       });
       return;
     }
@@ -753,7 +753,7 @@ function onConnection(socket) {
     const wantedCommands = Math.min(50, Math.max(0, parseInt(commandCount, 10) || 0));
     if (filteredPool.length === 0 && (wantedCommands === 0 || labPool.length === 0)) {
       socket.emit('error_message', {
-        message: '⚠️ Aucune question ne correspond aux filtres choisis. Élargissez la sélection de catégories ou de niveaux.'
+        message: 'Aucune question ne correspond aux filtres choisis. Élargissez la sélection de catégories ou de niveaux.'
       });
       return;
     }
@@ -952,7 +952,7 @@ function onConnection(socket) {
       return fail(`Tu as déjà utilisé un joker ${joker.type === 'defensive' ? 'défensif' : 'offensif'} sur cette question.`);
     }
     if (player.energy < joker.cost) {
-      return fail(`Énergie insuffisante : il te faut ${joker.cost} ⚡ (tu en as ${player.energy}).`);
+      return fail(`Énergie insuffisante : il te faut ${joker.cost} d'énergie (tu en as ${player.energy}).`);
     }
 
     let targetNickname = null;

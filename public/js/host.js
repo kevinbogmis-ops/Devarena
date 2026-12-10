@@ -82,8 +82,8 @@ function countMatchingQuestions() { return countMatching(questionCatalog); }
 function updateFilterCount() {
   const total = countMatchingQuestions();
   if (filterCountDisplay) {
-    filterCountDisplay.textContent = `$ questions disponibles avec ce filtre : ${total} · labs commande : ${countMatching(labCatalog)}`;
-    filterCountDisplay.style.color = total === 0 ? 'var(--color-a)' : 'var(--color-d)';
+    filterCountDisplay.textContent = `questions disponibles avec ce filtre : ${total} · labs commande : ${countMatching(labCatalog)}`;
+    filterCountDisplay.style.color = total === 0 ? 'var(--color-a)' : 'var(--text-secondary)';
   }
   if (startBtn) {
     startBtn.disabled = total === 0;
@@ -121,7 +121,7 @@ function renderFilterChips() {
   categoryChipsContainer.innerHTML = '';
   const allCatChip = document.createElement('span');
   allCatChip.className = 'filter-chip active';
-  allCatChip.textContent = '🌐 Toutes';
+  allCatChip.textContent = 'Toutes';
   allCatChip.addEventListener('click', () => {
     window.soundManager.playClick();
     selectedCategories.clear();
@@ -142,7 +142,7 @@ function renderFilterChips() {
   difficultyChipsContainer.innerHTML = '';
   const allDiffChip = document.createElement('span');
   allDiffChip.className = 'filter-chip active';
-  allDiffChip.textContent = '🎲 Tous';
+  allDiffChip.textContent = 'Tous';
   allDiffChip.addEventListener('click', () => {
     window.soundManager.playClick();
     selectedDifficulties.clear();
@@ -318,10 +318,10 @@ if (btnCopyInvite) {
     const baseUrl = getBaseInviteUrl();
     const inviteUrl = `${baseUrl}/player.html?pin=${currentRoomPin}`;
     navigator.clipboard.writeText(inviteUrl).then(() => {
-      btnCopyInvite.textContent = '✓ Lien copié dans le presse-papier !';
+      btnCopyInvite.innerHTML = `${icon('check')} Lien copié`;
       window.soundManager.playClick();
       setTimeout(() => {
-        btnCopyInvite.textContent = '📋 Copier le lien direct avec PIN';
+        btnCopyInvite.innerHTML = `${icon('copy')} Copier le lien direct avec PIN`;
       }, 2500);
     }).catch(() => {
       prompt('Copiez ce lien à partager aux joueurs :', inviteUrl);
@@ -355,10 +355,10 @@ socket.on('room:player_list_updated', ({ players, count, connectedCount }) => {
         return `
         <div class="leaderboard-item" style="animation: fadeIn 0.3s ease;${isOnline ? '' : ' opacity: 0.45;'}">
           <div class="player-info">
-            <span style="font-size: 1.5rem;">${getAvatarEmoji(p.avatarIndex)}</span>
+            ${avatarMarkup(p.avatarIndex, p.nickname)}
             <span class="player-name">${escapeHtml(p.nickname)}</span>
           </div>
-          <span class="badge ${isOnline ? 'badge-cisco' : 'badge-ansible'}">${isOnline ? 'PRÊT' : '⚠ OFFLINE'}</span>
+          <span class="badge ${isOnline ? 'badge-cisco' : 'badge-ansible'}">${isOnline ? 'Prêt' : 'Hors ligne'}</span>
         </div>
       `;
       }).join('');
@@ -372,7 +372,7 @@ socket.on('error_message', ({ message }) => {
   window.soundManager.playWrong();
   if (startBtn) {
     startBtn.disabled = false;
-    startBtn.textContent = '🚀 Lancer la Partie';
+    startBtn.textContent = 'Lancer la partie';
   }
 });
 
@@ -382,13 +382,13 @@ if (startBtn) {
     window.soundManager.playClick();
 
     if (connectedPlayersCount === 0) {
-      showHostError(`⚠️ Aucun joueur n'a encore rejoint le salon ! Connectez-vous depuis un autre onglet ou smartphone sur /player.html avec le PIN ${currentRoomPin || '---'}.`);
+      showHostError(`Aucun joueur n'a encore rejoint le salon. Connecte-toi depuis un autre onglet ou smartphone sur /player.html avec le PIN ${currentRoomPin || '---'}.`);
       window.soundManager.playWrong();
       return;
     }
 
     startBtn.disabled = true;
-    startBtn.textContent = '⏳ Initialisation de la session...';
+    startBtn.textContent = 'Initialisation de la session...';
 
     const count = questionCountSelect ? questionCountSelect.value : 30;
     socket.emit('host:start_game', {
@@ -493,7 +493,7 @@ socket.on('game:question_started', (q) => {
 // Ticks de chronomètre
 socket.on('game:timer_tick', ({ remainingSec }) => {
   if (hostCommandHintText && hostCommandHint && remainingSec <= currentMaxTime / 2) {
-    hostCommandHint.textContent = `💡 ${hostCommandHintText}`;
+    hostCommandHint.innerHTML = `${icon('lightbulb')} ${escapeHtml(hostCommandHintText)}`;
   }
   if (timerText) {
     timerText.textContent = remainingSec;
@@ -524,12 +524,12 @@ socket.on('host:player_answered_count', ({ answeredCount, totalPlayers }) => {
 // Fil d'événements jokers pendant la question
 const jokerEventFeed = document.getElementById('joker-event-feed');
 
-socket.on('host:joker_event', ({ from, icon, jokerName, target, reflected }) => {
+socket.on('host:joker_event', ({ from, icon: jokerIcon, jokerName, target, reflected }) => {
   if (!jokerEventFeed) return;
-  jokerEventFeed.style.display = 'block';
+  jokerEventFeed.style.display = 'flex';
   const line = document.createElement('div');
   line.style.animation = 'fadeIn 0.3s ease';
-  line.textContent = `⚔️ ${from} lance ${icon} ${jokerName}${target ? ` sur ${target} !` : ' !'}${reflected ? ' ↩️ Renvoyé par git revert !' : ''}`;
+  line.innerHTML = `${icon(jokerIcon || 'swords')} <span>${escapeHtml(from)} lance ${escapeHtml(jokerName)}${target ? ` sur ${escapeHtml(target)}` : ''}${reflected ? ' (renvoyé par git revert)' : ''}</span>`;
   jokerEventFeed.appendChild(line);
   window.soundManager.playTick();
 });
@@ -541,11 +541,11 @@ socket.on('game:round_ended', ({ type, correctIndex, correctAnswerText, solvedCo
   // Mettre en évidence la bonne réponse : lettre ET texte (les options ne sont plus à l'écran)
   if (resExplanation) {
     const answerLine = type === 'command'
-      ? `✓ Commande attendue : <code>${escapeHtml(correctAnswerText || '')}</code> <small>(${solvedCount || 0} réussite${solvedCount > 1 ? 's' : ''})</small>`
-      : `✓ Bonne réponse : [${['A', 'B', 'C', 'D'][correctIndex]}] ${escapeHtml(correctAnswerText || '')}`;
+      ? `${icon('check')} Commande attendue : <code>${escapeHtml(correctAnswerText || '')}</code> <small>(${solvedCount || 0} réussite${solvedCount > 1 ? 's' : ''})</small>`
+      : `${icon('check')} Bonne réponse : [${['A', 'B', 'C', 'D'][correctIndex]}] ${escapeHtml(correctAnswerText || '')}`;
     resExplanation.innerHTML = `
       <div style="margin-bottom: 8px; font-size: 1.15rem; line-height: 1.4;">
-        <strong style="color: var(--color-d);">${answerLine}</strong>
+        <strong class="answer-line">${answerLine}</strong>
       </div>
       <div class="explanation-text explanation-host">${formatExplanationHtml(explanation)}</div>
     `;
@@ -556,13 +556,14 @@ socket.on('game:round_ended', ({ type, correctIndex, correctAnswerText, solvedCo
     resLeaderboardList.innerHTML = leaderboard.map((p, idx) => `
       <div class="leaderboard-item">
         <div class="player-info">
-          <span class="rank-badge top-${idx + 1}">#${idx + 1}</span>
-          <span style="font-size: 1.3rem;">${getAvatarEmoji(p.avatarIndex)}</span>
-          <span class="player-name">${escapeHtml(p.nickname)} ${p.streak > 1 ? `🔥<small style="color: var(--color-c); font-size: 0.8rem;">x${p.streak}</small>` : ''}</span>
+          <span class="rank-badge top-${idx + 1}">${idx + 1}</span>
+          ${avatarMarkup(p.avatarIndex, p.nickname)}
+          <span class="player-name">${escapeHtml(p.nickname)}</span>
+          ${p.streak > 1 ? `<span class="streak">${icon('flame', 14)} ${p.streak}</span>` : ''}
         </div>
         <div style="text-align: right;">
           <div class="player-score" data-score="${p.score}" data-gained="${p.lastPoints || 0}">${p.score} pts</div>
-          ${p.lastPoints > 0 ? `<small style="color: var(--color-d);">+${p.lastPoints}</small>` : ''}
+          ${p.lastPoints > 0 ? `<small class="points-gain">+${p.lastPoints}</small>` : ''}
         </div>
       </div>
     `).join('');
@@ -581,7 +582,7 @@ socket.on('game:round_ended', ({ type, correctIndex, correctAnswerText, solvedCo
 
   // Bouton suivant
   if (btnNextQuestion) {
-    btnNextQuestion.textContent = isLastQuestion ? '🏆 Voir le Podium Final' : '▶ Question Suivante';
+    btnNextQuestion.textContent = isLastQuestion ? 'Voir le podium final' : 'Question suivante';
   }
 
   // Roulement de tambour puis accord de révélation
@@ -627,7 +628,7 @@ setupAbortButton(document.getElementById('btn-abort-result'));
 socket.on('game:aborted', () => {
   if (startBtn) {
     startBtn.disabled = false;
-    startBtn.textContent = '🚀 Lancer la Partie';
+    startBtn.textContent = 'Lancer la partie';
   }
   updateFilterCount();
   switchView('lobby');
@@ -647,7 +648,7 @@ socket.on('game:game_over', ({ podium, fullRanking }) => {
       ${second ? `
         <div class="podium-step">
           <div class="podium-player">
-            <div class="podium-avatar">${getAvatarEmoji(second.avatarIndex)}</div>
+            <div class="podium-avatar">${avatarMarkup(second.avatarIndex, second.nickname, true)}</div>
             <div class="podium-name">${escapeHtml(second.nickname)}</div>
             <div class="podium-score">${second.score} pts</div>
           </div>
@@ -657,8 +658,7 @@ socket.on('game:game_over', ({ podium, fullRanking }) => {
       ${first ? `
         <div class="podium-step">
           <div class="podium-player">
-            <div style="font-size: 1.8rem;">👑</div>
-            <div class="podium-avatar">${getAvatarEmoji(first.avatarIndex)}</div>
+            <div class="podium-avatar">${avatarMarkup(first.avatarIndex, first.nickname, true)}</div>
             <div class="podium-name">${escapeHtml(first.nickname)}</div>
             <div class="podium-score">${first.score} pts</div>
           </div>
@@ -668,7 +668,7 @@ socket.on('game:game_over', ({ podium, fullRanking }) => {
       ${third ? `
         <div class="podium-step">
           <div class="podium-player">
-            <div class="podium-avatar">${getAvatarEmoji(third.avatarIndex)}</div>
+            <div class="podium-avatar">${avatarMarkup(third.avatarIndex, third.nickname, true)}</div>
             <div class="podium-name">${escapeHtml(third.nickname)}</div>
             <div class="podium-score">${third.score} pts</div>
           </div>
@@ -688,8 +688,8 @@ socket.on('game:game_over', ({ podium, fullRanking }) => {
     finalLeaderboardList.innerHTML = fullRanking.map(p => `
       <div class="leaderboard-item">
         <div class="player-info">
-          <span class="rank-badge top-${p.rank}">#${p.rank}</span>
-          <span style="font-size: 1.2rem;">${getAvatarEmoji(p.avatarIndex)}</span>
+          <span class="rank-badge top-${p.rank}">${p.rank}</span>
+          ${avatarMarkup(p.avatarIndex, p.nickname)}
           <span class="player-name">${escapeHtml(p.nickname)}</span>
         </div>
         <div style="text-align: right;">
@@ -718,11 +718,10 @@ async function loadHostHallOfFame() {
     const { topScores } = await res.json();
     if (!Array.isArray(topScores) || topScores.length === 0) return;
 
-    const medals = ['🥇', '🥈', '🥉'];
     list.innerHTML = topScores.map((s, idx) => `
       <div class="leaderboard-item">
         <div class="player-info">
-          <span class="rank-badge top-${idx + 1}">${medals[idx] || '#' + (idx + 1)}</span>
+          <span class="rank-badge top-${idx + 1}">${idx + 1}</span>
           <span class="player-name">${escapeHtml(s.nickname)}</span>
         </div>
         <div style="text-align: right;">

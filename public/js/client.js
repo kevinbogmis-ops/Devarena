@@ -2,11 +2,7 @@
 // DEVARENA - CLIENT COMMON UTILITIES
 // ==========================================================================
 
-const AVATARS = ['👾', '🤖', '⚡', '💻', '🛡️', '🐳', '🚀', '🔥'];
 
-function getAvatarEmoji(index) {
-  return AVATARS[index % AVATARS.length] || '👾';
-}
 
 function escapeHtmlCommon(str) {
   if (!str) return '';
@@ -103,11 +99,10 @@ async function loadHallOfFame() {
     const { topScores } = await res.json();
     if (!Array.isArray(topScores) || topScores.length === 0) return;
 
-    const medals = ['🥇', '🥈', '🥉'];
     list.innerHTML = topScores.map((s, idx) => `
       <div class="leaderboard-item">
         <div class="player-info">
-          <span class="rank-badge top-${idx + 1}">${medals[idx] || '#' + (idx + 1)}</span>
+          <span class="rank-badge top-${idx + 1}">${idx + 1}</span>
           <span class="player-name">${escapeHtmlCommon(s.nickname)}</span>
         </div>
         <div style="text-align: right;">
@@ -131,7 +126,9 @@ document.addEventListener('DOMContentLoaded', () => {
   if (soundBtn && window.soundManager) {
     const updateSoundBtn = () => {
       const muted = window.soundManager.isMuted();
-      soundBtn.textContent = muted ? '🔇 Son: OFF' : '🔊 Son: ON';
+      const label = soundBtn.hasAttribute('data-compact') ? '' : (muted ? ' Son coupé' : ' Son activé');
+      soundBtn.innerHTML = icon(muted ? 'volume-x' : 'volume-2') + label;
+      soundBtn.setAttribute('aria-label', muted ? 'Activer le son' : 'Couper le son');
     };
     updateSoundBtn();
 

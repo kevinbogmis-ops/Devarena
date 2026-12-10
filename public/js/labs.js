@@ -192,7 +192,7 @@ function showLab(lab) {
   if (!lab) {
     const list = filteredLabs();
     showEmpty(list.length > 0
-      ? '🏆 Tous les labs de ce filtre sont réussis. Change de filtre, ou décoche « Seulement les labs pas encore réussis » pour les rejouer.'
+      ? 'Tous les labs de ce filtre sont réussis. Change de filtre, ou décoche « Seulement les labs pas encore réussis » pour les rejouer.'
       : 'Aucun lab ne correspond à ce filtre.');
     return;
   }
@@ -216,11 +216,11 @@ function showLab(lab) {
 
   const entry = progress[lab.id];
   if (entry && entry.solved) {
-    statusBadge.textContent = '✔ RÉUSSI';
+    statusBadge.textContent = 'Réussi';
     statusBadge.className = 'badge badge-supabase';
     statusBadge.style.display = '';
   } else if (entry && entry.revealed) {
-    statusBadge.textContent = '👁 SOLUTION VUE';
+    statusBadge.textContent = 'Solution vue';
     statusBadge.className = 'badge badge-aws';
     statusBadge.style.display = '';
   } else {
@@ -275,9 +275,9 @@ function showExplanation(solution, explanation) {
 // --- Actions ---
 
 const NEAR_MESSAGES = {
-  subcommand: "✘ Presque : bon outil et bonne sous-commande. Vérifie les options et les arguments.",
-  command: "✘ Bon outil, mais pas la bonne sous-commande ou les bons arguments.",
-  none: "✘ Ce n'est pas la commande attendue."
+  subcommand: "Presque : bon outil et bonne sous-commande. Vérifie les options et les arguments.",
+  command: "Bon outil, mais pas la bonne sous-commande ou les bons arguments.",
+  none: "Ce n'est pas la commande attendue."
 };
 
 async function submitCommand(event) {
@@ -303,7 +303,7 @@ async function submitCommand(event) {
     if (currentLab !== lab) return; // l'utilisateur a changé de lab entre-temps
 
     if (!res.ok) {
-      logLine(`⚠ ${escapeHtmlCommon(data.error || 'Erreur du serveur.')}`, 'warn');
+      logLine(`${escapeHtmlCommon(data.error || 'Erreur du serveur.')}`, 'warn');
       setInputEnabled(true);
       labInput.focus();
       return;
@@ -314,8 +314,8 @@ async function submitCommand(event) {
       if (!entry.revealed) entry.solved = true;
       saveProgress();
       logLine(entry.revealed
-        ? '✔ Correct ! (solution déjà vue : le lab n\'est pas compté comme réussi)'
-        : '✔ Correct !', 'ok');
+        ? 'Correct ! (solution déjà vue : le lab n\'est pas compté comme réussi)'
+        : 'Correct !', 'ok');
       showExplanation(data.solution, data.explanation);
       playSound('playCorrect');
       lockLab();
@@ -325,21 +325,21 @@ async function submitCommand(event) {
       failsOnCurrent += 1;
       logLine(escapeHtmlCommon(NEAR_MESSAGES[data.near] || NEAR_MESSAGES.none), 'ko');
       if (failsOnCurrent === 2 && hintBox.style.display === 'none') {
-        logLine('<span class="lab-comment"># Besoin d\'un coup de pouce ? Essaie 💡 Indice.</span>');
+        logLine('<span class="lab-comment"># Besoin d\'un coup de pouce ? Essaie « Indice ».</span>');
       }
       playSound('playWrong');
       setInputEnabled(true);
       labInput.focus();
     }
   } catch (e) {
-    logLine('⚠ Serveur injoignable, réessaie.', 'warn');
+    logLine('Serveur injoignable, réessaie.', 'warn');
     setInputEnabled(true);
   }
 }
 
 function showHint() {
   if (!currentLab || locked) return;
-  hintBox.innerHTML = `💡 ${formatInline(currentLab.hint)}`;
+  hintBox.innerHTML = `${icon('lightbulb')} ${formatInline(currentLab.hint)}`;
   hintBox.style.display = 'block';
   entryFor(currentLab.id).hinted = true;
   saveProgress();
@@ -349,7 +349,7 @@ function showHint() {
 function disarmReveal() {
   clearTimeout(revealArmTimer);
   revealBtn.classList.remove('is-armed');
-  revealBtn.textContent = '👁 Solution';
+  revealBtn.innerHTML = `${icon('eye')} Solution`;
 }
 
 // Révéler la solution demande deux clics (comme l'arrêt de partie côté Host)
@@ -375,7 +375,7 @@ async function revealSolution() {
     showExplanation(data.solution, data.explanation);
     lockLab();
   } catch (e) {
-    logLine('⚠ Serveur injoignable, réessaie.', 'warn');
+    logLine('Serveur injoignable, réessaie.', 'warn');
   }
 }
 
@@ -434,7 +434,7 @@ async function init() {
     labs = [];
   }
   if (labs.length === 0) {
-    showEmpty('⚠ Impossible de charger les labs. Vérifie que le serveur DevArena tourne.');
+    showEmpty('Impossible de charger les labs. Vérifie que le serveur DevArena tourne.');
     return;
   }
   renderChips();

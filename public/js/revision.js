@@ -127,7 +127,7 @@ function renderSetup() {
 
   $('rev-start-btn').disabled = pool.length === 0;
   $('rev-review-btn').disabled = poolReview === 0;
-  $('rev-review-btn').textContent = `🔁 Revoir mes erreurs (${poolReview})`;
+  $('rev-review-btn').innerHTML = `${icon('repeat')} Revoir mes erreurs (${poolReview})`;
 }
 
 // --- Construction d'une session ---
@@ -176,11 +176,11 @@ function showQuestion() {
   const status = statusOf(q.id);
   const statusBadge = $('rev-status-badge');
   if (status === 'review') {
-    statusBadge.textContent = '🔁 À REVOIR';
+    statusBadge.textContent = 'À revoir';
     statusBadge.className = 'badge badge-ansible';
     statusBadge.style.display = '';
   } else if (status === 'new') {
-    statusBadge.textContent = '🆕 NOUVELLE';
+    statusBadge.textContent = 'Nouvelle';
     statusBadge.className = 'badge badge-cisco';
     statusBadge.style.display = '';
   } else {
@@ -227,7 +227,7 @@ async function answer(index) {
     answered = false;
     optionButtons.forEach(b => { b.disabled = false; b.classList.remove('pressed'); });
     $('rev-feedback').style.display = 'block';
-    $('rev-feedback-title').textContent = '⚠ Serveur injoignable, réessaie.';
+    $('rev-feedback-title').textContent = 'Serveur injoignable, réessaie.';
     $('rev-feedback-explanation').innerHTML = '';
     return;
   }
@@ -252,10 +252,10 @@ async function answer(index) {
   const title = $('rev-feedback-title');
   title.className = `rev-feedback-title ${result.correct ? 'ok' : 'ko'}`;
   title.textContent = result.correct
-    ? '✔ Bonne réponse !'
-    : `✘ Raté. La bonne réponse : [${letter}] ${result.correctAnswerText}`;
+    ? 'Bonne réponse'
+    : `Raté. La bonne réponse : [${letter}] ${result.correctAnswerText}`;
   $('rev-feedback-explanation').innerHTML = result.explanation
-    ? `<span class="explanation-label">💡 Pourquoi ?</span> ${formatExplanationHtml(result.explanation)}`
+    ? `<span class="explanation-label">${icon('lightbulb')} Pourquoi ?</span> ${formatExplanationHtml(result.explanation)}`
     : '';
 
   // Une erreur revient un peu plus loin dans la session (dans la limite de MAX_REQUEUE)
@@ -270,7 +270,7 @@ async function answer(index) {
 
   $('rev-feedback').style.display = 'block';
   $('rev-next-btn').style.display = '';
-  $('rev-next-btn').textContent = queuePos + 1 < queue.length ? 'Suivant →' : 'Voir le bilan →';
+  $('rev-next-btn').innerHTML = `${queuePos + 1 < queue.length ? 'Suivant' : 'Voir le bilan'} ${icon('arrow-right')}`;
   $('rev-next-btn').focus({ preventScroll: true });
   playSound(result.correct ? 'playCorrect' : 'playWrong');
 }
@@ -375,7 +375,7 @@ async function init() {
     questions = [];
   }
   if (questions.length === 0) {
-    $('rev-filter-summary').textContent = '⚠ Impossible de charger les questions. Vérifie que le serveur DevArena tourne.';
+    $('rev-filter-summary').textContent = 'Impossible de charger les questions. Vérifie que le serveur DevArena tourne.';
     $('rev-start-btn').disabled = true;
     $('rev-review-btn').disabled = true;
     return;

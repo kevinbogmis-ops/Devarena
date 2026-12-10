@@ -107,17 +107,15 @@ function updateEnergyDisplay() {
 function renderArsenalGuide() {
   if (!arsenalGuide || jokersCatalog.length === 0) return;
   arsenalGuide.innerHTML = `
-    <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px;">
-      ⚔️ Arsenal de l'arène — gagne de l'énergie ⚡ avec tes bonnes réponses !
-    </div>
+    <div class="arsenal-title">Arsenal : tes bonnes réponses chargent ta jauge d'énergie</div>
     ${jokersCatalog.map(j => `
       <div class="arsenal-item">
-        <span class="arsenal-icon">${j.icon}</span>
+        <span class="arsenal-icon">${icon(j.icon, 18)}</span>
         <div>
           <div class="arsenal-name">${j.name}</div>
           <div class="arsenal-desc">${j.desc}</div>
         </div>
-        <span class="arsenal-cost">${j.cost} ⚡</span>
+        <span class="arsenal-cost">${icon('zap', 14)} ${j.cost}</span>
       </div>
     `).join('')}
   `;
@@ -134,10 +132,11 @@ function renderJokersBar() {
 
     chip.className = 'joker-chip ' + (isUsedActive ? 'used-active' : (isBlocked ? 'disabled' : 'affordable'));
     chip.innerHTML = `
-      <span class="joker-icon">${j.icon}</span>
-      <span class="joker-cost">${isUsedActive ? 'ACTIF' : j.cost + '⚡'}</span>
+      <span class="joker-icon">${icon(j.icon, 20)}</span>
+      <span class="joker-cost">${isUsedActive ? 'actif' : j.cost}</span>
     `;
-    chip.title = `${j.name} — ${j.desc}`;
+    chip.title = `${j.name} : ${j.desc}`;
+    chip.setAttribute('aria-label', `${j.name}, ${j.cost} d'énergie`);
 
     chip.addEventListener('click', () => {
       if (isBlocked || isUsedActive) return;
@@ -153,7 +152,7 @@ function openJokerConfirm(joker) {
   pendingJokerId = joker.id;
   if (jokerConfirmCmd) jokerConfirmCmd.textContent = `$ ./${joker.name.replace(/\s+/g, '_')}`;
   if (jokerConfirmDesc) jokerConfirmDesc.textContent = joker.desc;
-  if (jokerConfirmCost) jokerConfirmCost.textContent = `Coût : ${joker.cost} ⚡ (dispo : ${myEnergy} ⚡)`;
+  if (jokerConfirmCost) jokerConfirmCost.textContent = `Coût : ${joker.cost} d'énergie (disponible : ${myEnergy})`;
   if (jokerOverlay) jokerOverlay.style.display = 'flex';
 }
 
@@ -212,15 +211,15 @@ socket.on('joker:use_ack', ({ jokerId, energy, scoreAfter, stolenAmount, target,
   }
   if (reflected) {
     // git revert chez la cible : l'attaque se retourne contre nous (le vol est géré par joker:attacked)
-    showBanner(`↩️ ${target} avait un git revert : ton attaque t'est retombée dessus !`);
+    showBanner(`${target} avait un git revert : ton attaque t'est retombée dessus.`);
   } else if (jokerId === 'steal' && stolenAmount > 0) {
     myScore = scoreAfter;
     if (playerHeaderScore) playerHeaderScore.textContent = `${myScore} pts`;
-    showBanner(`💰 exploit réussi : +${stolenAmount} pts volés à ${target} !`, true);
+    showBanner(`Exploit réussi : +${stolenAmount} pts volés à ${target}`, true);
   } else if (target) {
-    showBanner(`${joker ? joker.icon : '⚔️'} Attaque lancée sur ${target} !`, true);
+    showBanner(`Attaque lancée sur ${target}`, true);
   } else if (joker) {
-    showBanner(`${joker.icon} ${joker.name} activé !`, true);
+    showBanner(`${joker.name} activé`, true);
   }
 
   updateEnergyDisplay();
@@ -230,7 +229,7 @@ socket.on('joker:use_ack', ({ jokerId, energy, scoreAfter, stolenAmount, target,
 });
 
 socket.on('joker:error', ({ message }) => {
-  showBanner(`⛔ ${message}`);
+  showBanner(message);
   window.soundManager.playWrong();
 });
 
@@ -248,12 +247,12 @@ socket.on('joker:attacked', ({ type, from, duration, amount }) => {
   window.soundManager.playAttacked(type);
 
   if (type === 'ddos') {
-    showBanner(`💥 DDoS reçu de ${from} ! Tiens bon...`);
+    showBanner(`DDoS reçu de ${from}`);
     document.body.classList.add('under-ddos');
     setTimeout(() => document.body.classList.remove('under-ddos'), duration || 4000);
 
   } else if (type === 'rot13') {
-    showBanner(`🕵️ ${from} a chiffré tes réponses ! Déchiffrement en cours...`);
+    showBanner(`${from} a chiffré tes réponses`);
     if (playerIsCommand && playerQuestionText) {
       const mission = playerQuestionText.textContent;
       playerQuestionText.textContent = rot13(mission);
@@ -282,14 +281,14 @@ socket.on('joker:attacked', ({ type, from, duration, amount }) => {
   } else if (type === 'steal') {
     myScore = Math.max(0, myScore - (amount || 0));
     if (playerHeaderScore) playerHeaderScore.textContent = `${myScore} pts`;
-    showBanner(`💰 ${from} t'a volé ${amount} pts avec un exploit !`);
+    showBanner(`${from} t'a volé ${amount} pts avec un exploit`);
 
   } else if (type === 'virus') {
-    showBanner(`🦠 ${from} t'a infecté avec virus.exe : −30 % de points sur cette question !`);
+    showBanner(`${from} t'a infecté avec virus.exe : −30 % de points sur cette question`);
     document.body.classList.add('infected');
 
   } else if (type === 'mitm') {
-    showBanner(`🕸️ ${from} intercepte ta connexion : il récupère 25 % de tes points si tu réponds juste.`);
+    showBanner(`${from} intercepte ta connexion : il récupère 25 % de tes points si tu réponds juste`);
   }
 });
 
@@ -299,7 +298,7 @@ socket.on('joker:reverted', ({ from, amount, scoreAfter }) => {
     myScore = scoreAfter;
     if (playerHeaderScore) playerHeaderScore.textContent = `${myScore} pts`;
   }
-  showBanner(`↩️ git revert : l'attaque de ${from} lui est renvoyée !${amount > 0 ? ` +${amount} pts` : ''}`, true);
+  showBanner(`git revert : l'attaque de ${from} lui est renvoyée${amount > 0 ? ` (+${amount} pts)` : ''}`, true);
   activeJokerBadges.revert = false;
   renderJokersBar();
   window.soundManager.playJokerActivate('revert');
@@ -311,7 +310,7 @@ socket.on('joker:mitm_gain', ({ amount, from, scoreAfter }) => {
     myScore = scoreAfter;
     if (playerHeaderScore) playerHeaderScore.textContent = `${myScore} pts`;
   }
-  showBanner(`🕸️ MITM : +${amount} pts interceptés chez ${from} !`, true);
+  showBanner(`MITM : +${amount} pts interceptés chez ${from}`, true);
   window.soundManager.playJokerActivate('steal');
 });
 
@@ -439,7 +438,7 @@ function showError(msg) {
   }
   if (btnJoin) {
     btnJoin.disabled = false;
-    btnJoin.textContent = '$ connect --arena';
+    btnJoin.textContent = 'Se connecter';
   }
 }
 
@@ -469,7 +468,7 @@ socket.on('player:join_success', ({ pin, player, rejoinToken, resumed, state, jo
   saveSession();
 
   if (waitingPinBadge) waitingPinBadge.textContent = `#${pin}`;
-  if (waitingPlayerAvatar) waitingPlayerAvatar.textContent = getAvatarEmoji(myAvatarIndex);
+  if (waitingPlayerAvatar) waitingPlayerAvatar.innerHTML = avatarMarkup(myAvatarIndex, myNickname, true);
   if (waitingPlayerName) waitingPlayerName.textContent = myNickname;
 
   if (resumed && state === 'LOBBY') {
@@ -480,7 +479,7 @@ socket.on('player:join_success', ({ pin, player, rejoinToken, resumed, state, jo
     switchView('answered');
     const statusMsg = document.getElementById('answered-status-msg');
     if (statusMsg) {
-      statusMsg.textContent = `✔ Reconnecté ! Score conservé : ${myScore} pts. En attente de la prochaine question...`;
+      statusMsg.textContent = `Reconnecté. Score conservé : ${myScore} pts. En attente de la prochaine question...`;
     }
   } else if (!resumed) {
     switchView('waiting');
@@ -496,7 +495,7 @@ socket.on('game:starting', () => {
   switchView('waiting');
   const waitingText = document.getElementById('waiting-status-text');
   if (waitingText) {
-    waitingText.textContent = '🚀 Lancement du protocole de test... Préparez-vous !';
+    waitingText.textContent = 'Lancement de la partie... Prépare-toi.';
   }
 });
 
@@ -507,7 +506,7 @@ socket.on('game:question_started', (q) => {
     switchView('answered');
     const statusMsg = document.getElementById('answered-status-msg');
     if (statusMsg) {
-      statusMsg.textContent = '✔ Reconnecté ! Ta réponse à cette question est déjà enregistrée.';
+      statusMsg.textContent = 'Reconnecté. Ta réponse à cette question est déjà enregistrée.';
     }
     playerMaxTime = q.timeLimit || 20;
     return;
@@ -530,7 +529,7 @@ socket.on('game:question_started', (q) => {
 
   if (playerProgressText) playerProgressText.textContent = `Q ${q.questionNumber}/${q.totalQuestions}`;
   if (playerHeaderScore) playerHeaderScore.textContent = `${myScore} pts`;
-  if (playerHeaderStreak) playerHeaderStreak.textContent = myStreak > 1 ? `🔥 x${myStreak}` : '';
+  if (playerHeaderStreak) playerHeaderStreak.innerHTML = myStreak > 1 ? `${icon('flame', 14)} ${myStreak}` : '';
 
   // Manche commande : champ de saisie à la place des 4 touches
   playerIsCommand = q.type === 'command';
@@ -566,7 +565,7 @@ socket.on('game:question_started', (q) => {
 
   // Réinitialiser le timer (en cas de reconnexion, repartir du temps restant réel)
   const startingSec = (typeof q.remainingSec === 'number') ? q.remainingSec : playerMaxTime;
-  if (playerTimerText) playerTimerText.textContent = `⏱️ ${startingSec}s`;
+  if (playerTimerText) playerTimerText.textContent = `${startingSec}s`;
   if (playerTimerBar) {
     playerTimerBar.style.width = `${Math.max(0, startingSec / playerMaxTime) * 100}%`;
     playerTimerBar.style.backgroundColor = 'var(--color-d)';
@@ -590,7 +589,7 @@ socket.on('game:question_started', (q) => {
 
 // Décompte du chronomètre côté joueur
 socket.on('game:timer_tick', ({ remainingSec }) => {
-  if (playerTimerText) playerTimerText.textContent = `⏱️ ${remainingSec}s`;
+  if (playerTimerText) playerTimerText.textContent = `${remainingSec}s`;
   revealCommandHintIfDue(remainingSec);
 
   // Écran d'attente après réponse : afficher le temps max avant la révélation
@@ -622,7 +621,7 @@ function resetCommandBox() {
   if (commandSubmit) commandSubmit.disabled = false;
   if (commandFeedback) { commandFeedback.textContent = ''; commandFeedback.className = 'command-feedback'; }
   if (commandHintBox) { commandHintBox.style.display = 'none'; commandHintBox.textContent = ''; }
-  if (commandSkip) { commandSkip.classList.remove('is-armed'); commandSkip.textContent = '⏭ Passer cette manche'; }
+  if (commandSkip) { commandSkip.classList.remove('is-armed'); commandSkip.innerHTML = `${icon('skip-forward')} Passer cette manche`; }
   // Pas d'autofocus sur écran tactile : le clavier masquerait la mission
   if (commandInput && window.matchMedia && !window.matchMedia('(pointer: coarse)').matches) commandInput.focus();
 }
@@ -630,7 +629,7 @@ function resetCommandBox() {
 // L'indice n'apparaît qu'à mi-temps
 function revealCommandHintIfDue(remainingSec) {
   if (playerIsCommand && commandHintText && commandHintBox && remainingSec <= playerMaxTime / 2) {
-    commandHintBox.textContent = `💡 ${commandHintText}`;
+    commandHintBox.innerHTML = `${icon('lightbulb')} ${escapeHtmlCommon(commandHintText)}`;
     commandHintBox.style.display = 'block';
   }
 }
@@ -651,7 +650,7 @@ if (commandSkip) {
     // Deux clics : évite de passer la manche d'un faux mouvement
     if (!commandSkip.classList.contains('is-armed')) {
       commandSkip.classList.add('is-armed');
-      commandSkip.textContent = '⚠ Sûr ? Clique encore pour passer';
+      commandSkip.textContent = 'Sûr ? Clique encore pour passer';
       return;
     }
     hasAnsweredThisQuestion = true;
@@ -679,8 +678,8 @@ socket.on('player:command_result', ({ correct, near, attemptsLeft, invalid }) =>
   if (commandFeedback) {
     const base = invalid ? 'Commande vide ou trop longue.' : (COMMAND_NEAR_MESSAGES[near] || "Ce n'est pas ça.");
     commandFeedback.textContent = attemptsLeft > 0
-      ? `✘ ${base} (${attemptsLeft} essai${attemptsLeft > 1 ? 's' : ''} restant${attemptsLeft > 1 ? 's' : ''})`
-      : '✘ Plus d\'essais pour cette manche.';
+      ? `${base} (${attemptsLeft} essai${attemptsLeft > 1 ? 's' : ''} restant${attemptsLeft > 1 ? 's' : ''})`
+      : 'Plus d\'essais pour cette manche.';
     commandFeedback.className = 'command-feedback command-feedback-wrong';
   }
   if (attemptsLeft <= 0) {
@@ -734,10 +733,9 @@ socket.on('player:round_result', (result) => {
 
   if (result.isCorrect) {
     feedbackBox.className = 'feedback-screen feedback-correct';
-    feedbackIcon.textContent = '🎯';
-    feedbackTitle.textContent = 'EXCELLENT !';
-    feedbackTitle.style.color = 'var(--color-d)';
-    // Les points gagnés comptent devant les yeux du joueur
+    feedbackIcon.innerHTML = icon('check', 40);
+    feedbackTitle.textContent = 'Bonne réponse';
+        // Les points gagnés comptent devant les yeux du joueur
     if (window.fx) {
       window.fx.countUp(feedbackPoints, 0, result.pointsGained, { prefix: '+', suffix: ' pts', duration: 1000 });
     } else {
@@ -746,10 +744,9 @@ socket.on('player:round_result', (result) => {
     window.soundManager.playCorrect();
   } else {
     feedbackBox.className = 'feedback-screen feedback-wrong';
-    feedbackIcon.textContent = '💥';
-    feedbackTitle.textContent = result.hasAnswered ? 'MAUVAISE RÉPONSE' : 'TEMPS ÉCOULÉ';
-    feedbackTitle.style.color = 'var(--color-a)';
-    feedbackPoints.textContent = `+0 pt`;
+    feedbackIcon.innerHTML = icon('x', 40);
+    feedbackTitle.textContent = result.hasAnswered ? 'Mauvaise réponse' : 'Temps écoulé';
+        feedbackPoints.textContent = `+0 pt`;
     window.soundManager.playWrong();
   }
 
@@ -770,7 +767,7 @@ socket.on('player:round_result', (result) => {
 
   if (playerExplanationText) {
     playerExplanationText.innerHTML = result.explanation
-      ? `<span class="explanation-label">💡 Pourquoi ?</span> ${formatExplanationHtml(result.explanation)}`
+      ? `<span class="explanation-label">${icon('lightbulb')} Pourquoi ?</span> ${formatExplanationHtml(result.explanation)}`
       : 'Validation terminée par le moteur DevArena.';
   }
 
@@ -780,13 +777,13 @@ socket.on('player:round_result', (result) => {
     top5List.innerHTML = result.topFive.map(p => {
       const isMe = p.nickname === myNickname;
       return `
-      <div class="leaderboard-item" style="padding: 8px 12px;${isMe ? ' border-color: var(--color-b); background-color: rgba(88, 166, 255, 0.08);' : ''}">
+      <div class="leaderboard-item leaderboard-compact${isMe ? ' is-me' : ''}">
         <div class="player-info">
-          <span class="rank-badge top-${p.rank}">#${p.rank}</span>
-          <span style="font-size: 1.1rem;">${getAvatarEmoji(p.avatarIndex)}</span>
-          <span class="player-name" style="font-size: 0.9rem;">${escapeHtmlCommon(p.nickname)}${isMe ? ' <small style="color: var(--color-b);">(toi)</small>' : ''}</span>
+          <span class="rank-badge top-${p.rank}">${p.rank}</span>
+          ${avatarMarkup(p.avatarIndex, p.nickname)}
+          <span class="player-name">${escapeHtmlCommon(p.nickname)}${isMe ? ' <small class="me-tag">toi</small>' : ''}</span>
         </div>
-        <span class="player-score" style="font-size: 0.9rem;">${p.score} pts</span>
+        <span class="player-score">${p.score} pts</span>
       </div>`;
     }).join('');
     if (window.fx) window.fx.staggerList(top5List, 70);
@@ -825,11 +822,11 @@ socket.on('player:game_recap', ({ totalQuestions, mistakes }) => {
   if (!recap || !list || !intro || !Array.isArray(mistakes)) return;
 
   if (mistakes.length === 0) {
-    count.textContent = 'SANS FAUTE';
-    intro.textContent = `🎯 Sans faute sur ${totalQuestions} question${totalQuestions > 1 ? 's' : ''} : rien à revoir !`;
+    count.textContent = 'Sans faute';
+    intro.textContent = `Sans faute sur ${totalQuestions} question${totalQuestions > 1 ? 's' : ''} : rien à revoir.`;
     list.innerHTML = '';
   } else {
-    count.textContent = `${mistakes.length} À REVOIR`;
+    count.textContent = `${mistakes.length} à revoir`;
     intro.textContent = `${mistakes.length} question${mistakes.length > 1 ? 's' : ''} sur ${totalQuestions} t'${mistakes.length > 1 ? 'ont' : 'a'} échappé. Relis la bonne réponse et le pourquoi : c'est là qu'on apprend.`;
     list.innerHTML = mistakes.map(m => `
       <div class="recap-item">
@@ -840,10 +837,10 @@ socket.on('player:game_recap', ({ totalQuestions, mistakes }) => {
         </div>
         <div class="recap-question">${escapeHtmlCommon(m.question)}</div>
         ${m.codeSnippet ? `<pre class="recap-code">${escapeHtmlCommon(m.codeSnippet)}</pre>` : ''}
-        <div class="recap-answer recap-wrong">${m.yourAnswer !== null ? `✘ ${m.type === 'command' ? 'Ta commande' : 'Ta réponse'} : ${escapeHtmlCommon(m.yourAnswer)}` : (m.type === 'command' ? '⏱ Pas de commande validée' : '⏱ Pas de réponse à temps')}</div>
-        <div class="recap-answer recap-right">✔ ${m.type === 'command' ? 'Commande attendue' : 'Bonne réponse'} : ${escapeHtmlCommon(m.correctAnswer)}</div>
+        <div class="recap-answer recap-wrong">${m.yourAnswer !== null ? `${icon('x')} ${m.type === 'command' ? 'Ta commande' : 'Ta réponse'} : ${escapeHtmlCommon(m.yourAnswer)}` : (m.type === 'command' ? 'Pas de commande validée' : 'Pas de réponse à temps')}</div>
+        <div class="recap-answer recap-right">${icon('check')} ${m.type === 'command' ? 'Commande attendue' : 'Bonne réponse'} : ${escapeHtmlCommon(m.correctAnswer)}</div>
         ${m.explanation ? `<div class="recap-explanation">${formatExplanationHtml(m.explanation)}</div>` : ''}
-        ${Number.isInteger(m.labId) ? `<a class="recap-lab-link" href="labs.html?lab=${m.labId}">⌨️ Refaire ce lab</a>` : ''}
+        ${Number.isInteger(m.labId) ? `<a class="recap-lab-link" href="labs.html?lab=${m.labId}">${icon('square-terminal')} Refaire ce lab</a>` : ''}
       </div>`).join('');
   }
 
@@ -876,21 +873,21 @@ socket.on('game:aborted', ({ message }) => {
 
   const waitingText = document.getElementById('waiting-status-text');
   if (waitingText) {
-    waitingText.textContent = '⏹ Partie arrêtée par le Maître du jeu. En attente d\'un nouveau lancement...';
+    waitingText.textContent = 'Partie arrêtée par le maître du jeu. En attente d\'un nouveau lancement...';
   }
   switchView('waiting');
-  showBanner(`⏹ ${message || 'Le Maître du jeu a arrêté la partie.'}`, true);
+  showBanner(message || 'Le maître du jeu a arrêté la partie.', true);
   window.soundManager.playWrong();
 });
 
 // L'hôte s'est déconnecté temporairement (période de grâce) : on prévient sans bloquer
 socket.on('game:host_paused', ({ message }) => {
-  showBanner(`⏸️ ${message || "Le Maître du jeu se reconnecte..."}`);
+  showBanner(message || 'Le maître du jeu se reconnecte...');
 });
 
 // L'hôte est revenu
 socket.on('game:host_resumed', () => {
-  showBanner('▶️ Le Maître du jeu est de retour !', true);
+  showBanner('Le maître du jeu est de retour', true);
 });
 
 // Déconnexion définitive de l'hôte (grâce écoulée)

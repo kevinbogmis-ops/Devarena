@@ -104,8 +104,8 @@
       showView('list');
     } catch (err) {
       errorBox.textContent = err.status === 401
-        ? '⛔ Token invalide.'
-        : `⚠️ ${err.message}`;
+        ? 'Token invalide.'
+        : err.message;
       errorBox.style.display = 'block';
     }
   }
@@ -167,8 +167,8 @@
         <span class="admin-row-difficulty">${escapeHtml(q.difficulty)}</span>
         <span class="admin-row-question" title="${escapeHtml(q.question)}">${escapeHtml(q.question)}</span>
         <span class="admin-row-actions">
-          <button class="btn-admin-action" data-action="edit" data-id="${q.id}" title="Modifier">✏️</button>
-          <button class="btn-admin-action btn-admin-delete" data-action="delete" data-id="${q.id}" title="Supprimer">🗑️</button>
+          <button class="btn-admin-action" data-action="edit" data-id="${q.id}" title="Modifier" aria-label="Modifier">${icon('pencil')}</button>
+          <button class="btn-admin-action btn-admin-delete" data-action="delete" data-id="${q.id}" title="Supprimer" aria-label="Supprimer">${icon('trash')}</button>
         </span>
       </div>
     `).join('');
@@ -191,7 +191,7 @@
     btn.classList.add('is-armed');
     setTimeout(() => {
       btn.dataset.armed = '';
-      btn.textContent = '🗑️';
+      btn.innerHTML = icon('trash');
       btn.classList.remove('is-armed');
     }, 3000);
     return false;
@@ -204,10 +204,10 @@
       await api(`/api/admin/questions/${id}`, { method: 'DELETE' });
       state.questions = state.questions.filter(q => q.id !== id);
       initListView();
-      showFeedback(`✅ Question #${id} supprimée.`);
+      showFeedback(`Question #${id} supprimée.`);
     } catch (err) {
       if (err.status === 401) return logout();
-      showFeedback(`⛔ ${err.message}`, true);
+      showFeedback(`${err.message}`, true);
     }
   }
 
@@ -272,7 +272,7 @@
           body: JSON.stringify(payload)
         });
         state.questions.push(question);
-        showFeedback(`✅ Question #${question.id} créée.`);
+        showFeedback(`Question #${question.id} créée.`);
       } else {
         const { question } = await api(`/api/admin/questions/${state.editingId}`, {
           method: 'PUT',
@@ -280,13 +280,13 @@
         });
         const idx = state.questions.findIndex(q => q.id === question.id);
         if (idx !== -1) state.questions[idx] = question;
-        showFeedback(`✅ Question #${question.id} mise à jour.`);
+        showFeedback(`Question #${question.id} mise à jour.`);
       }
       initListView();
       showView('list');
     } catch (err) {
       if (err.status === 401) return logout();
-      errorBox.textContent = `⛔ ${err.message}`;
+      errorBox.textContent = `${err.message}`;
       errorBox.style.display = 'block';
     }
   }
@@ -336,8 +336,8 @@
         <span class="admin-row-difficulty">${escapeHtml(l.difficulty)}</span>
         <span class="admin-row-question" title="${escapeHtml(l.mission)}"><code>${escapeHtml(l.solution)}</code> ${escapeHtml(l.mission)}</span>
         <span class="admin-row-actions">
-          <button class="btn-admin-action" data-action="edit" data-id="${l.id}" title="Modifier">✏️</button>
-          <button class="btn-admin-action btn-admin-delete" data-action="delete" data-id="${l.id}" title="Supprimer">🗑️</button>
+          <button class="btn-admin-action" data-action="edit" data-id="${l.id}" title="Modifier" aria-label="Modifier">${icon('pencil')}</button>
+          <button class="btn-admin-action btn-admin-delete" data-action="delete" data-id="${l.id}" title="Supprimer" aria-label="Supprimer">${icon('trash')}</button>
         </span>
       </div>
     `).join('');
@@ -358,10 +358,10 @@
       await api(`/api/admin/labs/${id}`, { method: 'DELETE' });
       state.labs = state.labs.filter(l => l.id !== id);
       initLabListView();
-      showLabFeedback(`✅ Lab #${id} supprimé.`);
+      showLabFeedback(`Lab #${id} supprimé.`);
     } catch (err) {
       if (err.status === 401) return logout();
-      showLabFeedback(`⛔ ${err.message}`, true);
+      showLabFeedback(`${err.message}`, true);
     }
   }
 
@@ -412,18 +412,18 @@
       if (state.editingLabId === null) {
         const { lab } = await api('/api/admin/labs', { method: 'POST', body: JSON.stringify(payload) });
         state.labs.push(lab);
-        showLabFeedback(`✅ Lab #${lab.id} créé.`);
+        showLabFeedback(`Lab #${lab.id} créé.`);
       } else {
         const { lab } = await api(`/api/admin/labs/${state.editingLabId}`, { method: 'PUT', body: JSON.stringify(payload) });
         const idx = state.labs.findIndex(l => l.id === lab.id);
         if (idx !== -1) state.labs[idx] = lab;
-        showLabFeedback(`✅ Lab #${lab.id} mis à jour.`);
+        showLabFeedback(`Lab #${lab.id} mis à jour.`);
       }
       initLabListView();
       showView('labs');
     } catch (err) {
       if (err.status === 401) return logout();
-      errorBox.textContent = `⛔ ${err.message}`;
+      errorBox.textContent = `${err.message}`;
       errorBox.style.display = 'block';
     }
   }
@@ -441,12 +441,12 @@
       const nearText = { subcommand: 'bon outil et bonne sous-commande', command: 'bon outil seulement' }[result.near];
       box.className = `admin-lab-try-result ${result.accepted ? 'is-ok' : 'is-ko'}`;
       box.textContent = result.accepted
-        ? `✔ Acceptée (commande normalisée : ${result.normalized})`
-        : `✘ Refusée${nearText ? ` (le joueur verra : « ${nearText} »)` : ''} — commande normalisée : ${result.normalized}`;
+        ? `Acceptée (commande normalisée : ${result.normalized})`
+        : `Refusée${nearText ? ` (le joueur verra : « ${nearText} »)` : ''} — commande normalisée : ${result.normalized}`;
     } catch (err) {
       if (err.status === 401) return logout();
       box.className = 'admin-lab-try-result is-ko';
-      box.textContent = `⛔ ${err.message}`;
+      box.textContent = `${err.message}`;
     }
     box.style.display = 'block';
   }
