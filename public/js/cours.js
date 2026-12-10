@@ -78,15 +78,17 @@ function renderList() {
 
 // --- Visualisation ---
 
-function fileChip(f, staged) {
+function fileChip(f, staged, mark) {
   if (staged && f.s !== 'ok') f = { name: f.name, s: 'staged' };
   const tag = f.s === 'staged' ? 'préparé' : f.s === 'new' ? 'non suivi' : f.s === 'mod' ? 'modifié' : '';
-  return `<span class="viz-file viz-file-${f.s}">${icon('square-terminal', 14)}${escapeHtmlCommon(f.name)}${tag ? `<em>${tag}</em>` : ''}</span>`;
+  return `<span class="viz-file viz-file-${f.s}${mark ? ' mark-' + mark : ''}">${icon('square-terminal', 14)}${escapeHtmlCommon(f.name)}${tag ? `<em>${tag}</em>` : ''}</span>`;
 }
 
-function graphSvg(state) {
+function graphSvg(state, prev) {
   const commits = state.commits;
   if (!commits.length) return '<p class="viz-empty">Aucun commit pour l\'instant</p>';
+  const prevIds = new Set(prev ? prev.commits.map(c => c.id) : commits.map(c => c.id));
+  const prevRefs = prev ? prev.refs : state.refs;
   const GAP = 96, X0 = 48, Y0 = 52, LANE = 56;
   const pos = {};
   commits.forEach((c, i) => { pos[c.id] = { x: X0 + i * GAP, y: Y0 + c.lane * LANE }; });
@@ -98,22 +100,25 @@ function graphSvg(state) {
     (c.parents || []).forEach(pid => {
       const a = pos[pid], b = pos[c.id];
       if (!a) return;
-      lines += `<path d="M${a.x} ${a.y} C ${(a.x + b.x) / 2} ${a.y}, ${(a.x + b.x) / 2} ${b.y}, ${b.x} ${b.y}" class="viz-edge"/>`;
+      lines += `<path d="M${a.x} ${a.y} C ${(a.x + b.x) / 2} ${a.y}, ${(a.x + b.x) / 2} ${b.y}, ${b.x} ${b.y}" class="viz-edge${prevIds.has(c.id) ? '' : ' is-new'}"/>`;
     });
   });
   const refsByCommit = {};
   Object.entries(state.refs).forEach(([name, id]) => { (refsByCommit[id] = refsByCommit[id] || []).push(name); });
   commits.forEach(c => {
     const p = pos[c.id];
+    const isNew = !prevIds.has(c.id);
     const msg = c.msg.length > 15 ? c.msg.slice(0, 14) + '…' : c.msg;
-    nodes += `<g><title>${escapeHtmlCommon(c.msg)}</title><circle cx="${p.x}" cy="${p.y}" r="9" class="viz-node"/>
-      <text x="${p.x}" y="${p.y + 26}" text-anchor="middle" class="viz-id">${escapeHtmlCommon(c.id)}</text>
-      <text x="${p.x}" y="${p.y + 40}" text-anchor="middle" class="viz-msg">${escapeHtmlCommon(msg)}</text></g>`;
+    nodes += `<g><title>${escapeHtmlCommon(c.msg)}</title><circle cx="${p.x}" cy="${p.y}" r="${isNew ? 11 : 9}" class="viz-node${isNew ? ' is-new' : ''}"/>
+      <text x="${p.x}" y="${p.y + 26}" text-anchor="middle" class="viz-id${isNew ? ' is-new' : ''}">${escapeHtmlCommon(c.id)}</text>
+      <text x="${p.x}" y="${p.y + 40}" text-anchor="middle" class="viz-msg${isNew ? ' is-new' : ''}">${escapeHtmlCommon(msg)}</text></g>`;
     (refsByCommit[c.id] || []).forEach((name, k) => {
       const isHead = name === state.head;
+      const moved = prev && prevRefs[name] !== c.id;
+      const headMoved = prev && isHead && prev.head !== state.head;
       const w = name.length * 7 + (isHead ? 58 : 18);
       const py = c.lane > 0 ? p.y + 50 + k * 24 : p.y - 40 - k * 24;
-      pills += `<g transform="translate(${p.x - w / 2},${py})"><rect width="${w}" height="20" rx="6" class="viz-ref${isHead ? ' is-head' : ''}"/>
+      pills += `<g transform="translate(${p.x - w / 2},${py})"><rect width="${w}" height="20" rx="6" class="viz-ref${isHead ? ' is-head' : ''}${moved || headMoved ? ' is-changed' : ''}"/>
         <text x="${w / 2}" y="14" text-anchor="middle" class="viz-ref-text${isHead ? ' is-head' : ''}">${isHead ? 'HEAD → ' : ''}${escapeHtmlCommon(name)}</text></g>`;
     });
   });
@@ -124,20 +129,46 @@ function zoneHtml(key, title, sub, inner, flash) {
   return `<div class="viz-zone viz-${key}${flash ? ' flash' : ''}"><div class="viz-zone-head"><span>${title}</span><small>${sub}</small></div><div class="viz-zone-body">${inner}</div></div>`;
 }
 
+// Dessine la scène. Avec `prev`, ce qui vient d'apparaître (vert), de changer (orange)
+// ou de disparaître (rouge, fantôme barré) est coloré jusqu'à l'étape suivante.
 function renderViz(state, prev) {
   const sig = (s, k) => JSON.stringify(s ? s[k] : null);
   const changed = k => prev && sig(prev, k) !== sig(state, k);
-  const workInner = state.work.length ? state.work.map(f => fileChip(f, state.index.includes(f.name))).join('') : '<p class="viz-empty">Vide</p>';
-  const indexInner = state.index.length
-    ? state.index.map(n => `<span class="viz-file viz-file-staged">${icon('square-terminal', 14)}${escapeHtmlCommon(n)}</span>`).join('')
-    : '<p class="viz-empty">Rien de préparé</p>';
-  const repoInner = state.repo ? graphSvg(state) : '<p class="viz-empty">Pas encore de dépôt (.git)</p>';
-  let html = zoneHtml('work', 'Dossier de travail', 'tes fichiers', workInner, changed('work'));
+  const find = (arr, name) => arr.find(f => f.name === name);
+
+  let work = state.work.map(f => {
+    const staged = state.index.includes(f.name);
+    let mark = '';
+    if (prev) {
+      const was = find(prev.work, f.name);
+      if (!was) mark = 'new';
+      else if (was.s !== f.s || prev.index.includes(f.name) !== staged) mark = 'changed';
+    }
+    return fileChip(f, staged, mark);
+  });
+  if (prev) {
+    prev.work.filter(f => !find(state.work, f.name)).forEach(f => {
+      work.push(`<span class="viz-file mark-removed">${icon('square-terminal', 14)}${escapeHtmlCommon(f.name)}</span>`);
+    });
+  }
+  const workInner = work.length ? work.join('') : '<p class="viz-empty">Vide</p>';
+
+  let index = state.index.map(n => `<span class="viz-file viz-file-staged${prev && !prev.index.includes(n) ? ' mark-new' : ''}">${icon('square-terminal', 14)}${escapeHtmlCommon(n)}</span>`);
+  if (prev) {
+    prev.index.filter(n => !state.index.includes(n)).forEach(n => {
+      index.push(`<span class="viz-file mark-removed">${icon('square-terminal', 14)}${escapeHtmlCommon(n)}</span>`);
+    });
+  }
+  const indexInner = index.length ? index.join('') : '<p class="viz-empty">Rien de préparé</p>';
+
+  const repoInner = state.repo ? graphSvg(state, prev) : '<p class="viz-empty">Pas encore de dépôt (.git)</p>';
+  let html = zoneHtml('work', 'Dossier de travail', 'tes fichiers', workInner, changed('work') || (prev && changed('index')));
   html += zoneHtml('index', 'Index', 'zone de préparation', indexInner, changed('index'));
   html += zoneHtml('repo', 'Dépôt local', '.git', repoInner, changed('commits') || changed('refs') || changed('head') || changed('repo'));
   if (state.remote) {
+    const prevRemote = prev && prev.remote ? prev.remote : [];
     const r = state.remote.length
-      ? state.remote.map(id => `<span class="viz-remote-commit">${escapeHtmlCommon(id)}</span>`).join('')
+      ? state.remote.map(id => `<span class="viz-remote-commit${prev && !prevRemote.includes(id) ? ' mark-new' : ''}">${escapeHtmlCommon(id)}</span>`).join('')
       : '<p class="viz-empty">Dépôt distant vide</p>';
     html += zoneHtml('remote', 'Dépôt distant', 'GitHub, GitLab…', r, changed('remote'));
   }
@@ -153,8 +184,31 @@ function renderTerm(cmd, out) {
 
 // --- Vue 2 : une leçon ---
 
+// Normalise une commande tapée : espaces multiples, guillemets typographiques, « ; » final
+function normalizeCmd(text) {
+  return String(text || '').replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').trim().replace(/\s+/g, ' ').replace(/;$/, '');
+}
+
+function isAcceptedCmd(step, typed) {
+  const t = normalizeCmd(typed);
+  if (!t) return false;
+  if (t === normalizeCmd(step.cmd)) return true;
+  if ((step.alt || []).some(a => t === normalizeCmd(a))) return true;
+  return !!step.match && new RegExp(step.match).test(t);
+}
+
+let attempts = 0;
+const isTouch = () => window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+
+function setFeedback(text, kind) {
+  const el = $('step-feedback');
+  el.textContent = text;
+  el.className = 'step-feedback' + (kind ? ' is-' + kind : '');
+}
+
 function showStep(i, animate) {
   stepIndex = i;
+  attempts = 0;
   const step = lesson.steps[i];
   const n = lesson.steps.length;
   $('step-counter').textContent = `étape ${i + 1} / ${n}`;
@@ -166,9 +220,13 @@ function showStep(i, animate) {
 
   const hasCmd = !!step.cmd;
   const ran = !hasCmd || stepRan[i];
-  $('step-cmd-box').style.display = hasCmd ? '' : 'none';
-  if (hasCmd) $('step-cmd').textContent = '$ ' + step.cmd;
-  $('step-run').style.display = hasCmd && !ran ? '' : 'none';
+  const input = $('step-input');
+  $('step-form').style.display = hasCmd ? '' : 'none';
+  input.value = hasCmd && ran ? step.cmd : '';
+  input.disabled = ran;
+  $('step-run').disabled = ran;
+  $('step-reveal').style.display = 'none';
+  setFeedback(hasCmd && ran ? 'Commande exécutée.' : '', hasCmd && ran ? 'ok' : '');
   $('step-next').disabled = !ran;
   $('step-next').innerHTML = (i === n - 1 ? 'Terminer' : 'Suivant') + ' ' + icon('arrow-right');
 
@@ -179,19 +237,39 @@ function showStep(i, animate) {
   } else {
     renderViz(before || step.state, null);
     renderTerm(null);
-    $('step-run').focus({ preventScroll: true });
+    if (!isTouch()) input.focus({ preventScroll: true });
   }
 }
 
-function runStep() {
+function submitCommand(ev) {
+  ev.preventDefault();
+  const step = lesson.steps[stepIndex];
+  if (!step.cmd || stepRan[stepIndex]) return;
+  const typed = $('step-input').value;
+  if (!normalizeCmd(typed)) { setFeedback('Tape la commande, puis Entrée.', 'warn'); return; }
+  if (isAcceptedCmd(step, typed)) { completeStep(typed); return; }
+  attempts++;
+  playSound('playWrong');
+  const t = normalizeCmd(typed).split(' ');
+  const want = normalizeCmd(step.cmd).split(' ');
+  setFeedback(t[0] === want[0] && t[1] === want[1]
+    ? 'Presque : la bonne commande, mais vérifie les options ou le nom.'
+    : t[0] === want[0] ? 'Le bon outil, mais pas la bonne sous-commande.' : 'Ce n\'est pas la commande attendue. Relis l\'explication.', 'ko');
+  if (attempts >= 2) $('step-reveal').style.display = '';
+}
+
+function completeStep(typed) {
   const step = lesson.steps[stepIndex];
   stepRan[stepIndex] = true;
   playSound('playCorrect');
-  $('step-run').style.display = 'none';
+  $('step-input').disabled = true;
+  $('step-run').disabled = true;
+  $('step-reveal').style.display = 'none';
+  setFeedback('Bien joué, commande exécutée.', 'ok');
   $('step-next').disabled = false;
   const before = stepIndex > 0 ? lesson.steps[stepIndex - 1].state : null;
   renderViz(step.state, before);
-  renderTerm(step.cmd, step.out);
+  renderTerm(normalizeCmd(typed), step.out);
   $('step-next').focus({ preventScroll: true });
 }
 
@@ -312,7 +390,8 @@ async function init() {
     return;
   }
   $('lesson-back').addEventListener('click', () => { history.pushState('', '', location.pathname); route(); });
-  $('step-run').addEventListener('click', runStep);
+  $('step-form').addEventListener('submit', submitCommand);
+  $('step-reveal').addEventListener('click', () => { $('step-input').value = lesson.steps[stepIndex].cmd; $('step-input').focus(); setFeedback('Voici la commande : valide avec Entrée.', 'warn'); });
   $('step-prev').addEventListener('click', () => { playSound('playClick'); showStep(stepIndex - 1, false); });
   $('step-next').addEventListener('click', () => {
     playSound('playClick');

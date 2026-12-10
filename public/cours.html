@@ -45,10 +45,17 @@
             <div id="step-dots" class="step-dots" aria-hidden="true"></div>
             <h2 id="step-title" class="step-title"></h2>
             <p id="step-say" class="step-say"></p>
-            <div id="step-cmd-box" class="step-cmd" style="display: none;">
-              <code id="step-cmd"></code>
-              <button type="button" id="step-run" class="btn btn-primary"><i data-icon="play"></i> Exécuter</button>
-            </div>
+            <form id="step-form" class="step-form" autocomplete="off" style="display: none;">
+              <label class="step-form-label" for="step-input">Tape la commande</label>
+              <div class="lab-prompt">
+                <span class="lab-ps1">$</span>
+                <input id="step-input" class="lab-input" type="text" maxlength="200" aria-label="Commande"
+                       autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
+                <button type="submit" class="btn btn-primary lab-submit" id="step-run" aria-label="Exécuter"><i data-icon="arrow-right"></i></button>
+              </div>
+              <div id="step-feedback" class="step-feedback" aria-live="polite"></div>
+              <button type="button" id="step-reveal" class="step-reveal" style="display: none;">Voir la commande</button>
+            </form>
             <div class="lesson-actions">
               <button type="button" id="step-prev" class="btn btn-secondary"><i data-icon="arrow-left"></i> Précédent</button>
               <button type="button" id="step-next" class="btn btn-primary">Suivant <i data-icon="arrow-right"></i></button>
@@ -62,6 +69,7 @@
             <span class="terminal-title">ce qui se passe vraiment</span>
           </div>
           <div class="visual-body">
+            <div class="viz-legend" aria-hidden="true"><span class="lg-new">nouveau</span><span class="lg-changed">modifié</span><span class="lg-removed">retiré</span></div>
             <div id="viz" class="viz"></div>
             <pre id="viz-term" class="viz-term" aria-live="polite"></pre>
           </div>

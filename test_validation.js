@@ -137,6 +137,12 @@ try {
       if ((l.minutes || 0) > 5) errors.push(`courses.json : leçon ${l.id} trop longue (${l.minutes} min, 5 max).`);
       (l.steps || []).forEach((st, i) => {
         if (!st.say || !st.state || !Array.isArray(st.state.work) || !Array.isArray(st.state.commits)) errors.push(`courses.json : ${l.id} étape ${i + 1} invalide.`);
+        if (st.match) {
+          try {
+            if (!st.match.startsWith('^') || !st.match.endsWith('$')) errors.push(`courses.json : ${l.id} étape ${i + 1} : motif non ancré.`);
+            else if (!new RegExp(st.match).test(st.cmd)) errors.push(`courses.json : ${l.id} étape ${i + 1} : le motif refuse la commande canonique.`);
+          } catch (e) { errors.push(`courses.json : ${l.id} étape ${i + 1} : motif invalide.`); }
+        }
       });
       (l.quiz || []).forEach((q, i) => {
         if (!q.q || !Array.isArray(q.options) || q.options.length !== 4 || !Number.isInteger(q.answer) || q.answer < 0 || q.answer > 3 || !q.why) errors.push(`courses.json : ${l.id} question ${i + 1} invalide.`);

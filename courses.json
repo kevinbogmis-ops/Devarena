@@ -154,7 +154,11 @@
                 "head": "main"
               },
               "cmd": "git add app.py",
-              "title": "Préparer"
+              "title": "Préparer",
+              "alt": [
+                "git add .",
+                "git add -A"
+              ]
             },
             {
               "say": "`git commit -m \"Premier commit\"` fige ce qui est dans l'index : Git crée un **commit**, une photo de ton projet avec un message. L'index se vide.",
@@ -185,7 +189,8 @@
                 "[main a1b2] Premier commit",
                 " 1 fichier modifié"
               ],
-              "title": "Enregistrer"
+              "title": "Enregistrer",
+              "match": "^git commit -m .+$"
             }
           ],
           "recap": [
@@ -319,7 +324,11 @@
                 },
                 "head": "main"
               },
-              "cmd": "git add app.py"
+              "cmd": "git add app.py",
+              "alt": [
+                "git add .",
+                "git add -A"
+              ]
             },
             {
               "say": "`git commit` crée un deuxième commit. Il pointe vers le premier : l'historique forme une chaîne.",
@@ -357,7 +366,8 @@
               "out": [
                 "[main c3d4] Ajoute un message"
               ],
-              "title": "Recommiter"
+              "title": "Recommiter",
+              "match": "^git commit -m .+$"
             }
           ],
           "recap": [
@@ -484,7 +494,10 @@
                 "c3d4 Ajoute un message",
                 "a1b2 Premier commit"
               ],
-              "title": "Lire"
+              "title": "Lire",
+              "alt": [
+                "git log --oneline --all"
+              ]
             },
             {
               "say": "Avec `--graph --all`, tu vois aussi les branches. Tu t'en serviras dès que tu travailleras à plusieurs.",
@@ -647,7 +660,10 @@
               "out": [
                 "Basculé sur la nouvelle branche 'feature/login'"
               ],
-              "title": "Créer la branche"
+              "title": "Créer la branche",
+              "alt": [
+                "git checkout -b feature/login"
+              ]
             },
             {
               "say": "Tu commits sur la branche : seul `feature/login` avance. `main` ne bouge pas, la version stable est protégée.",
@@ -702,7 +718,8 @@
               "out": [
                 "[feature/login 1a2b] Ajoute le login"
               ],
-              "title": "Travailler"
+              "title": "Travailler",
+              "match": "^git commit -m .+$"
             }
           ],
           "recap": [
@@ -862,6 +879,9 @@
               "cmd": "git switch main",
               "out": [
                 "Basculé sur la branche 'main'"
+              ],
+              "alt": [
+                "git checkout main"
               ]
             },
             {

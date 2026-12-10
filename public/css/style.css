@@ -2436,3 +2436,34 @@ body.infected {
   .lesson-body, .visual-body { padding: 16px; }
   .lesson-row-text small { display: none; }
 }
+
+/* Cours : saisie de la commande et couleurs des changements */
+.step-form { margin-top: 20px; }
+.step-form-label { display: block; margin-bottom: 8px; font-size: 0.85rem; color: var(--text-muted); }
+.step-feedback { min-height: 1.5em; margin-top: 8px; font-size: 0.9rem; color: var(--text-muted); }
+.step-feedback.is-ok { color: #3ecf8e; }
+.step-feedback.is-ko { color: #e5484d; }
+.step-feedback.is-warn { color: #d9a441; }
+.step-reveal { margin-top: 4px; padding: 0; background: none; border: 0; color: var(--text-muted); font: inherit; font-size: 0.85rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.step-reveal:hover { color: var(--text-main); }
+
+.viz-legend { display: flex; gap: 16px; margin-bottom: 12px; font-size: 0.8rem; color: var(--text-muted); }
+.viz-legend span::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: currentColor; }
+.lg-new { color: #3ecf8e; }
+.lg-changed { color: #d9a441; }
+.lg-removed { color: #e5484d; }
+.viz-legend span { opacity: 0.9; }
+
+.mark-new { border-color: #3ecf8e !important; background: rgba(62, 207, 142, 0.14) !important; animation: viz-pop 0.35s var(--ease), mark-pulse-new 1.4s var(--ease); }
+.mark-new em { color: #3ecf8e; }
+.mark-changed { border-color: #d9a441 !important; background: rgba(217, 164, 65, 0.14) !important; animation: viz-pop 0.35s var(--ease), mark-pulse-changed 1.4s var(--ease); }
+.mark-changed em { color: #d9a441; }
+.mark-removed { border: 1px dashed #e5484d; color: #e5484d; text-decoration: line-through; opacity: 0.75; background: rgba(229, 72, 77, 0.08); }
+@keyframes mark-pulse-new { 0% { box-shadow: 0 0 0 0 rgba(62, 207, 142, 0.6); } 100% { box-shadow: 0 0 0 10px rgba(62, 207, 142, 0); } }
+@keyframes mark-pulse-changed { 0% { box-shadow: 0 0 0 0 rgba(217, 164, 65, 0.6); } 100% { box-shadow: 0 0 0 10px rgba(217, 164, 65, 0); } }
+
+.viz-node.is-new { fill: #3ecf8e; stroke: rgba(62, 207, 142, 0.35); stroke-width: 6; }
+.viz-edge.is-new { stroke: #3ecf8e; opacity: 1; stroke-width: 2.5; }
+.viz-id.is-new, .viz-msg.is-new { fill: #3ecf8e; }
+.viz-ref.is-changed { fill: rgba(217, 164, 65, 0.18); stroke: #d9a441; }
+.viz-zone.flash { animation-duration: 1.6s; }
