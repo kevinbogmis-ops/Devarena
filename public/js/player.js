@@ -809,6 +809,7 @@ socket.on('player:game_recap', ({ totalQuestions, mistakes }) => {
         <div class="recap-answer recap-wrong">${m.yourAnswer !== null ? `✘ ${m.type === 'command' ? 'Ta commande' : 'Ta réponse'} : ${escapeHtmlCommon(m.yourAnswer)}` : (m.type === 'command' ? '⏱ Pas de commande validée' : '⏱ Pas de réponse à temps')}</div>
         <div class="recap-answer recap-right">✔ ${m.type === 'command' ? 'Commande attendue' : 'Bonne réponse'} : ${escapeHtmlCommon(m.correctAnswer)}</div>
         ${m.explanation ? `<div class="recap-explanation">${formatExplanationHtml(m.explanation)}</div>` : ''}
+        ${Number.isInteger(m.labId) ? `<a class="recap-lab-link" href="labs.html?lab=${m.labId}">⌨️ Refaire ce lab</a>` : ''}
       </div>`).join('');
   }
 

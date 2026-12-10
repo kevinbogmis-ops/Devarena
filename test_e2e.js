@@ -30,7 +30,10 @@ async function runE2ETest() {
       hostSocket.emit('host:create_room');
     });
 
-    hostSocket.on('host:room_created', ({ pin, totalQuestionsAvailable, catalog }) => {
+    hostSocket.on('host:room_created', ({ pin, totalQuestionsAvailable, catalog, labCatalog }) => {
+      if (!labCatalog || Object.keys(labCatalog).length === 0) {
+        throw new Error('Le catalogue de labs est absent de host:room_created !');
+      }
       console.log(`   ✓ Salle créée avec le code PIN : ${pin} (${totalQuestionsAvailable} questions dispo)`);
       const categories = Object.keys(catalog || {});
       if (categories.length === 0) {

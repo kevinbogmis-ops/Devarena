@@ -61,26 +61,28 @@ const difficultyChipsContainer = document.getElementById('difficulty-filter-chip
 const filterCountDisplay = document.getElementById('filter-question-count');
 
 let questionCatalog = {};            // { catégorie: { difficulté: nombre } }
+let labCatalog = {};                 // idem pour les labs « tape la commande »
 const selectedCategories = new Set();   // vide = toutes
 const selectedDifficulties = new Set(); // vide = tous
 
 // Nombre de questions correspondant aux filtres actuels
-function countMatchingQuestions() {
+function countMatching(catalog) {
   let total = 0;
-  Object.keys(questionCatalog).forEach(cat => {
+  Object.keys(catalog).forEach(cat => {
     if (selectedCategories.size > 0 && !selectedCategories.has(cat)) return;
-    Object.keys(questionCatalog[cat]).forEach(diff => {
+    Object.keys(catalog[cat]).forEach(diff => {
       if (selectedDifficulties.size > 0 && !selectedDifficulties.has(diff)) return;
-      total += questionCatalog[cat][diff];
+      total += catalog[cat][diff];
     });
   });
   return total;
 }
+function countMatchingQuestions() { return countMatching(questionCatalog); }
 
 function updateFilterCount() {
   const total = countMatchingQuestions();
   if (filterCountDisplay) {
-    filterCountDisplay.textContent = `$ questions disponibles avec ce filtre : ${total}`;
+    filterCountDisplay.textContent = `$ questions disponibles avec ce filtre : ${total} · labs commande : ${countMatching(labCatalog)}`;
     filterCountDisplay.style.color = total === 0 ? 'var(--color-a)' : 'var(--color-d)';
   }
   if (startBtn) {
@@ -272,7 +274,7 @@ socket.on('host:reconnect_failed', () => {
   socket.emit('host:create_room');
 });
 
-socket.on('host:room_created', ({ pin, hostToken, totalQuestionsAvailable, catalog }) => {
+socket.on('host:room_created', ({ pin, hostToken, totalQuestionsAvailable, catalog, labCatalog: labCat }) => {
   currentRoomPin = pin;
   currentHostToken = hostToken;
   saveHostSession(pin, hostToken);
@@ -280,6 +282,7 @@ socket.on('host:room_created', ({ pin, hostToken, totalQuestionsAvailable, catal
   console.log(`[Host] Salle prête avec le PIN ${pin} (${totalQuestionsAvailable} questions dispo)`);
 
   questionCatalog = catalog || {};
+  labCatalog = labCat || {};
   renderFilterChips();
 
   renderLobbyQrCode(pin);
@@ -290,10 +293,11 @@ socket.on('host:room_created', ({ pin, hostToken, totalQuestionsAvailable, catal
 
 // Reconnexion réussie : rétablir le contexte. La vue précise (question/résultat/podium)
 // est ensuite fixée par l'événement de jeu resynchronisé qui suit.
-socket.on('host:reconnected', ({ pin, catalog, state }) => {
+socket.on('host:reconnected', ({ pin, catalog, labCatalog: labCat, state }) => {
   currentRoomPin = pin;
   if (pinDisplay) pinDisplay.textContent = pin;
   questionCatalog = catalog || {};
+  labCatalog = labCat || {};
   renderFilterChips();
   renderLobbyQrCode(pin);
   console.log(`[Host] Reconnecté à la salle ${pin} (état: ${state})`);

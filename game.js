@@ -176,9 +176,9 @@ function shuffleArray(array) {
 }
 
 // Helper: Catalogue des questions disponibles { catégorie: { difficulté: nombre } }
-function getQuestionCatalog() {
+function getQuestionCatalog(source = allQuestions) {
   const matrix = {};
-  allQuestions.forEach(q => {
+  source.forEach(q => {
     const cat = q.category || 'Autre';
     const diff = q.difficulty || 'Normal';
     if (!matrix[cat]) matrix[cat] = {};
@@ -460,7 +460,8 @@ function onConnection(socket) {
       pin,
       hostToken,
       totalQuestionsAvailable: allQuestions.length,
-      catalog: getQuestionCatalog()
+      catalog: getQuestionCatalog(),
+      labCatalog: getQuestionCatalog(allLabs)
     });
   });
 
@@ -502,6 +503,7 @@ function onConnection(socket) {
       pin: cleanPin,
       totalQuestionsAvailable: allQuestions.length,
       catalog: getQuestionCatalog(),
+      labCatalog: getQuestionCatalog(allLabs),
       state: room.state
     });
     broadcastPlayerList(cleanPin);
@@ -1140,6 +1142,7 @@ function endQuestionRound(pin) {
       player.mistakes.push({
         type: currentQ.type || 'quiz',
         questionId: isCommand ? null : currentQ.id,
+        labId: isCommand ? currentQ.labId : null,
         questionNumber: room.currentQuestionIndex + 1,
         category: currentQ.category,
         difficulty: currentQ.difficulty,

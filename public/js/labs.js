@@ -155,7 +155,10 @@ function renderProgress() {
 function onFilterChange() {
   renderChips();
   renderProgress();
-  showLab(pickFirst());
+  // ?lab=ID : ouvre directement ce lab (lien du récapitulatif de fin de partie)
+  const wanted = Number.parseInt(new URLSearchParams(location.search).get('lab'), 10);
+  const requested = Number.isInteger(wanted) ? labs.find(l => l.id === wanted) : null;
+  showLab(requested || pickFirst());
 }
 
 // --- Navigation entre labs ---
@@ -436,7 +439,10 @@ async function init() {
   }
   renderChips();
   renderProgress();
-  showLab(pickFirst());
+  // ?lab=ID : ouvre directement ce lab (lien du récapitulatif de fin de partie)
+  const wanted = Number.parseInt(new URLSearchParams(location.search).get('lab'), 10);
+  const requested = Number.isInteger(wanted) ? labs.find(l => l.id === wanted) : null;
+  showLab(requested || pickFirst());
 }
 
 init();
