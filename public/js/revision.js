@@ -77,7 +77,7 @@ function makeChip(label, countText, active, onClick) {
   const chip = document.createElement('button');
   chip.type = 'button';
   chip.className = `filter-chip${active ? ' active' : ''}`;
-  chip.innerHTML = `${escapeHtmlCommon(label)}${countText ? `<span class="chip-count">${countText}</span>` : ''}`;
+  chip.innerHTML = `${techLogoHtml(label)}${escapeHtmlCommon(label)}${countText ? `<span class="chip-count">${countText}</span>` : ''}`;
   chip.addEventListener('click', () => {
     playSound('playClick');
     onClick();

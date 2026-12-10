@@ -94,9 +94,9 @@ function updateFilterCount() {
 function makeChip(label, count, selectionSet, allChipRef) {
   const chip = document.createElement('span');
   chip.className = 'filter-chip';
-  chip.innerHTML = count !== null
+  chip.innerHTML = techLogoHtml(label) + (count !== null
     ? `${escapeHtml(label)}<span class="chip-count">(${count})</span>`
-    : escapeHtml(label);
+    : escapeHtml(label));
 
   chip.addEventListener('click', () => {
     window.soundManager.playClick();
