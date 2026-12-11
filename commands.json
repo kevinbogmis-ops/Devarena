@@ -1056,5 +1056,743 @@
     ],
     "hint": "`--restart` avec la politique qui ne relance pas un conteneur arrêté volontairement.",
     "explanation": "`--restart unless-stopped` relance le conteneur après une panne ou un redémarrage de Docker, sauf s'il a été arrêté manuellement."
+  },
+  {
+    "id": 87,
+    "category": "Linux",
+    "difficulty": "Débutant",
+    "mission": "Crée d'un coup le dossier projets/app/src, parents compris.",
+    "solution": "mkdir -p projets/app/src",
+    "patterns": [
+      "^mkdir (-p|--parents) projets/app/src$"
+    ],
+    "hint": "Une option crée aussi les dossiers intermédiaires.",
+    "explanation": "`mkdir -p` crée toute l'arborescence et ne se plaint pas si elle existe déjà."
+  },
+  {
+    "id": 88,
+    "category": "Linux",
+    "difficulty": "Débutant",
+    "mission": "Copie le dossier site (avec tout son contenu) vers site.bak.",
+    "solution": "cp -r site site.bak",
+    "patterns": [
+      "^cp (-r|-R|-a|--recursive) site site\\.bak$"
+    ],
+    "hint": "Un dossier se copie avec une option « récursive ».",
+    "explanation": "`cp` refuse un dossier sans `-r` : l'option copie aussi tout ce qu'il contient."
+  },
+  {
+    "id": 89,
+    "category": "Linux",
+    "difficulty": "Intermédiaire",
+    "mission": "Compte le nombre d'entrées de /etc en enchaînant ls et wc.",
+    "solution": "ls /etc | wc -l",
+    "patterns": [
+      "^ls /etc ?\\| ?wc -l$"
+    ],
+    "hint": "Le tube `|` envoie la sortie de la première commande à la seconde.",
+    "explanation": "`wc -l` compte les lignes ; chaque entrée de `ls` occupe une ligne quand la sortie va dans un tube."
+  },
+  {
+    "id": 90,
+    "category": "Linux",
+    "difficulty": "Intermédiaire",
+    "mission": "Donne à secret.txt les droits 640 (lecture/écriture pour le propriétaire, lecture pour le groupe, rien pour les autres).",
+    "solution": "chmod 640 secret.txt",
+    "patterns": [
+      "^chmod 640 secret\\.txt$",
+      "^chmod u=rw,g=r,o= secret\\.txt$"
+    ],
+    "hint": "Trois chiffres : propriétaire, groupe, autres ; lecture = 4, écriture = 2, exécution = 1.",
+    "explanation": "6 = 4+2 (lecture + écriture), 4 = lecture, 0 = rien : `640`."
+  },
+  {
+    "id": 91,
+    "category": "Linux",
+    "difficulty": "Intermédiaire",
+    "mission": "Donne la propriété de rapport.txt à l'utilisateur alice et au groupe devs.",
+    "solution": "chown alice:devs rapport.txt",
+    "patterns": [
+      "^chown alice:devs rapport\\.txt$",
+      "^chown alice\\.devs rapport\\.txt$"
+    ],
+    "hint": "Le format est utilisateur:groupe.",
+    "explanation": "`chown utilisateur:groupe fichier` change les deux d'un coup (il faut les droits root)."
+  },
+  {
+    "id": 92,
+    "category": "Linux",
+    "difficulty": "Intermédiaire",
+    "mission": "Crée l'archive compressée sauvegarde.tar.gz du dossier docs.",
+    "solution": "tar -czf sauvegarde.tar.gz docs",
+    "patterns": [
+      "^tar -?(czf|zcf|cvzf|czvf|zcvf) sauvegarde\\.tar\\.gz docs$"
+    ],
+    "hint": "c = créer, z = gzip, f = nom du fichier.",
+    "explanation": "Après `-f` vient le nom de l'archive, puis ce qu'on y met."
+  },
+  {
+    "id": 93,
+    "category": "Linux",
+    "difficulty": "Avancé",
+    "mission": "Demande poliment au processus 1234 de s'arrêter (signal TERM).",
+    "solution": "kill 1234",
+    "patterns": [
+      "^kill( -15| -TERM| -SIGTERM| -s TERM)? 1234$"
+    ],
+    "hint": "C'est le signal par défaut de `kill`.",
+    "explanation": "`kill` envoie TERM par défaut : le programme peut se terminer proprement, contrairement à `kill -9`."
+  },
+  {
+    "id": 94,
+    "category": "Linux",
+    "difficulty": "Débutant",
+    "mission": "Affiche l'espace disque de chaque système de fichiers en unités lisibles (Go, Mo).",
+    "solution": "df -h",
+    "patterns": [
+      "^df (-h|-H|--human-readable)$"
+    ],
+    "hint": "`h` comme « human readable ».",
+    "explanation": "`df -h` affiche tailles et utilisation avec des unités lisibles."
+  },
+  {
+    "id": 95,
+    "category": "Terraform",
+    "difficulty": "Débutant",
+    "mission": "Vérifie que la configuration du dossier est syntaxiquement correcte, sans rien créer.",
+    "solution": "terraform validate",
+    "patterns": [
+      "^terraform validate$"
+    ],
+    "hint": "Un verbe qui contrôle sans appliquer.",
+    "explanation": "`validate` détecte les erreurs de syntaxe et de références, sans toucher à l'infrastructure."
+  },
+  {
+    "id": 96,
+    "category": "Terraform",
+    "difficulty": "Débutant",
+    "mission": "Affiche la valeur de la sortie nommée endpoint.",
+    "solution": "terraform output endpoint",
+    "patterns": [
+      "^terraform output endpoint$"
+    ],
+    "hint": "La sous-commande se nomme comme les blocs `output`.",
+    "explanation": "`terraform output nom` lit une sortie dans l'état ; `-raw` enlève les guillemets pour un script."
+  },
+  {
+    "id": 97,
+    "category": "Terraform",
+    "difficulty": "Intermédiaire",
+    "mission": "Applique la configuration en donnant la variable env = prod sur la ligne de commande.",
+    "solution": "terraform apply -var env=prod",
+    "patterns": [
+      "^terraform apply -var[ =]env=prod$"
+    ],
+    "hint": "L'option `-var` prend `nom=valeur`.",
+    "explanation": "`-var` a priorité sur `terraform.tfvars` et les variables d'environnement `TF_VAR_`."
+  },
+  {
+    "id": 98,
+    "category": "Terraform",
+    "difficulty": "Intermédiaire",
+    "mission": "Crée un workspace nommé staging.",
+    "solution": "terraform workspace new staging",
+    "patterns": [
+      "^terraform workspace new staging$"
+    ],
+    "hint": "Le sous-groupe de commandes s'appelle `workspace`.",
+    "explanation": "`workspace new` crée un nouvel état séparé et s'y place immédiatement."
+  },
+  {
+    "id": 99,
+    "category": "Terraform",
+    "difficulty": "Intermédiaire",
+    "mission": "Détruis toute l'infrastructure gérée sans confirmation interactive.",
+    "solution": "terraform destroy -auto-approve",
+    "patterns": [
+      "^terraform destroy -auto-approve$"
+    ],
+    "hint": "La même option que pour `apply`.",
+    "explanation": "`destroy` supprime tout ce que l'état connaît ; `-auto-approve` supprime la question : à réserver aux environnements jetables."
+  },
+  {
+    "id": 100,
+    "category": "Terraform",
+    "difficulty": "Avancé",
+    "mission": "Enregistre le plan dans un fichier nommé plan.tfplan.",
+    "solution": "terraform plan -out=plan.tfplan",
+    "patterns": [
+      "^terraform plan -out[ =]plan\\.tfplan$"
+    ],
+    "hint": "Une option `-out` désigne le fichier.",
+    "explanation": "Un plan enregistré s'applique ensuite tel quel (`terraform apply plan.tfplan`), sans surprise entre relecture et exécution."
+  },
+  {
+    "id": 101,
+    "category": "Terraform",
+    "difficulty": "Avancé",
+    "mission": "Mets à jour les providers vers les dernières versions autorisées par les contraintes.",
+    "solution": "terraform init -upgrade",
+    "patterns": [
+      "^terraform init -upgrade$"
+    ],
+    "hint": "L'option se nomme comme l'action voulue.",
+    "explanation": "`init -upgrade` choisit les versions les plus récentes permises et met à jour `.terraform.lock.hcl`."
+  },
+  {
+    "id": 102,
+    "category": "Ansible",
+    "difficulty": "Débutant",
+    "mission": "Teste la connexion à toutes les machines du groupe web avec le module ping.",
+    "solution": "ansible web -m ping",
+    "patterns": [
+      "^ansible web -m ping$"
+    ],
+    "hint": "Le module s'appelle `ping` et s'indique avec `-m`.",
+    "explanation": "Le module `ping` d'Ansible vérifie la connexion et Python, pas le réseau comme `ping`."
+  },
+  {
+    "id": 103,
+    "category": "Ansible",
+    "difficulty": "Débutant",
+    "mission": "Exécute le playbook site.yml.",
+    "solution": "ansible-playbook site.yml",
+    "patterns": [
+      "^ansible-playbook site\\.yml$"
+    ],
+    "hint": "La commande des playbooks n'est pas `ansible`.",
+    "explanation": "`ansible-playbook` joue les tâches d'un playbook sur les machines de l'inventaire."
+  },
+  {
+    "id": 104,
+    "category": "Ansible",
+    "difficulty": "Intermédiaire",
+    "mission": "Simule le playbook site.yml en affichant aussi les différences de fichiers.",
+    "solution": "ansible-playbook site.yml --check --diff",
+    "patterns": [
+      "^ansible-playbook site\\.yml (--check --diff|--diff --check|-C -D|-D -C)$",
+      "^ansible-playbook (--check --diff|--diff --check) site\\.yml$"
+    ],
+    "hint": "Deux options se combinent : simuler et comparer.",
+    "explanation": "`--check` simule, `--diff` montre le contenu avant/après : le duo de sécurité avant un déploiement."
+  },
+  {
+    "id": 105,
+    "category": "Ansible",
+    "difficulty": "Intermédiaire",
+    "mission": "Affiche la documentation du module ansible.builtin.copy.",
+    "solution": "ansible-doc ansible.builtin.copy",
+    "patterns": [
+      "^ansible-doc (ansible\\.builtin\\.)?copy$"
+    ],
+    "hint": "Un outil dédié à la documentation des modules.",
+    "explanation": "`ansible-doc` lit la documentation installée avec les modules, hors ligne."
+  },
+  {
+    "id": 106,
+    "category": "Ansible",
+    "difficulty": "Intermédiaire",
+    "mission": "Crée le squelette d'un rôle nommé nginx.",
+    "solution": "ansible-galaxy role init nginx",
+    "patterns": [
+      "^ansible-galaxy (role )?init nginx$"
+    ],
+    "hint": "L'outil de partage de rôles s'appelle Galaxy.",
+    "explanation": "`init` crée l'arborescence standard (`tasks`, `defaults`, `handlers`, `templates`…)."
+  },
+  {
+    "id": 107,
+    "category": "Ansible",
+    "difficulty": "Intermédiaire",
+    "mission": "Affiche en clair le contenu du fichier chiffré secrets.yml.",
+    "solution": "ansible-vault view secrets.yml",
+    "patterns": [
+      "^ansible-vault view secrets\\.yml$"
+    ],
+    "hint": "Un verbe de lecture, pas d'édition.",
+    "explanation": "`view` déchiffre pour lire sans écrire ; `edit` ouvre l'éditeur ; `rekey` change la clé."
+  },
+  {
+    "id": 108,
+    "category": "Ansible",
+    "difficulty": "Avancé",
+    "mission": "Installe la collection community.docker depuis Ansible Galaxy.",
+    "solution": "ansible-galaxy collection install community.docker",
+    "patterns": [
+      "^ansible-galaxy collection install community\\.docker$"
+    ],
+    "hint": "Les collections ont leur propre sous-groupe.",
+    "explanation": "Hors `ansible.builtin`, les modules viennent de collections à installer et à versionner."
+  },
+  {
+    "id": 109,
+    "category": "Kubernetes",
+    "difficulty": "Débutant",
+    "mission": "Liste les nœuds du cluster.",
+    "solution": "kubectl get nodes",
+    "patterns": [
+      "^kubectl get (nodes|node|no)$"
+    ],
+    "hint": "Le verbe `get` suivi de la ressource.",
+    "explanation": "`kubectl get nodes` montre les machines du cluster et leur état."
+  },
+  {
+    "id": 110,
+    "category": "Kubernetes",
+    "difficulty": "Débutant",
+    "mission": "Lance un pod nommé web avec l'image nginx:1.27.",
+    "solution": "kubectl run web --image=nginx:1.27",
+    "patterns": [
+      "^kubectl run web --image[= ]nginx(:[0-9][0-9.]*)?$"
+    ],
+    "hint": "`run` prend un nom et l'option `--image`.",
+    "explanation": "`kubectl run` crée un pod seul ; en production, on passe par un Deployment."
+  },
+  {
+    "id": 111,
+    "category": "Kubernetes",
+    "difficulty": "Débutant",
+    "mission": "Crée un namespace nommé dev.",
+    "solution": "kubectl create namespace dev",
+    "patterns": [
+      "^kubectl create (namespace|ns) dev$"
+    ],
+    "hint": "Un verbe de création suivi du type d'objet.",
+    "explanation": "Les namespaces séparent les ressources et les droits au sein d'un cluster."
+  },
+  {
+    "id": 112,
+    "category": "Kubernetes",
+    "difficulty": "Intermédiaire",
+    "mission": "Liste seulement les pods portant l'étiquette app=web.",
+    "solution": "kubectl get pods -l app=web",
+    "patterns": [
+      "^kubectl get pods? (-l|--selector)[ =]app=web$"
+    ],
+    "hint": "Un sélecteur d'étiquettes se donne avec `-l`.",
+    "explanation": "Les sélecteurs d'étiquettes relient Deployments, Services et pods."
+  },
+  {
+    "id": 113,
+    "category": "Kubernetes",
+    "difficulty": "Intermédiaire",
+    "mission": "Expose le déploiement web par un Service sur le port 80.",
+    "solution": "kubectl expose deployment web --port=80",
+    "patterns": [
+      "^kubectl expose (deployment|deploy)[ /]web --port[= ]80$"
+    ],
+    "hint": "Le verbe `expose` est suivi du type et du nom.",
+    "explanation": "Un Service donne une adresse stable (et un nom DNS) à un ensemble de pods."
+  },
+  {
+    "id": 114,
+    "category": "Kubernetes",
+    "difficulty": "Intermédiaire",
+    "mission": "Crée un ConfigMap reglages contenant NIVEAU_LOG=debug.",
+    "solution": "kubectl create configmap reglages --from-literal=NIVEAU_LOG=debug",
+    "patterns": [
+      "^kubectl create (configmap|cm) reglages --from-literal[= ]NIVEAU_LOG=debug$"
+    ],
+    "hint": "Une option accepte directement `CLE=valeur`.",
+    "explanation": "`--from-literal` crée une entrée clé/valeur ; `--from-file` en crée une à partir d'un fichier."
+  },
+  {
+    "id": 115,
+    "category": "Kubernetes",
+    "difficulty": "Avancé",
+    "mission": "Suis l'avancement de la mise à jour du déploiement web.",
+    "solution": "kubectl rollout status deployment/web",
+    "patterns": [
+      "^kubectl rollout status (deployment|deploy)[ /]web$"
+    ],
+    "hint": "`rollout` a un sous-verbe pour le statut.",
+    "explanation": "`rollout status` attend la fin du déploiement et renvoie un code d'erreur s'il échoue : pratique en CI."
+  },
+  {
+    "id": 116,
+    "category": "Kubernetes",
+    "difficulty": "Avancé",
+    "mission": "Demande si le ServiceAccount lecteur du namespace demo peut supprimer des pods.",
+    "solution": "kubectl auth can-i delete pods --as=system:serviceaccount:demo:lecteur",
+    "patterns": [
+      "^kubectl auth can-i delete pods? --as[= ]system:serviceaccount:demo:lecteur$"
+    ],
+    "hint": "Un sous-groupe `auth` et l'option `--as` pour jouer un autre sujet.",
+    "explanation": "`can-i` teste une permission sans l'exercer ; la réponse est `yes` ou `no`."
+  },
+  {
+    "id": 117,
+    "category": "Réseau",
+    "difficulty": "Débutant",
+    "mission": "Affiche les adresses des interfaces en une ligne chacune.",
+    "solution": "ip -br address",
+    "patterns": [
+      "^ip (-br|-brief) (a|addr|address)$"
+    ],
+    "hint": "L'option `-br` donne une vue brève.",
+    "explanation": "`ip -br address` résume nom, état et adresses de chaque interface."
+  },
+  {
+    "id": 118,
+    "category": "Réseau",
+    "difficulty": "Intermédiaire",
+    "mission": "Liste les ports TCP à l'écoute (sans résoudre les noms).",
+    "solution": "ss -tln",
+    "patterns": [
+      "^ss -(tln|tnl|ltn|lnt|ntl|nlt)$"
+    ],
+    "hint": "t = TCP, l = listening, n = numérique.",
+    "explanation": "`ss` remplace `netstat` ; ajoute `p` pour voir le processus propriétaire."
+  },
+  {
+    "id": 119,
+    "category": "Réseau",
+    "difficulty": "Intermédiaire",
+    "mission": "Obtiens uniquement l'adresse IP de example.com avec dig.",
+    "solution": "dig +short example.com",
+    "patterns": [
+      "^dig \\+short example\\.com( A)?$",
+      "^dig example\\.com( A)? \\+short$"
+    ],
+    "hint": "Une option demande la réponse seule, sans le décor.",
+    "explanation": "`dig +short` affiche juste la valeur : idéal pour les scripts."
+  },
+  {
+    "id": 120,
+    "category": "Réseau",
+    "difficulty": "Intermédiaire",
+    "mission": "Affiche seulement les en-têtes HTTP de https://example.com avec curl.",
+    "solution": "curl -I https://example.com",
+    "patterns": [
+      "^curl (-I|--head) https://example\\.com/?$"
+    ],
+    "hint": "Une majuscule : demander l'en-tête seulement.",
+    "explanation": "`-I` envoie une requête HEAD : en-têtes sans corps."
+  },
+  {
+    "id": 121,
+    "category": "Réseau",
+    "difficulty": "Avancé",
+    "mission": "Génère une paire de clés SSH de type ed25519.",
+    "solution": "ssh-keygen -t ed25519",
+    "patterns": [
+      "^ssh-keygen -t ed25519( -C .+)?$"
+    ],
+    "hint": "Le type se choisit avec `-t`.",
+    "explanation": "ed25519 est l'algorithme recommandé : clés courtes, signatures rapides."
+  },
+  {
+    "id": 122,
+    "category": "Réseau",
+    "difficulty": "Avancé",
+    "mission": "Affiche la table de voisinage ARP (les machines vues sur le réseau local).",
+    "solution": "ip neigh",
+    "patterns": [
+      "^ip (neigh|neighbor|neighbour)( show)?$"
+    ],
+    "hint": "Les « voisins » se disent `neigh`.",
+    "explanation": "`ip neigh` remplace `arp -a` et montre les couples IP/MAC connus."
+  },
+  {
+    "id": 123,
+    "category": "Réseau",
+    "difficulty": "Avancé",
+    "mission": "Capture sur eth0, sans résolution de noms, uniquement le trafic ICMP.",
+    "solution": "tcpdump -i eth0 -n icmp",
+    "patterns": [
+      "^tcpdump (-i eth0 -n|-n -i eth0|-ni eth0) icmp$"
+    ],
+    "hint": "Interface avec `-i`, filtre en dernier.",
+    "explanation": "Le filtre (`icmp`, `tcp port 80`…) se place à la fin ; `-n` évite les lenteurs de la résolution DNS."
+  },
+  {
+    "id": 124,
+    "category": "Cisco",
+    "difficulty": "Débutant",
+    "mission": "Passe en mode de configuration globale depuis le mode privilégié (forme abrégée acceptée).",
+    "solution": "configure terminal",
+    "patterns": [
+      "^(configure terminal|conf t|config t)$"
+    ],
+    "ignoreCase": true,
+    "hint": "Deux mots, abréviable en `conf t`.",
+    "explanation": "`configure terminal` donne l'invite `R1(config)#`."
+  },
+  {
+    "id": 125,
+    "category": "Cisco",
+    "difficulty": "Débutant",
+    "mission": "Nomme l'équipement R1.",
+    "solution": "hostname R1",
+    "patterns": [
+      "^hostname R1$"
+    ],
+    "ignoreCase": true,
+    "hint": "Une commande de configuration globale du même nom que ce qu'on règle.",
+    "explanation": "Le nom apparaît dans l'invite et dans les voisinages CDP/OSPF."
+  },
+  {
+    "id": 126,
+    "category": "Cisco",
+    "difficulty": "Intermédiaire",
+    "mission": "Crée le VLAN 10.",
+    "solution": "vlan 10",
+    "patterns": [
+      "^vlan 10$"
+    ],
+    "ignoreCase": true,
+    "hint": "Le numéro suit le mot-clé.",
+    "explanation": "On entre ensuite dans le mode VLAN, où `name` donne un nom lisible."
+  },
+  {
+    "id": 127,
+    "category": "Cisco",
+    "difficulty": "Intermédiaire",
+    "mission": "Sur une interface, affecte le port au VLAN 10 (mode accès déjà actif).",
+    "solution": "switchport access vlan 10",
+    "patterns": [
+      "^switchport access vlan 10$"
+    ],
+    "ignoreCase": true,
+    "hint": "Le mode « accès » d'un port se règle avec `switchport`.",
+    "explanation": "Un port d'accès appartient à un seul VLAN."
+  },
+  {
+    "id": 128,
+    "category": "Cisco",
+    "difficulty": "Intermédiaire",
+    "mission": "Passe le port en mode trunk 802.1Q.",
+    "solution": "switchport mode trunk",
+    "patterns": [
+      "^switchport mode trunk$"
+    ],
+    "ignoreCase": true,
+    "hint": "Même commande que pour le mode accès, autre mode.",
+    "explanation": "Un trunk transporte plusieurs VLAN, chacun marqué par une étiquette 802.1Q."
+  },
+  {
+    "id": 129,
+    "category": "Cisco",
+    "difficulty": "Intermédiaire",
+    "mission": "Affiche la table des adresses MAC apprises par le commutateur.",
+    "solution": "show mac address-table",
+    "patterns": [
+      "^show mac address-table$"
+    ],
+    "ignoreCase": true,
+    "hint": "Trois mots après `show`.",
+    "explanation": "La table associe chaque adresse MAC au port et au VLAN où elle a été vue."
+  },
+  {
+    "id": 130,
+    "category": "Cisco",
+    "difficulty": "Intermédiaire",
+    "mission": "Ajoute la route statique vers 172.16.0.0/16 via le routeur voisin 10.0.0.2.",
+    "solution": "ip route 172.16.0.0 255.255.0.0 10.0.0.2",
+    "patterns": [
+      "^ip route 172\\.16\\.0\\.0 255\\.255\\.0\\.0 10\\.0\\.0\\.2$"
+    ],
+    "ignoreCase": true,
+    "hint": "Réseau, masque décimal, puis prochain saut.",
+    "explanation": "La route apparaît dans la table avec le code `S`."
+  },
+  {
+    "id": 131,
+    "category": "Cisco",
+    "difficulty": "Avancé",
+    "mission": "Active le processus OSPF numéro 1.",
+    "solution": "router ospf 1",
+    "patterns": [
+      "^router ospf 1$"
+    ],
+    "ignoreCase": true,
+    "hint": "Le numéro de processus est local au routeur.",
+    "explanation": "Il ne doit pas être confondu avec le numéro d'aire."
+  },
+  {
+    "id": 132,
+    "category": "Cisco",
+    "difficulty": "Avancé",
+    "mission": "Dans OSPF, annonce le réseau 10.0.0.0 (masque inverse 0.0.0.255) dans l'aire 0.",
+    "solution": "network 10.0.0.0 0.0.0.255 area 0",
+    "patterns": [
+      "^network 10\\.0\\.0\\.0 0\\.0\\.0\\.255 area 0$"
+    ],
+    "ignoreCase": true,
+    "hint": "OSPF utilise un masque inverse (wildcard).",
+    "explanation": "Les interfaces dont l'adresse est dans ce réseau rejoignent l'aire."
+  },
+  {
+    "id": 133,
+    "category": "Cisco",
+    "difficulty": "Avancé",
+    "mission": "Affiche les voisins OSPF du routeur.",
+    "solution": "show ip ospf neighbor",
+    "patterns": [
+      "^show ip ospf neighbor$"
+    ],
+    "ignoreCase": true,
+    "hint": "`show ip ospf` puis ce qu'on cherche.",
+    "explanation": "Un voisin `FULL` est en état adjacent ; bloqué en `INIT` ou `2WAY`, cherche une incohérence de paramètres."
+  },
+  {
+    "id": 134,
+    "category": "Cisco",
+    "difficulty": "Avancé",
+    "mission": "Crée l'ACL standard 10 qui autorise le réseau 192.168.1.0/24 (masque inverse).",
+    "solution": "access-list 10 permit 192.168.1.0 0.0.0.255",
+    "patterns": [
+      "^access-list 10 permit 192\\.168\\.1\\.0 0\\.0\\.0\\.255$"
+    ],
+    "ignoreCase": true,
+    "hint": "Numéro, action, réseau, masque inverse.",
+    "explanation": "Une ACL se termine par un `deny` implicite : tout ce qui n'est pas autorisé est refusé."
+  },
+  {
+    "id": 135,
+    "category": "AWS",
+    "difficulty": "Débutant",
+    "mission": "Crée le bucket S3 nommé mon-bucket.",
+    "solution": "aws s3 mb s3://mon-bucket",
+    "patterns": [
+      "^aws s3 mb s3://mon-bucket$"
+    ],
+    "hint": "`mb` signifie « make bucket ».",
+    "explanation": "Le nom d'un bucket est unique dans le monde entier."
+  },
+  {
+    "id": 136,
+    "category": "AWS",
+    "difficulty": "Débutant",
+    "mission": "Crée l'utilisateur IAM alice.",
+    "solution": "aws iam create-user --user-name alice",
+    "patterns": [
+      "^aws iam create-user --user-name alice$"
+    ],
+    "hint": "Service iam, opération create-user.",
+    "explanation": "Un nouvel utilisateur n'a aucun droit : tout est refusé tant qu'on n'attache pas de politique."
+  },
+  {
+    "id": 137,
+    "category": "AWS",
+    "difficulty": "Intermédiaire",
+    "mission": "Active le versionnement du bucket mon-bucket.",
+    "solution": "aws s3api put-bucket-versioning --bucket mon-bucket --versioning-configuration Status=Enabled",
+    "patterns": [
+      "^aws s3api put-bucket-versioning --bucket mon-bucket --versioning-configuration Status=Enabled$",
+      "^aws s3api put-bucket-versioning --versioning-configuration Status=Enabled --bucket mon-bucket$"
+    ],
+    "hint": "Cette opération est dans `s3api`, pas `s3`.",
+    "explanation": "Une fois activé, le versionnement ne peut plus être que suspendu."
+  },
+  {
+    "id": 138,
+    "category": "AWS",
+    "difficulty": "Intermédiaire",
+    "mission": "Génère un lien pré-signé valable 5 minutes pour s3://mon-bucket/rapport.pdf.",
+    "solution": "aws s3 presign s3://mon-bucket/rapport.pdf --expires-in 300",
+    "patterns": [
+      "^aws s3 presign s3://mon-bucket/rapport\\.pdf --expires-in 300$",
+      "^aws s3 presign --expires-in 300 s3://mon-bucket/rapport\\.pdf$"
+    ],
+    "hint": "La durée se donne en secondes.",
+    "explanation": "Le lien hérite des droits de celui qui l'a créé et expire à la date prévue."
+  },
+  {
+    "id": 139,
+    "category": "AWS",
+    "difficulty": "Intermédiaire",
+    "mission": "Envoie le message « bonjour » dans la file dont l'URL est dans $QUEUE_URL.",
+    "solution": "aws sqs send-message --queue-url $QUEUE_URL --message-body bonjour",
+    "patterns": [
+      "^aws sqs send-message --queue-url \\$QUEUE_URL --message-body bonjour$",
+      "^aws sqs send-message --message-body bonjour --queue-url \\$QUEUE_URL$"
+    ],
+    "hint": "Deux options : l'URL de la file et le corps du message.",
+    "explanation": "Côté consommateur, le message doit ensuite être supprimé avec son *receipt handle*."
+  },
+  {
+    "id": 140,
+    "category": "AWS",
+    "difficulty": "Avancé",
+    "mission": "Enregistre dans Parameter Store le paramètre /app/prod/db-host avec la valeur db.interne.",
+    "solution": "aws ssm put-parameter --name /app/prod/db-host --value db.interne --type String",
+    "patterns": [
+      "^aws ssm put-parameter --name /app/prod/db-host --value db\\.interne --type String$"
+    ],
+    "hint": "Nom, valeur et type (`String` ou `SecureString`).",
+    "explanation": "La hiérarchie des noms permet de limiter les droits IAM à `/app/prod/*`."
+  },
+  {
+    "id": 141,
+    "category": "Supabase",
+    "difficulty": "Débutant",
+    "mission": "Dans psql, lis toutes les colonnes de toutes les lignes de la table taches.",
+    "solution": "select * from taches",
+    "patterns": [
+      "^select \\* from taches$"
+    ],
+    "hint": "Le point-virgule final est facultatif ici.",
+    "explanation": "L'API REST `GET /rest/v1/taches` fait la même chose."
+  },
+  {
+    "id": 142,
+    "category": "Supabase",
+    "difficulty": "Débutant",
+    "mission": "Supprime les tâches terminées (colonne booléenne faite).",
+    "solution": "delete from taches where faite",
+    "patterns": [
+      "^delete from taches where faite( = true| is true)?$"
+    ],
+    "hint": "Un `where` indispensable, sinon tout disparaît.",
+    "explanation": "Sans `where`, `delete` vide la table."
+  },
+  {
+    "id": 143,
+    "category": "Supabase",
+    "difficulty": "Intermédiaire",
+    "mission": "Active la sécurité par lignes (RLS) sur la table notes.",
+    "solution": "alter table notes enable row level security",
+    "patterns": [
+      "^alter table (public\\.)?notes enable row level security$"
+    ],
+    "hint": "`alter table` puis le mot-clé de la fonctionnalité.",
+    "explanation": "Sans politique, la RLS refuse tout : c'est le comportement voulu."
+  },
+  {
+    "id": 144,
+    "category": "Supabase",
+    "difficulty": "Intermédiaire",
+    "mission": "Crée un index sur la colonne utilisateur de la table evenements.",
+    "solution": "create index on evenements (utilisateur)",
+    "patterns": [
+      "^create index( \\w+)? on (public\\.)?evenements ?\\(utilisateur\\)$"
+    ],
+    "hint": "Le nom de l'index est facultatif.",
+    "explanation": "Indexe les colonnes filtrées, jointes ou utilisées par les politiques RLS."
+  },
+  {
+    "id": 145,
+    "category": "Supabase",
+    "difficulty": "Avancé",
+    "mission": "Déploie l'Edge Function bonjour sur le projet lié.",
+    "solution": "supabase functions deploy bonjour",
+    "patterns": [
+      "^supabase functions deploy bonjour$"
+    ],
+    "hint": "Un sous-groupe `functions` et un verbe de mise en ligne.",
+    "explanation": "Le jeton JWT de l'appelant est vérifié par défaut (`verify_jwt`)."
+  },
+  {
+    "id": 146,
+    "category": "Supabase",
+    "difficulty": "Avancé",
+    "mission": "Lance la suite de tests SQL (pgTAP) du projet.",
+    "solution": "supabase test db",
+    "patterns": [
+      "^supabase test db$"
+    ],
+    "hint": "`test` suivi de la cible.",
+    "explanation": "Écris un test par table protégée : autorisé et refusé pour `anon` et `authenticated`."
   }
 ]

@@ -11434,7 +11434,9 @@
               "why": "Un chemin absolu commence par `/` : il part de la racine."
             }
           ],
-          "labs": []
+          "labs": [
+            21
+          ]
         },
         {
           "id": "linux-3",
@@ -11751,7 +11753,9 @@
               "why": "`-p` crée les parents manquants."
             }
           ],
-          "labs": []
+          "labs": [
+            87
+          ]
         },
         {
           "id": "linux-5",
@@ -11889,7 +11893,9 @@
               "why": "Il n'y a pas de corbeille : la suppression est définitive."
             }
           ],
-          "labs": []
+          "labs": [
+            88
+          ]
         },
         {
           "id": "linux-6",
@@ -12185,7 +12191,9 @@
               "why": "`-l` compte les lignes."
             }
           ],
-          "labs": []
+          "labs": [
+            24
+          ]
         },
         {
           "id": "linux-8",
@@ -12330,7 +12338,9 @@
               "why": "`-c` donne un compte au lieu des lignes."
             }
           ],
-          "labs": []
+          "labs": [
+            23
+          ]
         },
         {
           "id": "linux-9",
@@ -12509,7 +12519,9 @@
               "why": "`-type d` filtre sur les dossiers."
             }
           ],
-          "labs": []
+          "labs": [
+            27
+          ]
         },
         {
           "id": "linux-10",
@@ -12647,7 +12659,9 @@
               "why": "Le canal 2 est celui des erreurs."
             }
           ],
-          "labs": []
+          "labs": [
+            89
+          ]
         },
         {
           "id": "linux-11",
@@ -12947,7 +12961,9 @@
               "why": "Pour exécuter un fichier, le droit x est nécessaire."
             }
           ],
-          "labs": []
+          "labs": [
+            22
+          ]
         },
         {
           "id": "linux-13",
@@ -13098,7 +13114,9 @@
               "why": "Seul le propriétaire doit pouvoir la lire."
             }
           ],
-          "labs": []
+          "labs": [
+            90
+          ]
         },
         {
           "id": "linux-14",
@@ -13240,7 +13258,9 @@
               "why": "Colonne 3 : propriétaire, colonne 4 : groupe."
             }
           ],
-          "labs": []
+          "labs": [
+            91
+          ]
         },
         {
           "id": "linux-15",
@@ -13794,7 +13814,9 @@
               "why": "SIGKILL ne peut être ni intercepté ni retardé."
             }
           ],
-          "labs": []
+          "labs": [
+            93
+          ]
         },
         {
           "id": "linux-19",
@@ -14208,7 +14230,10 @@
               "why": "Le service continue de tourner."
             }
           ],
-          "labs": []
+          "labs": [
+            25,
+            49
+          ]
         },
         {
           "id": "linux-22",
@@ -14339,7 +14364,9 @@
               "why": "C'est l'adresse de bouclage (localhost)."
             }
           ],
-          "labs": []
+          "labs": [
+            26
+          ]
         },
         {
           "id": "linux-23",
@@ -14491,7 +14518,10 @@
               "why": "Le cache sert de mémoire quand les programmes en ont besoin."
             }
           ],
-          "labs": []
+          "labs": [
+            94,
+            28
+          ]
         },
         {
           "id": "linux-24",
@@ -14656,7 +14686,9 @@
               "why": "-t pour list."
             }
           ],
-          "labs": []
+          "labs": [
+            92
+          ]
         },
         {
           "id": "linux-25",
@@ -15382,7 +15414,11 @@
               "why": "C'est un aperçu : rien n'est modifié."
             }
           ],
-          "labs": []
+          "labs": [
+            29,
+            30,
+            31
+          ]
         },
         {
           "id": "terraform-3",
@@ -15547,7 +15583,10 @@
               "why": "fmt applique le style canonique."
             }
           ],
-          "labs": []
+          "labs": [
+            95,
+            32
+          ]
         },
         {
           "id": "terraform-4",
@@ -15748,7 +15787,9 @@
               "why": "Il agit sur ce que l'état connaît."
             }
           ],
-          "labs": []
+          "labs": [
+            99
+          ]
         },
         {
           "id": "terraform-5",
@@ -15931,7 +15972,9 @@
               "why": "On utilise un backend distant et on ignore le fichier."
             }
           ],
-          "labs": []
+          "labs": [
+            33
+          ]
         },
         {
           "id": "terraform-6",
@@ -16108,7 +16151,9 @@
               "why": "Le verrou garantit les mêmes providers partout."
             }
           ],
-          "labs": []
+          "labs": [
+            101
+          ]
         },
         {
           "id": "terraform-7",
@@ -16307,7 +16352,9 @@
               "why": "terraform.tfvars et *.auto.tfvars sont chargés sans option."
             }
           ],
-          "labs": []
+          "labs": [
+            97
+          ]
         },
         {
           "id": "terraform-8",
@@ -16687,7 +16734,9 @@
               "why": "L'état contient toujours la valeur en clair."
             }
           ],
-          "labs": []
+          "labs": [
+            96
+          ]
         },
         {
           "id": "terraform-10",
@@ -16991,7 +17040,7 @@
               "title": "Seul bob est retiré"
             },
             {
-              "say": "**Piège** : les clés d'un `for_each` doivent être connues **avant** le plan (pas dérivées d'un attribut « known after apply »), sinon Terraform refuse.",
+              "say": "**Piège** : les clés d'un `for_each` doivent être connues **avant** le plan (pas dérivées d'un attribut « known after apply »), sinon Terraform refuse. Elles ne peuvent pas non plus être des valeurs **sensibles** (variable `sensitive`) : extrais d'abord des clés non sensibles.",
               "state": {
                 "zones": {
                   "files": [
@@ -18491,7 +18540,9 @@
               "why": "Un mauvais workspace suffit à toucher la prod."
             }
           ],
-          "labs": []
+          "labs": [
+            98
+          ]
         },
         {
           "id": "terraform-20",
@@ -18854,7 +18905,9 @@
               "why": "Le code doit décrire l'objet tel qu'il existe."
             }
           ],
-          "labs": []
+          "labs": [
+            34
+          ]
         },
         {
           "id": "terraform-22",
@@ -19052,7 +19105,9 @@
               "why": "Elle remplace taint."
             }
           ],
-          "labs": []
+          "labs": [
+            50
+          ]
         },
         {
           "id": "terraform-23",
@@ -19221,7 +19276,9 @@
               "why": "Il peut inclure des valeurs sensibles."
             }
           ],
-          "labs": []
+          "labs": [
+            100
+          ]
         },
         {
           "id": "terraform-24",
@@ -20370,7 +20427,10 @@
               "why": "command est plus sûr, shell plus souple."
             }
           ],
-          "labs": []
+          "labs": [
+            102,
+            35
+          ]
         },
         {
           "id": "ansible-4",
@@ -20575,7 +20635,9 @@
               "why": "changed compte les modifications réelles."
             }
           ],
-          "labs": []
+          "labs": [
+            103
+          ]
         },
         {
           "id": "ansible-5",
@@ -20786,7 +20848,10 @@
               "why": "L'état voulu est déjà atteint."
             }
           ],
-          "labs": []
+          "labs": [
+            104,
+            36
+          ]
         },
         {
           "id": "ansible-6",
@@ -20958,7 +21023,9 @@
               "why": "Il garantit la présence ou l'absence d'une ligne."
             }
           ],
-          "labs": []
+          "labs": [
+            105
+          ]
         },
         {
           "id": "ansible-7",
@@ -21085,7 +21152,7 @@
               "title": "Plusieurs valeurs"
             },
             {
-              "say": "L'ordre de priorité (du plus faible au plus fort) : valeurs par défaut du rôle, inventaire, `group_vars`, `host_vars`, `vars` du play, `vars_files`, faits enregistrés, paramètres de tâche, puis `-e`. Retiens : **le plus précis et le plus explicite l'emporte**.",
+              "say": "L'ordre de priorité (du plus faible au plus fort) : valeurs par défaut du rôle, variables de groupe de l'inventaire et `group_vars`, variables d'hôte et `host_vars`, faits de la machine, `vars` du play, `vars_files`, `vars` du rôle, variables de bloc puis de tâche, `include_vars`, variables enregistrées (`register`, `set_fact`), paramètres de rôle et d'`include`, enfin `-e`. Retiens : **le plus précis et le plus explicite l'emporte**.",
               "state": {
                 "zones": {
                   "inv": [
@@ -22608,7 +22675,9 @@
               "why": "C'est son point d'entrée."
             }
           ],
-          "labs": []
+          "labs": [
+            106
+          ]
         },
         {
           "id": "ansible-16",
@@ -22793,7 +22862,9 @@
               "why": "C'est l'exclusion."
             }
           ],
-          "labs": []
+          "labs": [
+            61
+          ]
         },
         {
           "id": "ansible-17",
@@ -22957,7 +23028,10 @@
               "why": "Évite l'affichage des valeurs sensibles."
             }
           ],
-          "labs": []
+          "labs": [
+            107,
+            60
+          ]
         },
         {
           "id": "ansible-18",
@@ -23351,7 +23425,9 @@
               "why": "Un test intégré au playbook."
             }
           ],
-          "labs": []
+          "labs": [
+            37
+          ]
         },
         {
           "id": "ansible-20",
@@ -23552,7 +23628,9 @@
               "why": "Il se génère depuis l'API."
             }
           ],
-          "labs": []
+          "labs": [
+            62
+          ]
         },
         {
           "id": "ansible-21",
@@ -23891,7 +23969,9 @@
               "why": "La reproductibilité."
             }
           ],
-          "labs": []
+          "labs": [
+            108
+          ]
         },
         {
           "id": "ansible-23",
@@ -24704,7 +24784,9 @@
               "why": "get est le verbe de lecture."
             }
           ],
-          "labs": []
+          "labs": [
+            109
+          ]
         },
         {
           "id": "kubernetes-2",
@@ -24858,7 +24940,10 @@
               "why": "Les événements sont en bas de la sortie."
             }
           ],
-          "labs": []
+          "labs": [
+            110,
+            9
+          ]
         },
         {
           "id": "kubernetes-3",
@@ -25029,7 +25114,9 @@
               "why": "L'opération est idempotente."
             }
           ],
-          "labs": []
+          "labs": [
+            10
+          ]
         },
         {
           "id": "kubernetes-4",
@@ -25196,7 +25283,10 @@
               "why": "Par défaut, les pods de tous les namespaces se joignent."
             }
           ],
-          "labs": []
+          "labs": [
+            111,
+            8
+          ]
         },
         {
           "id": "kubernetes-5",
@@ -25365,7 +25455,9 @@
               "why": "-l filtre ; -L ajoute des colonnes."
             }
           ],
-          "labs": []
+          "labs": [
+            112
+          ]
         },
         {
           "id": "kubernetes-6",
@@ -25523,7 +25615,9 @@
               "why": "scale modifie le nombre voulu."
             }
           ],
-          "labs": []
+          "labs": [
+            11
+          ]
         },
         {
           "id": "kubernetes-7",
@@ -25701,7 +25795,10 @@
               "why": "undo revient à la révision précédente."
             }
           ],
-          "labs": []
+          "labs": [
+            115,
+            14
+          ]
         },
         {
           "id": "kubernetes-8",
@@ -25992,7 +26089,9 @@
               "why": "Aucun pod ne correspond."
             }
           ],
-          "labs": []
+          "labs": [
+            113
+          ]
         },
         {
           "id": "kubernetes-10",
@@ -26312,7 +26411,9 @@
               "why": "Il s'appuie sur le fournisseur."
             }
           ],
-          "labs": []
+          "labs": [
+            13
+          ]
         },
         {
           "id": "kubernetes-12",
@@ -26676,7 +26777,9 @@
               "why": "Pour les secrets, on utilise un Secret."
             }
           ],
-          "labs": []
+          "labs": [
+            114
+          ]
         },
         {
           "id": "kubernetes-14",
@@ -27582,7 +27685,9 @@
               "why": "Tout ce qui suit est exécuté dans le conteneur."
             }
           ],
-          "labs": []
+          "labs": [
+            12
+          ]
         },
         {
           "id": "kubernetes-19",
@@ -28057,7 +28162,9 @@
               "why": "Il faut les lui accorder explicitement."
             }
           ],
-          "labs": []
+          "labs": [
+            116
+          ]
         },
         {
           "id": "kubernetes-22",
@@ -28222,7 +28329,9 @@
               "why": "La toleration annule l'effet de la taint."
             }
           ],
-          "labs": []
+          "labs": [
+            47
+          ]
         },
         {
           "id": "kubernetes-23",
@@ -29285,7 +29394,10 @@
               "why": "C'est l'adresse de bouclage."
             }
           ],
-          "labs": []
+          "labs": [
+            117,
+            39
+          ]
         },
         {
           "id": "reseau-2",
@@ -30113,7 +30225,9 @@
               "why": "Un pare-feu peut bloquer l'ICMP."
             }
           ],
-          "labs": []
+          "labs": [
+            38
+          ]
         },
         {
           "id": "reseau-8",
@@ -30222,7 +30336,9 @@
               "why": "Le routeur peut simplement ne pas répondre."
             }
           ],
-          "labs": []
+          "labs": [
+            51
+          ]
         },
         {
           "id": "reseau-9",
@@ -30373,7 +30489,9 @@
               "why": "neighbour = voisin."
             }
           ],
-          "labs": []
+          "labs": [
+            122
+          ]
         },
         {
           "id": "reseau-10",
@@ -30726,7 +30844,9 @@
               "why": "Chaque routeur décrémente le TTL."
             }
           ],
-          "labs": []
+          "labs": [
+            40
+          ]
         },
         {
           "id": "reseau-12",
@@ -30866,7 +30986,9 @@
               "why": "Un port fermé répond « refusé »."
             }
           ],
-          "labs": []
+          "labs": [
+            118
+          ]
         },
         {
           "id": "reseau-13",
@@ -31137,7 +31259,9 @@
               "why": "Les caches la réutilisent jusqu'à expiration."
             }
           ],
-          "labs": []
+          "labs": [
+            119
+          ]
         },
         {
           "id": "reseau-15",
@@ -31279,7 +31403,9 @@
               "why": "Le nom pointe vers un autre nom."
             }
           ],
-          "labs": []
+          "labs": [
+            41
+          ]
         },
         {
           "id": "reseau-16",
@@ -31552,7 +31678,9 @@
               "why": "-I n'envoie que HEAD."
             }
           ],
-          "labs": []
+          "labs": [
+            120
+          ]
         },
         {
           "id": "reseau-18",
@@ -31814,7 +31942,9 @@
               "why": "Un mot de passe peut être deviné ou hameçonné."
             }
           ],
-          "labs": []
+          "labs": [
+            121
+          ]
         },
         {
           "id": "reseau-20",
@@ -32263,7 +32393,9 @@
               "why": "Plus rapide et plus lisible."
             }
           ],
-          "labs": []
+          "labs": [
+            123
+          ]
         },
         {
           "id": "reseau-23",
@@ -33102,7 +33234,9 @@
               "why": "Chaque région est indépendante (sauf services globaux comme IAM)."
             }
           ],
-          "labs": []
+          "labs": [
+            44
+          ]
         },
         {
           "id": "aws-2",
@@ -33249,7 +33383,9 @@
               "why": "Il faut le stocker aussitôt."
             }
           ],
-          "labs": []
+          "labs": [
+            136
+          ]
         },
         {
           "id": "aws-3",
@@ -33549,7 +33685,9 @@
               "why": "Les droits sont dans d'autres politiques."
             }
           ],
-          "labs": []
+          "labs": [
+            59
+          ]
         },
         {
           "id": "aws-5",
@@ -33896,7 +34034,11 @@
               "why": "Sinon `--force` ou vidage préalable."
             }
           ],
-          "labs": []
+          "labs": [
+            135,
+            45,
+            56
+          ]
         },
         {
           "id": "aws-7",
@@ -34036,7 +34178,9 @@
               "why": "Il compare avant de transférer."
             }
           ],
-          "labs": []
+          "labs": [
+            58
+          ]
         },
         {
           "id": "aws-8",
@@ -34190,7 +34334,9 @@
               "why": "Les versions existantes subsistent."
             }
           ],
-          "labs": []
+          "labs": [
+            137
+          ]
         },
         {
           "id": "aws-9",
@@ -34512,7 +34658,9 @@
               "why": "Il expire à la date donnée."
             }
           ],
-          "labs": []
+          "labs": [
+            138
+          ]
         },
         {
           "id": "aws-11",
@@ -35113,7 +35261,9 @@
               "why": "Le stockage reste facturé."
             }
           ],
-          "labs": []
+          "labs": [
+            57
+          ]
         },
         {
           "id": "aws-15",
@@ -35675,7 +35825,9 @@
               "why": "Il faut donc être idempotent."
             }
           ],
-          "labs": []
+          "labs": [
+            139
+          ]
         },
         {
           "id": "aws-19",
@@ -36117,7 +36269,9 @@
               "why": "La hiérarchie sert aux permissions."
             }
           ],
-          "labs": []
+          "labs": [
+            140
+          ]
         },
         {
           "id": "aws-22",
@@ -37046,7 +37200,10 @@
               "why": "exit ne remonte que d'un niveau."
             }
           ],
-          "labs": []
+          "labs": [
+            124,
+            52
+          ]
         },
         {
           "id": "cisco-2",
@@ -37375,7 +37532,9 @@
               "why": "Sans lui, `password` n'est pas demandé."
             }
           ],
-          "labs": []
+          "labs": [
+            125
+          ]
         },
         {
           "id": "cisco-4",
@@ -37567,7 +37726,9 @@
               "why": "Abrégée `wr` ou `copy run start`."
             }
           ],
-          "labs": []
+          "labs": [
+            43
+          ]
         },
         {
           "id": "cisco-5",
@@ -37715,7 +37876,10 @@
               "why": "C'est un `shutdown`."
             }
           ],
-          "labs": []
+          "labs": [
+            53,
+            54
+          ]
         },
         {
           "id": "cisco-6",
@@ -37869,7 +38033,9 @@
               "why": "C'est de la couche 1-2."
             }
           ],
-          "labs": []
+          "labs": [
+            42
+          ]
         },
         {
           "id": "cisco-7",
@@ -38023,7 +38189,9 @@
               "why": "Chaque trame le renseigne."
             }
           ],
-          "labs": []
+          "labs": [
+            129
+          ]
         },
         {
           "id": "cisco-8",
@@ -38209,7 +38377,10 @@
               "why": "D'où l'intérêt de les déplacer."
             }
           ],
-          "labs": []
+          "labs": [
+            126,
+            127
+          ]
         },
         {
           "id": "cisco-9",
@@ -38369,7 +38540,9 @@
               "why": "Seuls les VLAN listés passent."
             }
           ],
-          "labs": []
+          "labs": [
+            128
+          ]
         },
         {
           "id": "cisco-10",
@@ -39204,7 +39377,9 @@
               "why": "Sans retour, pas de réponse."
             }
           ],
-          "labs": []
+          "labs": [
+            130
+          ]
         },
         {
           "id": "cisco-15",
@@ -39369,7 +39544,9 @@
               "why": "Le plus long préfixe l'emporte."
             }
           ],
-          "labs": []
+          "labs": [
+            55
+          ]
         },
         {
           "id": "cisco-16",
@@ -39891,7 +40068,10 @@
               "why": "Les autres aires s'y rattachent."
             }
           ],
-          "labs": []
+          "labs": [
+            131,
+            132
+          ]
         },
         {
           "id": "cisco-19",
@@ -40043,7 +40223,9 @@
               "why": "Elle indique l'état de chaque voisin."
             }
           ],
-          "labs": []
+          "labs": [
+            133
+          ]
         },
         {
           "id": "cisco-20",
@@ -40551,7 +40733,9 @@
               "why": "Pour plus de précision, ACL étendue."
             }
           ],
-          "labs": []
+          "labs": [
+            134
+          ]
         },
         {
           "id": "cisco-23",
@@ -41927,7 +42111,10 @@
               "why": "Utile pour contrôler le résultat."
             }
           ],
-          "labs": []
+          "labs": [
+            141,
+            142
+          ]
         },
         {
           "id": "supabase-5",
@@ -42349,7 +42536,9 @@
               "why": "Il faut en créer avec discernement."
             }
           ],
-          "labs": []
+          "labs": [
+            144
+          ]
         },
         {
           "id": "supabase-8",
@@ -43953,7 +44142,9 @@
               "why": "L'API l'expose à tout porteur de la clé anon."
             }
           ],
-          "labs": []
+          "labs": [
+            143
+          ]
         },
         {
           "id": "supabase-18",
@@ -45155,7 +45346,9 @@
               "why": "Lue par Deno.env.get."
             }
           ],
-          "labs": []
+          "labs": [
+            145
+          ]
         },
         {
           "id": "supabase-25",
@@ -45333,7 +45526,12 @@
               "why": "Les anciennes sont figées."
             }
           ],
-          "labs": []
+          "labs": [
+            146,
+            63,
+            64,
+            65
+          ]
         },
         {
           "id": "supabase-26",
