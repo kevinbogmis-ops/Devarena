@@ -127,6 +127,11 @@ try {
   const labIds = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, 'commands.json'), 'utf8')).map(l => l.id));
   const lessonIds = new Set();
   let nLessons = 0;
+  // Sections d'un module : elles doivent reprendre, dans l'ordre, toutes les leçons du module
+  (courses.modules || []).filter(m => m.sections).forEach(m => {
+    const flat = m.sections.flatMap(s => { if (!s.title || !Array.isArray(s.lessons) || !s.lessons.length) errors.push('courses.json : section invalide dans ' + m.id + '.'); return s.lessons || []; });
+    if (JSON.stringify(flat) !== JSON.stringify((m.lessons || []).map(l => l.id))) errors.push('courses.json : les sections de ' + m.id + ' ne reprennent pas toutes les leçons, dans l\'ordre.');
+  });
   (courses.modules || []).forEach(m => {
     if (!m.id || !m.title || !Array.isArray(m.lessons) || m.lessons.length === 0) errors.push(`courses.json : module invalide (${m.id}).`);
     (m.lessons || []).forEach(l => {
@@ -136,7 +141,7 @@ try {
       if (!l.title || !l.goal || !Array.isArray(l.steps) || l.steps.length === 0) errors.push(`courses.json : leçon ${l.id} incomplète.`);
       if ((l.minutes || 0) > 5) errors.push(`courses.json : leçon ${l.id} trop longue (${l.minutes} min, 5 max).`);
       (l.steps || []).forEach((st, i) => {
-        if (!st.say || !st.state || !Array.isArray(st.state.work) || !Array.isArray(st.state.commits)) errors.push(`courses.json : ${l.id} étape ${i + 1} invalide.`);
+        if (!st.say || !st.state || (m.scene === 'docker' ? !Array.isArray(st.state.images) || !Array.isArray(st.state.containers) : !Array.isArray(st.state.work) || !Array.isArray(st.state.commits))) errors.push(`courses.json : ${l.id} étape ${i + 1} invalide.`);
         if (st.match) {
           try {
             if (!st.match.startsWith('^') || !st.match.endsWith('$')) errors.push(`courses.json : ${l.id} étape ${i + 1} : motif non ancré.`);
@@ -153,6 +158,17 @@ try {
   console.log(`   ✓ ${nLessons} leçons validées`);
 } catch (e) {
   errors.push(`Erreur de lecture/parsing de courses.json : ${e.message}`);
+}
+
+// 1quater. Programmes de cours (curriculum/*.json) : couverture contre courses.json, questions et labs
+console.log('\n1quater. Vérification des programmes de cours...');
+try {
+  const cur = require('./curriculum-check').checkCurricula(__dirname);
+  cur.errors.forEach(e => errors.push(e));
+  cur.warnings.forEach(w => warnings.push(w));
+  cur.reports.forEach(r => console.log(`   ✓ ${r.title} : ${r.count.covered} sujets couverts, ${r.count.planned} planifiés, ${r.count.backlog} à étudier, ${r.count.out_of_scope} hors périmètre`));
+} catch (e) {
+  errors.push(`Erreur dans la vérification des programmes de cours : ${e.message}`);
 }
 
 // 2. Validation des fichiers statiques & HTML

@@ -16,6 +16,7 @@ let quizOrder = [];
 let quizPos = 0;
 let quizScore = 0;
 let progress = loadProgress();
+let currentModule = null; // module ouvert dans la vue liste (null = catalogue)
 
 function loadProgress() {
   try { return JSON.parse(localStorage.getItem(PROGRESS_KEY)) || {}; } catch (e) { return {}; }
@@ -37,42 +38,93 @@ function fmt(text) {
 function allLessons() {
   return course.modules.flatMap(m => m.lessons.map(l => ({ module: m, lesson: l })));
 }
+let lessonModule = null; // module de la leçon ouverte
 
-// --- Vue 1 : liste des modules et leçons ---
+// --- Vue 1 : catalogue des modules, puis leçons du module choisi ---
+
+const isDone = l => !!(progress[l.id] && progress[l.id].done);
+const moduleOf = id => course.modules.find(m => m.lessons.some(l => l.id === id));
 
 function renderList() {
+  const m = currentModule && course.modules.find(x => x.id === currentModule);
+  if (m) renderModule(m); else renderCatalog();
+}
+
+function renderCatalog() {
+  document.title = 'DevArena | Cours';
   const box = $('course-modules');
-  box.innerHTML = '';
+  const doneAll = course.modules.reduce((n, m) => n + m.lessons.filter(isDone).length, 0);
+  const totalAll = course.modules.reduce((n, m) => n + m.lessons.length, 0);
+  box.innerHTML = `
+    <h1 class="catalog-title">Cours</h1>
+    <p class="lesson-goal">${course.modules.length} parcours, ${totalAll} leçons courtes avec une scène qui montre ce qui se passe vraiment. ${doneAll ? `Tu en as terminé ${doneAll}.` : 'Choisis une techno pour commencer.'}</p>
+    <div class="module-grid"></div>`;
+  const grid = box.querySelector('.module-grid');
   course.modules.forEach(m => {
-    const done = m.lessons.filter(l => progress[l.id] && progress[l.id].done).length;
-    const card = document.createElement('section');
-    card.className = 'terminal-window module-card';
-    card.innerHTML = `
-      <div class="terminal-header">
-        <div class="terminal-dots"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span></div>
-        <span class="terminal-title">cours --module ${escapeHtmlCommon(m.id)}</span>
-        <div class="terminal-status"><span>${done} / ${m.lessons.length} terminées</span></div>
-      </div>
-      <div class="lesson-body">
-        <h2 class="module-title">${techLogoHtml(m.category)}${escapeHtmlCommon(m.title)}</h2>
-        <p class="lesson-goal">${fmt(m.intro)}</p>
-        <ol class="lesson-list"></ol>
-        ${m.more ? `<p class="module-more"><a href="${escapeHtmlCommon(m.more.url)}" target="_blank" rel="noopener">${escapeHtmlCommon(m.more.label)}</a></p>` : ''}
-      </div>`;
-    const ol = card.querySelector('.lesson-list');
-    m.lessons.forEach((l, i) => {
-      const p = progress[l.id];
-      const li = document.createElement('li');
-      li.innerHTML = `
-        <button type="button" class="lesson-row">
-          <span class="lesson-num">${i + 1}</span>
-          <span class="lesson-row-text"><strong>${escapeHtmlCommon(l.title)}</strong><small>${escapeHtmlCommon(l.goal)}</small></span>
-          <span class="lesson-meta">${p && p.done ? `${icon('check', 14)} ${p.score}/${p.total}` : `${l.minutes} min`}</span>
-        </button>`;
-      li.firstElementChild.addEventListener('click', () => { playSound('playClick'); location.hash = l.id; });
-      ol.appendChild(li);
-    });
-    box.appendChild(card);
+    const done = m.lessons.filter(isDone).length, total = m.lessons.length;
+    const next = m.lessons.find(l => !isDone(l));
+    const tile = document.createElement('button');
+    tile.type = 'button';
+    tile.className = 'module-tile';
+    tile.innerHTML = `
+      <span class="module-tile-head">${techLogoHtml(m.category)}<strong>${escapeHtmlCommon(m.title)}</strong></span>
+      <span class="module-tile-intro">${fmt(m.intro)}</span>
+      <span class="module-tile-bar" aria-hidden="true"><i style="width:${Math.round(100 * done / total)}%"></i></span>
+      <span class="module-tile-meta"><span>${done} / ${total} leçons</span><span class="module-tile-go">${done === total ? 'Revoir' : done ? 'Reprendre' : 'Commencer'} ${icon('arrow-right', 14)}</span></span>`;
+    tile.title = next ? 'Prochaine leçon : ' + next.title : 'Tout est terminé';
+    tile.addEventListener('click', () => { playSound('playClick'); location.hash = 'm/' + m.id; });
+    grid.appendChild(tile);
+  });
+}
+
+function lessonRow(m, l) {
+  const p = progress[l.id];
+  const li = document.createElement('li');
+  li.innerHTML = `
+    <button type="button" class="lesson-row">
+      <span class="lesson-num">${m.lessons.indexOf(l) + 1}</span>
+      <span class="lesson-row-text"><strong>${escapeHtmlCommon(l.title)}</strong><small>${escapeHtmlCommon(l.goal)}</small></span>
+      <span class="lesson-meta">${p && p.done ? `${icon('check', 14)} ${p.score}/${p.total}` : `${l.minutes} min`}</span>
+    </button>`;
+  li.firstElementChild.addEventListener('click', () => { playSound('playClick'); location.hash = l.id; });
+  return li;
+}
+
+function renderModule(m) {
+  document.title = 'DevArena | ' + m.title;
+  const box = $('course-modules');
+  const done = m.lessons.filter(isDone).length, total = m.lessons.length;
+  const next = m.lessons.find(l => !isDone(l));
+  box.innerHTML = `
+    <button type="button" class="btn-sound-toggle" id="module-back">${icon('arrow-left')} Tous les cours</button>
+    <h1 class="module-title">${techLogoHtml(m.category)}${escapeHtmlCommon(m.title)}</h1>
+    <p class="lesson-goal">${fmt(m.intro)}</p>
+    <div class="module-summary">
+      <span class="module-tile-bar" aria-hidden="true"><i style="width:${Math.round(100 * done / total)}%"></i></span>
+      <span>${done} / ${total} terminées</span>
+      ${next ? `<button type="button" class="btn btn-primary" id="module-resume">${done ? 'Reprendre' : 'Commencer'} : ${escapeHtmlCommon(next.title)}</button>` : ''}
+    </div>
+    <div id="module-body"></div>
+    ${m.more ? `<p class="module-more"><a href="${escapeHtmlCommon(m.more.url)}" target="_blank" rel="noopener">${escapeHtmlCommon(m.more.label)}</a></p>` : ''}`;
+  $('module-back').addEventListener('click', () => { history.pushState('', '', location.pathname); route(); });
+  const resume = $('module-resume');
+  if (resume) resume.addEventListener('click', () => { playSound('playClick'); location.hash = next.id; });
+  const body = $('module-body');
+  const byId = new Map(m.lessons.map(l => [l.id, l]));
+  const groups = m.sections && m.sections.length ? m.sections.map(s => ({ title: s.title, lessons: s.lessons.map(id => byId.get(id)) })) : [{ title: '', lessons: m.lessons }];
+  const firstOpen = groups.findIndex(g => g.lessons.some(l => !isDone(l)));
+  groups.forEach((g, gi) => {
+    const gDone = g.lessons.filter(isDone).length;
+    const ol = document.createElement('ol');
+    ol.className = 'lesson-list';
+    g.lessons.forEach(l => ol.appendChild(lessonRow(m, l)));
+    if (!g.title) { body.appendChild(ol); return; }
+    const det = document.createElement('details');
+    det.className = 'module-section';
+    det.open = gi === (firstOpen < 0 ? 0 : firstOpen);
+    det.innerHTML = `<summary><span class="module-section-title">${escapeHtmlCommon(g.title)}</span><span class="module-section-count">${gDone} / ${g.lessons.length}</span></summary>`;
+    det.appendChild(ol);
+    body.appendChild(det);
   });
 }
 
@@ -183,8 +235,9 @@ function openLesson(id) {
   const found = allLessons().find(x => x.lesson.id === id);
   if (!found) { closeLesson(); return; }
   lesson = found.lesson;
+  lessonModule = found.module;
   stepRan = [];
-  scene = createScene($('viz'));
+  scene = (found.module.scene === 'docker' ? createDockerScene : createScene)($('viz'));
   $('view-list').style.display = 'none';
   $('view-lesson').style.display = '';
   $('lesson-title').textContent = lesson.title;
@@ -198,7 +251,7 @@ function openLesson(id) {
 
 function closeLesson() {
   lesson = null;
-  document.title = 'DevArena | Cours';
+  lessonModule = null;
   $('view-lesson').style.display = 'none';
   $('view-list').style.display = '';
   renderList();
@@ -277,13 +330,15 @@ function finishLesson() {
   } else {
     labLink.style.display = 'none';
   }
-  const list = allLessons();
-  const idx = list.findIndex(x => x.lesson.id === lesson.id);
+  const list = lessonModule.lessons;
+  const idx = list.findIndex(x => x.id === lesson.id);
   $('lesson-following').style.display = idx < list.length - 1 ? '' : 'none';
 }
 
 function route() {
   const id = decodeURIComponent(location.hash.slice(1));
+  if (id.startsWith('m/')) { currentModule = id.slice(2); closeLesson(); return; }
+  currentModule = null;
   if (id) openLesson(id); else closeLesson();
 }
 
@@ -296,7 +351,7 @@ async function init() {
     $('course-modules').innerHTML = '<p class="lesson-goal">Les cours sont indisponibles pour le moment.</p>';
     return;
   }
-  $('lesson-back').addEventListener('click', () => { history.pushState('', '', location.pathname); route(); });
+  $('lesson-back').addEventListener('click', () => { location.hash = 'm/' + (lessonModule ? lessonModule.id : ''); });
   const motionBtn = $('motion-toggle');
   const paintMotion = () => { const off = sceneMotionOff(); motionBtn.textContent = off ? 'Animations coupées' : 'Animations'; motionBtn.setAttribute('aria-pressed', String(!off)); };
   motionBtn.addEventListener('click', () => { sceneSetMotion(sceneMotionOff()); paintMotion(); });
@@ -314,9 +369,9 @@ async function init() {
   });
   $('lesson-again').addEventListener('click', () => openLesson(lesson.id));
   $('lesson-following').addEventListener('click', () => {
-    const list = allLessons();
-    const idx = list.findIndex(x => x.lesson.id === lesson.id);
-    location.hash = list[idx + 1].lesson.id;
+    const list = lessonModule.lessons;
+    const idx = list.findIndex(x => x.id === lesson.id);
+    location.hash = list[idx + 1].id;
   });
   window.addEventListener('hashchange', route);
   route();

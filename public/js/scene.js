@@ -134,7 +134,7 @@ function createScene(root) {
       wantWork.add(key);
       const staged = state.index.includes(f.name);
       const shown = staged && f.s !== 'ok' ? 'staged' : f.s;
-      const tag = shown === 'staged' ? 'préparé' : shown === 'new' ? 'non suivi' : shown === 'mod' ? 'modifié' : '';
+      const tag = shown === 'staged' ? 'préparé' : shown === 'new' ? 'non suivi' : shown === 'mod' ? 'modifié' : shown === 'conflict' ? 'en conflit' : shown === 'ignored' ? 'ignoré' : '';
       const was = prevWork.find(x => x.name === f.name);
       const wasStaged = prevIndex.includes(f.name);
       const isNew = prev && !was;
@@ -143,6 +143,7 @@ function createScene(root) {
       setMark(el, `viz-file viz-file-${shown}`, isNew ? 'new' : changed ? 'changed' : '');
       if (isNew || changed) touched.add('work');
       if (changed && shown === 'mod') events.push(`${f.name} est maintenant modifié.`);
+      if (changed && shown === 'conflict') events.push(`${f.name} est en conflit : Git attend ta décision.`);
     });
     [...els.keys()].filter(k => k.startsWith('w:') && !wantWork.has(k)).forEach(k => { dropEl(k, animate); touched.add('work'); });
 
@@ -202,13 +203,20 @@ function createScene(root) {
       const commits = state.commits;
       const lanes = commits.length ? Math.max(...commits.map(c => c.lane)) + 1 : 1;
       const width = SCENE_X0 * 2 + Math.max(0, commits.length - 1) * SCENE_GAP + 70;
-      const height = SCENE_Y0 + (lanes - 1) * SCENE_LANE + (lanes > 1 ? 96 : 66);
+      // Étiquettes empilées sur un même commit : elles montent (voie 0) ou descendent (autres voies), le graphe s'agrandit pour les contenir.
+      const refCount = {}, laneOf = {};
+      Object.values(state.refs).forEach(id => { refCount[id] = (refCount[id] || 0) + 1; });
+      commits.forEach(c => { laneOf[c.id] = c.lane; });
+      let stackUp = 1, stackDown = 1;
+      Object.entries(refCount).forEach(([id, n]) => { if (laneOf[id] === undefined) return; if (laneOf[id] > 0) stackDown = Math.max(stackDown, n); else stackUp = Math.max(stackUp, n); });
+      const y0 = SCENE_Y0 + (stackUp - 1) * 26;
+      const height = y0 + (lanes - 1) * SCENE_LANE + (lanes > 1 ? 96 + (stackDown - 1) * 26 : 66);
       graph.style.width = width + 'px';
       graph.style.height = height + 'px';
       edgesSvg.setAttribute('width', width);
       edgesSvg.setAttribute('height', height);
       const pos = {};
-      commits.forEach((c, i) => { pos[c.id] = { x: SCENE_X0 + i * SCENE_GAP, y: SCENE_Y0 + c.lane * SCENE_LANE }; });
+      commits.forEach((c, i) => { pos[c.id] = { x: SCENE_X0 + i * SCENE_GAP, y: y0 + c.lane * SCENE_LANE }; });
 
       const wantNodes = new Set();
       const newCommits = [];
