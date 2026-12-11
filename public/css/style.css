@@ -2528,3 +2528,6 @@ body.infected {
 .module-section[open] > summary::before { transform: rotate(45deg); }
 .module-section-count { margin-left: auto; font-size: 0.8rem; font-weight: 400; color: var(--text-muted); }
 .module-section .lesson-list { margin: 0; padding: 0 12px 12px; }
+
+/* Scène à zones génériques (modules sans scène dédiée) */
+.dk-row { display: block; white-space: pre-wrap; word-break: break-word; font-family: var(--font-mono, 'Geist Mono', monospace); font-size: 0.82rem; }

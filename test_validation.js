@@ -141,7 +141,7 @@ try {
       if (!l.title || !l.goal || !Array.isArray(l.steps) || l.steps.length === 0) errors.push(`courses.json : leçon ${l.id} incomplète.`);
       if ((l.minutes || 0) > 5) errors.push(`courses.json : leçon ${l.id} trop longue (${l.minutes} min, 5 max).`);
       (l.steps || []).forEach((st, i) => {
-        if (!st.say || !st.state || (m.scene === 'docker' ? !Array.isArray(st.state.images) || !Array.isArray(st.state.containers) : !Array.isArray(st.state.work) || !Array.isArray(st.state.commits))) errors.push(`courses.json : ${l.id} étape ${i + 1} invalide.`);
+        if (!st.say || !st.state || (m.scene === 'zones' ? !st.state.zones || typeof st.state.zones !== 'object' || Object.keys(st.state.zones).some(z => !(m.zones || []).some(d => d.id === z)) : m.scene === 'docker' ? !Array.isArray(st.state.images) || !Array.isArray(st.state.containers) : !Array.isArray(st.state.work) || !Array.isArray(st.state.commits))) errors.push(`courses.json : ${l.id} étape ${i + 1} invalide.`);
         if (st.match) {
           try {
             if (!st.match.startsWith('^') || !st.match.endsWith('$')) errors.push(`courses.json : ${l.id} étape ${i + 1} : motif non ancré.`);

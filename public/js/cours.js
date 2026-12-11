@@ -237,7 +237,7 @@ function openLesson(id) {
   lesson = found.lesson;
   lessonModule = found.module;
   stepRan = [];
-  scene = (found.module.scene === 'docker' ? createDockerScene : createScene)($('viz'));
+  scene = found.module.scene === 'zones' ? createZonesScene($('viz'), found.module.zones) : (found.module.scene === 'docker' ? createDockerScene : createScene)($('viz'));
   $('view-list').style.display = 'none';
   $('view-lesson').style.display = '';
   $('lesson-title').textContent = lesson.title;

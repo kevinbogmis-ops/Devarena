@@ -4,7 +4,7 @@ const js = require('@eslint/js');
 const globals = require('globals');
 
 module.exports = [
-  { ignores: ['node_modules/**', 'public/js/qrcode.js'] }, // qrcode.js : bibliothèque tierce
+  { ignores: ['node_modules/**', 'public/js/qrcode.js', 'tools/**'] }, // qrcode.js : bibliothèque tierce ; tools/ : générateur de cours (dev uniquement)
   js.configs.recommended,
   {
     files: ['**/*.js'],
