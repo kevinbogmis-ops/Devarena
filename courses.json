@@ -25622,7 +25622,7 @@
               "title": "Une mauvaise version"
             },
             {
-              "say": "Le nouveau pod est bloqué en `ErrImagePull`/`ImagePullBackOff` (l'image n'existe pas), mais les trois anciens tournent toujours : le déploiement n'enlève un ancien pod que lorsqu'un nouveau est prêt.",
+              "say": "Le nouveau pod est bloqué en `ErrImagePull`/`ImagePullBackOff` (l'image n'existe pas), mais les trois anciens tournent toujours : le déploiement n'enlève un ancien pod que lorsqu'un nouveau est prêt (réglages par défaut `maxSurge` et `maxUnavailable` à 25 %, arrondis : avec 3 réplicas, on ne retire aucun ancien pod avant qu'un nouveau soit prêt).",
               "state": {
                 "zones": {
                   "manifest": [],
@@ -33111,7 +33111,7 @@
           "goal": "Créer un utilisateur IAM et comprendre le rôle de ses identifiants.",
           "steps": [
             {
-              "say": "**IAM** (Identity and Access Management) gère **qui** peut faire **quoi** dans le compte. Un **utilisateur** représente une personne ou une application. Il s'authentifie par un mot de passe (console web) ou par une **clé d'accès** (CLI, API). IAM est un service **global**, indépendant des régions.",
+              "say": "**IAM** (Identity and Access Management) gère **qui** peut faire **quoi** dans le compte. Un **utilisateur** IAM s'authentifie par un mot de passe (console web) ou par une **clé d'accès** (CLI, API). Attention : pour les **personnes**, AWS recommande aujourd'hui de passer par un fournisseur d'identité et **IAM Identity Center** (identifiants temporaires), et pour les **applications** par des **rôles** ; les utilisateurs IAM avec clés longues sont le dernier recours. IAM est un service **global**, indépendant des régions.",
               "state": {
                 "zones": {
                   "compte": [],
@@ -34438,7 +34438,7 @@
               "title": "Un fichier privé"
             },
             {
-              "say": "`aws s3 presign` fabrique une **URL signée**, valable le temps demandé (ici 5 minutes) : quiconque la possède peut télécharger l'objet, puis elle expire.",
+              "say": "`aws s3 presign` fabrique une **URL signée**, valable le temps demandé (ici 5 minutes ; 7 jours au maximum avec des clés d'utilisateur IAM) : quiconque la possède peut télécharger l'objet, puis elle expire.",
               "state": {
                 "zones": {
                   "compte": [],
@@ -35598,7 +35598,7 @@
               "title": "Envoyer"
             },
             {
-              "say": "Le consommateur lit. Le message devient **invisible** pour les autres consommateurs le temps de son traitement.",
+              "say": "Le consommateur lit. Le message devient **invisible** pour les autres consommateurs le temps de son traitement (le **délai de visibilité** vaut 30 secondes par défaut, 12 heures au maximum : s'il expire avant la suppression, le message réapparaît).",
               "state": {
                 "zones": {
                   "compte": [],
@@ -36348,7 +36348,7 @@
               "title": "Déchiffrer"
             },
             {
-              "say": "**Chiffrement par enveloppe** : pour de gros volumes, KMS génère une **clé de données** (`generate-data-key`) que l'application utilise localement puis jette ; on ne stocke que sa version **chiffrée** par KMS. **Piège** : supprimer une clé rend **définitivement illisible** tout ce qu'elle chiffrait : KMS impose un délai de 7 à 30 jours.",
+              "say": "**Chiffrement par enveloppe** : pour de gros volumes, KMS génère une **clé de données** (`generate-data-key`) que l'application utilise localement puis jette ; on ne stocke que sa version **chiffrée** par KMS. **Piège** : supprimer une clé rend **définitivement illisible** tout ce qu'elle chiffrait : KMS impose un délai d'attente de 7 à 30 jours (désactiver la clé d'abord est plus prudent). À activer : la **rotation automatique** de la clé, qui renouvelle son matériau cryptographique (tous les 365 jours par défaut) sans casser le déchiffrement des anciennes données.",
               "state": {
                 "zones": {
                   "compte": [],
