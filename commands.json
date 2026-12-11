@@ -803,5 +803,258 @@
     ],
     "hint": "C'est une commande de la base (db), qui « pousse » vers le projet distant.",
     "explanation": "`supabase db push` envoie au projet lié (avec `supabase link`) les migrations qui n'y ont pas encore été appliquées. `--dry-run` montre ce qui serait appliqué sans rien changer."
+  },
+  {
+    "id": 66,
+    "category": "Git",
+    "difficulty": "Débutant",
+    "mission": "Déclare ton nom d'auteur, « Ada Lovelace », pour tous tes dépôts de cette machine.",
+    "solution": "git config --global user.name \"Ada Lovelace\"",
+    "hint": "Une seule commande `git config`, avec l'option qui vaut pour tous tes projets, puis la clé `user.name` et la valeur.",
+    "explanation": "`git config --global user.name \"…\"` écrit ton nom dans `~/.gitconfig` : il signera tous tes commits, dans tous tes projets. Sans `--global`, la valeur ne vaut que pour le dépôt courant (`.git/config`) et passe devant la valeur globale."
+  },
+  {
+    "id": 67,
+    "category": "Git",
+    "difficulty": "Intermédiaire",
+    "mission": "Tu es en plein conflit de fusion et tu préfères tout annuler pour revenir à l'état d'avant la fusion.",
+    "context": "$ git status\nOn branch main\nYou have unmerged paths.\n  (fix conflicts and run \"git commit\")\n  (use \"git merge --abort\" to abort the merge)\n\nUnmerged paths:\n        both modified:   app.py",
+    "solution": "git merge --abort",
+    "accepted": [
+      "git reset --merge"
+    ],
+    "hint": "La commande de fusion elle-même a une option pour abandonner. Git la rappelle dans la sortie ci-dessus.",
+    "explanation": "`git merge --abort` abandonne la fusion en cours et reconstruit l'état d'avant. Si tu avais des modifications non commitées avant de fusionner, Git peut ne pas réussir à les restaurer : commite ou remise-les (`git stash`) d'abord. `git reset --merge` fait la même chose tant qu'une fusion est en cours."
+  },
+  {
+    "id": 68,
+    "category": "Git",
+    "difficulty": "Intermédiaire",
+    "mission": "Récupère les nouveautés du dépôt distant origin sans modifier ta branche locale.",
+    "solution": "git fetch origin",
+    "accepted": [
+      "git fetch"
+    ],
+    "hint": "Une commande télécharge sans fusionner ; l'autre télécharge et fusionne. Prends la première.",
+    "explanation": "`git fetch` télécharge les nouveaux commits et met à jour les repères `origin/...` sans toucher à ta branche ni à tes fichiers. `git pull` fait un `fetch` puis un `merge`. Sans nom de remote, `fetch` utilise `origin`."
+  },
+  {
+    "id": 69,
+    "category": "Git",
+    "difficulty": "Débutant",
+    "mission": "Copie en local le dépôt https://github.com/equipe/projet.git avec tout son historique.",
+    "solution": "git clone https://github.com/equipe/projet.git",
+    "patterns": [
+      "^git clone https://github\\.com/equipe/projet(\\.git)?( projet)?$"
+    ],
+    "hint": "La commande prend l'adresse du dépôt en argument. Elle crée le dossier toute seule.",
+    "explanation": "`git clone <adresse>` crée un dossier du nom du dépôt, y initialise un dépôt, télécharge tout l'historique, enregistre l'adresse sous le nom `origin` et place le dossier de travail sur la branche par défaut."
+  },
+  {
+    "id": 70,
+    "category": "Git",
+    "difficulty": "Débutant",
+    "mission": "`secrets.txt` a été commité par erreur. Arrête de le suivre avec Git sans l'effacer de ton disque.",
+    "solution": "git rm --cached secrets.txt",
+    "patterns": [
+      "^git rm (--cached|--cached -f|-f --cached) secrets\\.txt$"
+    ],
+    "hint": "Une option de `git rm` limite l'action à l'index et laisse le fichier sur le disque.",
+    "explanation": "`git rm --cached` retire le fichier de l'index : Git cesse de le suivre mais le fichier reste sur ton disque. Sans `--cached`, `git rm` le supprimerait aussi. Les anciens commits le contiennent toujours : un secret exposé doit être changé."
+  },
+  {
+    "id": 71,
+    "category": "Git",
+    "difficulty": "Débutant",
+    "mission": "Ta Pull Request est fusionnée et tu es revenu sur main. Supprime la branche locale feature/login, qui est entièrement fusionnée.",
+    "solution": "git branch -d feature/login",
+    "accepted": [
+      "git branch --delete feature/login"
+    ],
+    "hint": "Une option de `git branch` supprime, et elle refuse si la branche n'est pas entièrement fusionnée.",
+    "explanation": "`git branch -d` supprime une branche locale seulement si elle est entièrement fusionnée ; sinon Git répond « not fully merged » et protège tes commits. `-D` force la suppression. Cela ne touche pas la branche distante : pour elle, `git push origin --delete feature/login`."
+  },
+  {
+    "id": 72,
+    "category": "Git",
+    "difficulty": "Débutant",
+    "mission": "Tu as commité sur la nouvelle branche feature/login. Envoie-la sur origin et mémorise-la comme branche suivie, pour pouvoir ouvrir une Pull Request.",
+    "solution": "git push -u origin feature/login",
+    "accepted": [
+      "git push --set-upstream origin feature/login",
+      "git push origin feature/login -u",
+      "git push origin feature/login --set-upstream"
+    ],
+    "hint": "`git push`, le nom du remote, puis la branche. Une option courte fait mémoriser la destination.",
+    "explanation": "`git push -u origin feature/login` envoie la branche sur GitHub et enregistre `origin/feature/login` comme destination par défaut : ensuite un simple `git push` suffit. La branche apparaît alors en ligne et GitHub propose d'ouvrir une Pull Request."
+  },
+  {
+    "id": 73,
+    "category": "Git",
+    "difficulty": "Intermédiaire",
+    "mission": "Ton dépôt est un fork de https://github.com/equipe/projet.git. Ajoute le dépôt d'origine comme remote nommé upstream.",
+    "solution": "git remote add upstream https://github.com/equipe/projet.git",
+    "patterns": [
+      "^git remote add upstream https://github\\.com/equipe/projet(\\.git)?$"
+    ],
+    "hint": "`git remote add`, puis le nom du remote, puis son adresse.",
+    "explanation": "`git remote add upstream <url>` ajoute un second dépôt distant. Par convention, `origin` est ton fork et `upstream` le projet d'origine : `git fetch upstream` récupère alors ses nouveautés."
+  },
+  {
+    "id": 74,
+    "category": "Git",
+    "difficulty": "Intermédiaire",
+    "mission": "Tu viens de préparer un fichier oublié avec git add. Ajoute-le au dernier commit, non poussé, sans changer son message.",
+    "solution": "git commit --amend --no-edit",
+    "accepted": [
+      "git commit --no-edit --amend"
+    ],
+    "hint": "Une option de `git commit` remplace le dernier commit ; une autre garde son message tel quel.",
+    "explanation": "`git commit --amend --no-edit` refait le dernier commit avec le contenu de l'index et le même message. Il crée un nouveau commit (nouvel identifiant) : à réserver aux commits pas encore poussés."
+  },
+  {
+    "id": 75,
+    "category": "Git",
+    "difficulty": "Intermédiaire",
+    "mission": "Crée une étiquette annotée v1.0 avec le message « Première version ».",
+    "solution": "git tag -a v1.0 -m \"Première version\"",
+    "patterns": [
+      "^git tag (-a v1\\.0 -m Première version|-m Première version -a v1\\.0)$"
+    ],
+    "hint": "`git tag` avec l'option des étiquettes annotées, le nom, puis l'option du message.",
+    "explanation": "`-a` crée une étiquette annotée (auteur, date, message) et `-m` donne son message. Sans `-a`, c'est une étiquette légère. Pense à la pousser avec `git push origin v1.0`."
+  },
+  {
+    "id": 76,
+    "category": "Git",
+    "difficulty": "Intermédiaire",
+    "mission": "Ton travail urgent est terminé. Réapplique ta dernière remise ET retire-la de la pile.",
+    "solution": "git stash pop",
+    "hint": "Une sous-commande de `git stash` réapplique et supprime en une fois ; l'autre réapplique seulement.",
+    "explanation": "`git stash pop` réapplique la remise la plus récente et la retire de la pile. `git stash apply` la réapplique mais la garde, ce qui permet de la réutiliser."
+  },
+  {
+    "id": 77,
+    "category": "Git",
+    "difficulty": "Débutant",
+    "mission": "Renomme la branche locale fix/typo en fix/faute.",
+    "solution": "git branch -m fix/typo fix/faute",
+    "accepted": [
+      "git branch --move fix/typo fix/faute"
+    ],
+    "hint": "`git branch`, une option de renommage, l'ancien nom puis le nouveau.",
+    "explanation": "`git branch -m ancien nouveau` (ou `--move`) renomme une branche locale. Si elle est déjà en ligne, pousse le nouveau nom avec `git push --set-upstream origin nouveau`, puis supprime l'ancien avec `git push origin --delete ancien`."
+  },
+  {
+    "id": 78,
+    "category": "Git",
+    "difficulty": "Intermédiaire",
+    "mission": "Liste, une ligne par commit, les commits qui ont ajouté ou retiré la chaîne « login » dans le code.",
+    "solution": "git log -S login --oneline",
+    "accepted": [
+      "git log --oneline -S login",
+      "git log -Slogin --oneline",
+      "git log --oneline -Slogin"
+    ],
+    "hint": "`git log` a une option « pioche » qui cherche l'apparition ou la disparition d'une chaîne, et une autre pour une ligne par commit.",
+    "explanation": "`git log -S\"texte\"` ne garde que les commits qui changent le nombre d'occurrences du texte, donc ceux qui l'ont introduit ou retiré. `--oneline` condense chaque commit sur une ligne."
+  },
+  {
+    "category": "Docker",
+    "id": 79,
+    "difficulty": "Intermédiaire",
+    "mission": "Lance en arrière-plan un conteneur nommé db avec l'image postgres:16, en stockant son dossier /var/lib/postgresql/data dans un volume nommé pgdata.",
+    "solution": "docker run -d --name db -v pgdata:/var/lib/postgresql/data postgres:16",
+    "patterns": [
+      "^docker run (-d --name db|--name db -d) -v pgdata:/var/lib/postgresql/data postgres(:16)?$",
+      "^docker run (-d --name db|--name db -d) --mount type=volume,(src|source)=pgdata,(dst|destination|target)=/var/lib/postgresql/data postgres(:16)?$"
+    ],
+    "hint": "`-v` suivi de `nom_du_volume:chemin_dans_le_conteneur`.",
+    "explanation": "`-v pgdata:/var/lib/postgresql/data` stocke ce dossier dans le volume nommé `pgdata` (créé au besoin) : les données survivent à la suppression du conteneur. La forme `--mount type=volume,src=…,dst=…` est équivalente."
+  },
+  {
+    "category": "Docker",
+    "id": 80,
+    "difficulty": "Intermédiaire",
+    "mission": "Sers le dossier ./site de ta machine avec nginx sur le port 8080, monté en lecture seule dans /usr/share/nginx/html (conteneur en arrière-plan, image nginx).",
+    "solution": "docker run -d -p 8080:80 -v \"$(pwd)/site:/usr/share/nginx/html:ro\" nginx",
+    "patterns": [
+      "^docker run -d -p 8080:80 -v (\\$\\(pwd\\)|\\$PWD)/site:/usr/share/nginx/html:ro nginx(:[\\w.-]+)?$",
+      "^docker run -p 8080:80 -d -v (\\$\\(pwd\\)|\\$PWD)/site:/usr/share/nginx/html:ro nginx(:[\\w.-]+)?$",
+      "^docker run -d -v (\\$\\(pwd\\)|\\$PWD)/site:/usr/share/nginx/html:ro -p 8080:80 nginx(:[\\w.-]+)?$"
+    ],
+    "hint": "`-p` publie le port ; `-v` monte le dossier, avec un suffixe de deux lettres pour la lecture seule.",
+    "explanation": "Un bind mount relie un dossier de ta machine (chemin absolu, ici `$(pwd)/site`) à un dossier du conteneur. Le suffixe `:ro` interdit au conteneur d'y écrire."
+  },
+  {
+    "category": "Docker",
+    "id": 81,
+    "difficulty": "Débutant",
+    "mission": "Crée un réseau Docker nommé app-net.",
+    "solution": "docker network create app-net",
+    "hint": "`docker network` suivi de la sous-commande qui crée.",
+    "explanation": "`docker network create app-net` crée un réseau défini par l'utilisateur : les conteneurs qui le rejoignent se joignent par leur nom."
+  },
+  {
+    "category": "Docker",
+    "id": 82,
+    "difficulty": "Débutant",
+    "mission": "Dans un dossier contenant un compose.yaml, démarre tous les services en arrière-plan.",
+    "solution": "docker compose up -d",
+    "accepted": [
+      "docker compose up --detach"
+    ],
+    "hint": "`docker compose` suivi de `up`, avec l'option d'arrière-plan.",
+    "explanation": "`docker compose up -d` crée le réseau, les volumes et les conteneurs décrits dans compose.yaml, puis rend la main."
+  },
+  {
+    "category": "Docker",
+    "id": 83,
+    "difficulty": "Intermédiaire",
+    "mission": "Arrête le projet Compose, supprime ses conteneurs ET ses volumes.",
+    "solution": "docker compose down --volumes",
+    "accepted": [
+      "docker compose down -v"
+    ],
+    "hint": "`docker compose down` avec l'option qui concerne les volumes.",
+    "explanation": "`docker compose down` supprime conteneurs et réseau mais garde les volumes ; `--volumes` (ou `-v`) supprime aussi les volumes, donc les données."
+  },
+  {
+    "category": "Docker",
+    "id": 84,
+    "difficulty": "Intermédiaire",
+    "mission": "Ajoute à l'image locale monapp:1.0 le nom monuser/monapp:1.0, pour pouvoir l'envoyer sur Docker Hub.",
+    "solution": "docker tag monapp:1.0 monuser/monapp:1.0",
+    "accepted": [
+      "docker image tag monapp:1.0 monuser/monapp:1.0"
+    ],
+    "hint": "`docker tag` suivi de l'image source puis du nouveau nom.",
+    "explanation": "`docker tag SOURCE CIBLE` ajoute un nom à l'image existante. Pour Docker Hub, le nom est `espace/dépôt:tag`."
+  },
+  {
+    "category": "Docker",
+    "id": 85,
+    "difficulty": "Intermédiaire",
+    "mission": "Envoie l'image monuser/monapp:1.0 vers le registre.",
+    "solution": "docker push monuser/monapp:1.0",
+    "accepted": [
+      "docker image push monuser/monapp:1.0"
+    ],
+    "hint": "Une commande `docker` qui envoie une image vers un registre.",
+    "explanation": "`docker push` envoie les couches de l'image vers le registre ; il faut avoir fait `docker login` et nommé l'image avec le bon espace."
+  },
+  {
+    "category": "Docker",
+    "id": 86,
+    "difficulty": "Intermédiaire",
+    "mission": "Lance en arrière-plan un conteneur redis nommé cache, qui redémarre automatiquement sauf si tu l'arrêtes toi-même.",
+    "solution": "docker run -d --name cache --restart unless-stopped redis",
+    "patterns": [
+      "^docker run (-d --name cache|--name cache -d) --restart unless-stopped redis(:[\\w.-]+)?$",
+      "^docker run --restart unless-stopped (-d --name cache|--name cache -d) redis(:[\\w.-]+)?$",
+      "^docker run (-d --restart unless-stopped --name cache|--name cache --restart unless-stopped -d) redis(:[\\w.-]+)?$"
+    ],
+    "hint": "`--restart` avec la politique qui ne relance pas un conteneur arrêté volontairement.",
+    "explanation": "`--restart unless-stopped` relance le conteneur après une panne ou un redémarrage de Docker, sauf s'il a été arrêté manuellement."
   }
 ]

@@ -1,0 +1,1417 @@
+{
+  "techno": "git",
+  "title": "Git et GitHub",
+  "module": "git",
+  "category": "Git",
+  "checked": "2026-12-10",
+  "notes": "Programme de référence du module Git. Chaque sujet vient de la doc officielle (Pro Git, GitHub Docs). read=true : la page a été lue en entier avant d'écrire le programme ; read=false : seul le titre dans la table des matières a été vu, la page DOIT être lue avant d'écrire la leçon correspondante. Les cours sont rédigés avec nos propres mots (Pro Git est en CC BY-NC-SA 3.0).",
+  "sources": {
+    "pg-1-3": {
+      "title": "Pro Git 1.3 What is Git?",
+      "url": "https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F",
+      "read": true
+    },
+    "pg-1-5": {
+      "title": "Pro Git 1.5 Installing Git",
+      "url": "https://git-scm.com/book/en/v2/Getting-Started-Installing-Git",
+      "read": false
+    },
+    "pg-1-6": {
+      "title": "Pro Git 1.6 First-Time Git Setup",
+      "url": "https://git-scm.com/book/en/v2/Getting-Started-First-Time-Git-Setup",
+      "read": true
+    },
+    "pg-1-7": {
+      "title": "Pro Git 1.7 Getting Help",
+      "url": "https://git-scm.com/book/en/v2/Getting-Started-Getting-Help",
+      "read": true
+    },
+    "pg-2-1": {
+      "title": "Pro Git 2.1 Getting a Git Repository",
+      "url": "https://git-scm.com/book/en/v2/Git-Basics-Getting-a-Git-Repository",
+      "read": true
+    },
+    "pg-2-2": {
+      "title": "Pro Git 2.2 Recording Changes to the Repository",
+      "url": "https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository",
+      "read": true,
+      "note": "Sections lues en entier : Ignoring Files, Short status, Removing Files, Moving Files. Les autres sections (add, commit, diff) n'ont pas été relues pour git-2 et git-3."
+    },
+    "pg-2-3": {
+      "title": "Pro Git 2.3 Viewing the Commit History",
+      "url": "https://git-scm.com/book/en/v2/Git-Basics-Viewing-the-Commit-History",
+      "read": true
+    },
+    "pg-2-4": {
+      "title": "Pro Git 2.4 Undoing Things",
+      "url": "https://git-scm.com/book/en/v2/Git-Basics-Undoing-Things",
+      "read": true
+    },
+    "pg-2-5": {
+      "title": "Pro Git 2.5 Working with Remotes",
+      "url": "https://git-scm.com/book/en/v2/Git-Basics-Working-with-Remotes",
+      "read": true
+    },
+    "pg-2-6": {
+      "title": "Pro Git 2.6 Tagging",
+      "url": "https://git-scm.com/book/en/v2/Git-Basics-Tagging",
+      "read": true
+    },
+    "pg-3-1": {
+      "title": "Pro Git 3.1 Branches in a Nutshell",
+      "url": "https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell",
+      "read": false
+    },
+    "pg-3-2": {
+      "title": "Pro Git 3.2 Basic Branching and Merging",
+      "url": "https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging",
+      "read": true
+    },
+    "pg-3-3": {
+      "title": "Pro Git 3.3 Branch Management",
+      "url": "https://git-scm.com/book/en/v2/Git-Branching-Branch-Management",
+      "read": true
+    },
+    "pg-3-4": {
+      "title": "Pro Git 3.4 Branching Workflows",
+      "url": "https://git-scm.com/book/en/v2/Git-Branching-Branching-Workflows",
+      "read": false
+    },
+    "pg-3-5": {
+      "title": "Pro Git 3.5 Remote Branches",
+      "url": "https://git-scm.com/book/en/v2/Git-Branching-Remote-Branches",
+      "read": true
+    },
+    "pg-3-6": {
+      "title": "Pro Git 3.6 Rebasing",
+      "url": "https://git-scm.com/book/en/v2/Git-Branching-Rebasing",
+      "read": false
+    },
+    "pg-6-2": {
+      "title": "Pro Git 6.2 GitHub: Contributing to a Project",
+      "url": "https://git-scm.com/book/en/v2/GitHub-Contributing-to-a-Project",
+      "read": false
+    },
+    "pg-7-1": {
+      "title": "Pro Git 7.1 Revision Selection",
+      "url": "https://git-scm.com/book/en/v2/Git-Tools-Revision-Selection",
+      "read": true
+    },
+    "pg-7-2": {
+      "title": "Pro Git 7.2 Interactive Staging",
+      "url": "https://git-scm.com/book/en/v2/Git-Tools-Interactive-Staging",
+      "read": false
+    },
+    "pg-7-3": {
+      "title": "Pro Git 7.3 Stashing and Cleaning",
+      "url": "https://git-scm.com/book/en/v2/Git-Tools-Stashing-and-Cleaning",
+      "read": true
+    },
+    "pg-7-4": {
+      "title": "Pro Git 7.4 Signing Your Work",
+      "url": "https://git-scm.com/book/en/v2/Git-Tools-Signing-Your-Work",
+      "read": false
+    },
+    "pg-7-5": {
+      "title": "Pro Git 7.5 Searching",
+      "url": "https://git-scm.com/book/en/v2/Git-Tools-Searching",
+      "read": true
+    },
+    "pg-7-6": {
+      "title": "Pro Git 7.6 Rewriting History",
+      "url": "https://git-scm.com/book/en/v2/Git-Tools-Rewriting-History",
+      "read": false
+    },
+    "pg-7-7": {
+      "title": "Pro Git 7.7 Reset Demystified",
+      "url": "https://git-scm.com/book/en/v2/Git-Tools-Reset-Demystified",
+      "read": false
+    },
+    "pg-7-8": {
+      "title": "Pro Git 7.8 Advanced Merging",
+      "url": "https://git-scm.com/book/en/v2/Git-Tools-Advanced-Merging",
+      "read": false
+    },
+    "pg-7-10": {
+      "title": "Pro Git 7.10 Debugging with Git",
+      "url": "https://git-scm.com/book/en/v2/Git-Tools-Debugging-with-Git",
+      "read": false
+    },
+    "pg-7-11": {
+      "title": "Pro Git 7.11 Submodules",
+      "url": "https://git-scm.com/book/en/v2/Git-Tools-Submodules",
+      "read": false
+    },
+    "pg-8-1": {
+      "title": "Pro Git 8.1 Git Configuration",
+      "url": "https://git-scm.com/book/en/v2/Customizing-Git-Git-Configuration",
+      "read": false
+    },
+    "pg-8-3": {
+      "title": "Pro Git 8.3 Git Hooks",
+      "url": "https://git-scm.com/book/en/v2/Customizing-Git-Git-Hooks",
+      "read": false
+    },
+    "pg-10-2": {
+      "title": "Pro Git 10.2 Git Objects",
+      "url": "https://git-scm.com/book/en/v2/Git-Internals-Git-Objects",
+      "read": false
+    },
+    "pg-10-3": {
+      "title": "Pro Git 10.3 Git References",
+      "url": "https://git-scm.com/book/en/v2/Git-Internals-Git-References",
+      "read": false
+    },
+    "pg-10-7": {
+      "title": "Pro Git 10.7 Maintenance and Data Recovery",
+      "url": "https://git-scm.com/book/en/v2/Git-Internals-Maintenance-and-Data-Recovery",
+      "read": false
+    },
+    "gh-set-up-git": {
+      "title": "GitHub Docs : Set up Git",
+      "url": "https://docs.github.com/en/get-started/git-basics/set-up-git",
+      "read": true
+    },
+    "gh-username": {
+      "title": "GitHub Docs : Setting your username in Git",
+      "url": "https://docs.github.com/en/get-started/git-basics/setting-your-username-in-git",
+      "read": true
+    },
+    "gh-remotes": {
+      "title": "GitHub Docs : About remote repositories",
+      "url": "https://docs.github.com/en/get-started/git-basics/about-remote-repositories",
+      "read": true
+    },
+    "gh-ignoring": {
+      "title": "GitHub Docs : Ignoring files",
+      "url": "https://docs.github.com/en/get-started/git-basics/ignoring-files",
+      "read": true
+    },
+    "gh-hello-world": {
+      "title": "GitHub Docs : Hello World",
+      "url": "https://docs.github.com/en/get-started/start-your-journey/hello-world",
+      "read": true
+    },
+    "gh-flow": {
+      "title": "GitHub Docs : GitHub flow",
+      "url": "https://docs.github.com/en/get-started/using-github/github-flow",
+      "read": true
+    },
+    "gh-nff": {
+      "title": "GitHub Docs : Dealing with non-fast-forward errors",
+      "url": "https://docs.github.com/en/get-started/using-git/dealing-with-non-fast-forward-errors",
+      "read": true
+    },
+    "gh-conflict-cli": {
+      "title": "GitHub Docs : Resolving a merge conflict using the command line",
+      "url": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/addressing-merge-conflicts/resolving-a-merge-conflict-using-the-command-line",
+      "read": true
+    },
+    "gh-forks": {
+      "title": "GitHub Docs : Forks",
+      "url": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/about-forks",
+      "read": true
+    },
+    "gh-ssh-keygen": {
+      "title": "GitHub Docs : Generating a new SSH key and adding it to the ssh-agent",
+      "url": "https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent",
+      "read": true
+    },
+    "gh-ssh-test": {
+      "title": "GitHub Docs : Testing your SSH connection",
+      "url": "https://docs.github.com/en/authentication/connecting-to-github-with-ssh/testing-your-ssh-connection",
+      "read": true
+    },
+    "gh-create-repo": {
+      "title": "GitHub Docs : Creating a repository for your project on GitHub",
+      "url": "https://docs.github.com/en/get-started/start-your-journey/creating-a-repository-for-your-project-on-github",
+      "read": true
+    },
+    "gh-creds-cache": {
+      "title": "GitHub Docs : Caching your GitHub credentials in Git",
+      "url": "https://docs.github.com/en/get-started/git-basics/caching-your-github-credentials-in-git",
+      "read": true
+    },
+    "gh-push": {
+      "title": "GitHub Docs : Pushing commits to a remote repository",
+      "url": "https://docs.github.com/en/get-started/using-git/pushing-commits-to-a-remote-repository",
+      "read": true
+    },
+    "gh-get-changes": {
+      "title": "GitHub Docs : Getting changes from a remote repository",
+      "url": "https://docs.github.com/en/get-started/using-git/getting-changes-from-a-remote-repository",
+      "read": true
+    },
+    "gh-line-endings": {
+      "title": "GitHub Docs : Configuring Git to handle line endings",
+      "url": "https://docs.github.com/en/get-started/git-basics/configuring-git-to-handle-line-endings",
+      "read": false
+    },
+    "gh-planning": {
+      "title": "GitHub Docs : Planning your work",
+      "url": "https://docs.github.com/en/get-started/start-your-journey/planning-your-work",
+      "read": false
+    },
+    "gh-writing": {
+      "title": "GitHub Docs : Quickstart for writing on GitHub",
+      "url": "https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/quickstart-for-writing-on-github",
+      "read": false
+    },
+    "gh-commit-email": {
+      "title": "GitHub Docs : Setting your commit email address",
+      "url": "https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address",
+      "read": true
+    },
+    "gh-pat": {
+      "title": "GitHub Docs : Managing your personal access tokens",
+      "url": "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens",
+      "read": true
+    },
+    "gh-cli-login": {
+      "title": "GitHub CLI manuel : gh auth login",
+      "url": "https://cli.github.com/manual/gh_auth_login",
+      "read": true
+    },
+    "gh-ssh-add": {
+      "title": "GitHub Docs : Adding a new SSH key to your GitHub account",
+      "url": "https://docs.github.com/en/authentication/connecting-to-github-with-ssh/adding-a-new-ssh-key-to-your-github-account",
+      "read": true
+    },
+    "gm-merge": {
+      "title": "git-scm.com : git-merge (manuel)",
+      "url": "https://git-scm.com/docs/git-merge",
+      "read": true,
+      "note": "Options --abort, --continue, --quit lues en entier ; la section « How to resolve conflicts » n'a été lue que par résumé."
+    },
+    "gh-clone": {
+      "title": "GitHub Docs : Cloning a repository",
+      "url": "https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository",
+      "read": true
+    },
+    "gh-quickstart-repos": {
+      "title": "GitHub Docs : Quickstart for repositories",
+      "url": "https://docs.github.com/en/repositories/creating-and-managing-repositories/quickstart-for-repositories",
+      "read": true
+    },
+    "gh-manage-remotes": {
+      "title": "GitHub Docs : Managing remote repositories",
+      "url": "https://docs.github.com/en/get-started/git-basics/managing-remote-repositories",
+      "read": true
+    },
+    "gh-pr-create": {
+      "title": "GitHub Docs : Creating a pull request",
+      "url": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-a-pull-request",
+      "read": true
+    },
+    "gh-pr-about": {
+      "title": "GitHub Docs : Pull requests",
+      "url": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests",
+      "read": true
+    },
+    "gh-pr-merge": {
+      "title": "GitHub Docs : Merging a pull request",
+      "url": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/merging-a-pull-request",
+      "read": true
+    },
+    "gh-pr-reviews": {
+      "title": "GitHub Docs : Pull request reviews",
+      "url": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/about-pull-request-reviews",
+      "read": true
+    },
+    "gh-fork-a-repo": {
+      "title": "Fork a repository",
+      "url": "https://docs.github.com/en/get-started/quickstart/fork-a-repo",
+      "read": true
+    },
+    "gh-sync-fork": {
+      "title": "Syncing a fork",
+      "url": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/syncing-a-fork",
+      "read": true
+    },
+    "gh-markdown": {
+      "title": "Basic writing and formatting syntax",
+      "url": "https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax",
+      "read": true
+    },
+    "gh-readme": {
+      "title": "About the repository README file",
+      "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes",
+      "read": true
+    },
+    "gh-issues-qs": {
+      "title": "Quickstart for GitHub Issues",
+      "url": "https://docs.github.com/en/issues/tracking-your-work-with-issues/learning-about-issues/quickstart",
+      "read": true
+    },
+    "gh-keywords": {
+      "title": "Using keywords in issues and pull requests",
+      "url": "https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/using-keywords-in-issues-and-pull-requests",
+      "read": true
+    }
+  },
+  "topics": [
+    {
+      "id": "concept-git",
+      "title": "Ce qu'est Git : un historique de versions local, des instantanés",
+      "level": "Débutant",
+      "status": "covered",
+      "lesson": "git-9",
+      "refs": [
+        "pg-1-3"
+      ],
+      "commands": [],
+      "pitfalls": [
+        "Confondre Git (l'outil, sur ta machine) et GitHub (le service en ligne)"
+      ]
+    },
+    {
+      "id": "installation",
+      "title": "Installer Git et vérifier la version",
+      "level": "Débutant",
+      "status": "covered",
+      "lesson": "git-9",
+      "refs": [
+        "gh-set-up-git"
+      ],
+      "commands": [
+        "git --version"
+      ],
+      "pitfalls": []
+    },
+    {
+      "id": "config-identite",
+      "title": "Déclarer son nom et son email (global ou par dépôt)",
+      "level": "Débutant",
+      "status": "covered",
+      "lesson": "git-9",
+      "refs": [
+        "pg-1-6",
+        "gh-username",
+        "gh-commit-email",
+        "gh-set-up-git"
+      ],
+      "commands": [
+        "git config --global user.name",
+        "git config --global user.email",
+        "git config --list --show-origin"
+      ],
+      "pitfalls": [
+        "Sans identité, Git peut refuser le commit (« Author identity unknown »)",
+        "Le nom Git est indépendant du nom d'utilisateur GitHub",
+        "Le changement ne s'applique qu'aux commits futurs",
+        "L'email doit être celui du compte (ou l'adresse no-reply) pour rattacher les commits"
+      ],
+      "labs": [
+        66
+      ]
+    },
+    {
+      "id": "config-defauts",
+      "title": "Branche par défaut, éditeur, fins de ligne (CRLF/LF)",
+      "level": "Intermédiaire",
+      "status": "planned",
+      "lesson": "git-30",
+      "refs": [
+        "pg-8-1",
+        "gh-line-endings"
+      ],
+      "commands": [
+        "git config --global init.defaultBranch main",
+        "git config --global core.editor"
+      ],
+      "pitfalls": [
+        "Éditeur ouvert par défaut (vim) quand on oublie -m",
+        "Fins de ligne différentes entre Windows et Linux"
+      ]
+    },
+    {
+      "id": "aide",
+      "title": "Trouver de l'aide : git help, -h",
+      "level": "Débutant",
+      "status": "covered",
+      "lesson": "git-9",
+      "refs": [
+        "pg-1-7"
+      ],
+      "commands": [
+        "git add -h"
+      ],
+      "pitfalls": []
+    },
+    {
+      "id": "init-depot",
+      "title": "Créer un dépôt et lire git status",
+      "level": "Débutant",
+      "status": "covered",
+      "lesson": "git-1",
+      "refs": [
+        "pg-2-1",
+        "pg-2-2"
+      ],
+      "commands": [
+        "git init",
+        "git status"
+      ],
+      "pitfalls": [
+        "Lancer git init dans un dossier déjà dans un dépôt"
+      ],
+      "labs": [
+        15
+      ],
+      "questions": [
+        184
+      ]
+    },
+    {
+      "id": "trois-zones",
+      "title": "Les trois zones : dossier de travail, index, dépôt",
+      "level": "Débutant",
+      "status": "covered",
+      "lesson": "git-2",
+      "refs": [
+        "pg-1-3",
+        "pg-2-2"
+      ],
+      "commands": [],
+      "pitfalls": [
+        "Croire que git add enregistre"
+      ]
+    },
+    {
+      "id": "add-commit",
+      "title": "Préparer avec git add, enregistrer avec git commit",
+      "level": "Débutant",
+      "status": "covered",
+      "lesson": "git-2",
+      "refs": [
+        "pg-2-2"
+      ],
+      "commands": [
+        "git add",
+        "git commit -m"
+      ],
+      "pitfalls": [
+        "Oublier git add : « nothing added to commit »",
+        "Message vide ou « fix »"
+      ],
+      "questions": [
+        178,
+        179
+      ]
+    },
+    {
+      "id": "diff",
+      "title": "Voir ce qui a changé avec git diff",
+      "level": "Débutant",
+      "status": "covered",
+      "lesson": "git-3",
+      "refs": [
+        "pg-2-2"
+      ],
+      "commands": [
+        "git diff"
+      ],
+      "pitfalls": [],
+      "questions": [
+        202
+      ]
+    },
+    {
+      "id": "diff-staged",
+      "title": "git diff --staged : comparer l'index au dernier commit",
+      "level": "Débutant",
+      "status": "planned",
+      "lesson": "git-3",
+      "todo": "Ajouter une étape git diff --staged à la leçon existante",
+      "refs": [
+        "pg-2-2"
+      ],
+      "commands": [
+        "git diff --staged"
+      ],
+      "pitfalls": [
+        "git diff vide après git add : les changements sont dans l'index"
+      ]
+    },
+    {
+      "id": "log",
+      "title": "Lire l'historique avec git log",
+      "level": "Débutant",
+      "status": "covered",
+      "lesson": "git-4",
+      "refs": [
+        "pg-2-3"
+      ],
+      "commands": [
+        "git log --oneline",
+        "git log --oneline --graph --all"
+      ],
+      "pitfalls": [],
+      "labs": [
+        17
+      ],
+      "questions": [
+        201
+      ]
+    },
+    {
+      "id": "annuler-base",
+      "title": "Annuler : restore, restore --staged, revert",
+      "level": "Débutant",
+      "status": "covered",
+      "lesson": "git-8",
+      "refs": [
+        "pg-2-4"
+      ],
+      "commands": [
+        "git restore",
+        "git restore --staged",
+        "git revert"
+      ],
+      "pitfalls": [
+        "git restore perd définitivement les modifications non enregistrées"
+      ],
+      "labs": [
+        18,
+        20
+      ]
+    },
+    {
+      "id": "gitignore",
+      "title": "Ignorer des fichiers avec .gitignore",
+      "level": "Débutant",
+      "status": "covered",
+      "lesson": "git-10",
+      "refs": [
+        "gh-ignoring",
+        "pg-2-2"
+      ],
+      "commands": [
+        "git status -s",
+        "git add ."
+      ],
+      "pitfalls": [
+        "Un fichier déjà suivi reste suivi tant qu'on ne le retire pas de l'index (git rm --cached)",
+        "Ne jamais commiter de secrets : l'ignorer après coup ne les efface pas de l'historique",
+        "Oublier de commiter le .gitignore : l'équipe n'a pas les mêmes règles"
+      ],
+      "questions": [
+        183
+      ]
+    },
+    {
+      "id": "rm-cached",
+      "title": "Arrêter de suivre un fichier déjà commité (git rm --cached)",
+      "level": "Débutant",
+      "status": "covered",
+      "lesson": "git-32",
+      "refs": [
+        "pg-2-2",
+        "gh-ignoring"
+      ],
+      "commands": [
+        "git rm --cached",
+        "git commit -m"
+      ],
+      "pitfalls": [
+        "Le fichier reste dans les anciens commits : un secret doit être changé"
+      ],
+      "labs": [
+        70
+      ]
+    },
+    {
+      "id": "rm-mv",
+      "title": "Supprimer et renommer des fichiers avec Git (git rm, git mv)",
+      "level": "Débutant",
+      "status": "covered",
+      "lesson": "git-32",
+      "refs": [
+        "pg-2-2"
+      ],
+      "commands": [
+        "git mv",
+        "git rm"
+      ],
+      "pitfalls": [
+        "git rm refuse un fichier modifié sans -f"
+      ],
+      "labs": [
+        70
+      ]
+    },
+    {
+      "id": "branches-base",
+      "title": "Créer une branche et basculer dessus",
+      "level": "Débutant",
+      "status": "covered",
+      "lesson": "git-5",
+      "refs": [
+        "pg-3-1",
+        "pg-3-2"
+      ],
+      "commands": [
+        "git switch -c"
+      ],
+      "pitfalls": [
+        "Changements non commités qui gênent le changement de branche"
+      ],
+      "labs": [
+        16
+      ],
+      "questions": [
+        181
+      ]
+    },
+    {
+      "id": "merge-base",
+      "title": "Fusionner une branche avec git merge",
+      "level": "Débutant",
+      "status": "covered",
+      "lesson": "git-6",
+      "refs": [
+        "pg-3-2"
+      ],
+      "commands": [
+        "git switch main",
+        "git merge"
+      ],
+      "pitfalls": [
+        "Fusionner depuis la mauvaise branche"
+      ]
+    },
+    {
+      "id": "merge-fast-forward",
+      "title": "Fusion en avance rapide (fast-forward) et commit de fusion",
+      "level": "Débutant",
+      "status": "planned",
+      "lesson": "git-6",
+      "todo": "Ajouter le cas où main n'a pas avancé (fast-forward)",
+      "refs": [
+        "pg-3-2"
+      ],
+      "commands": [
+        "git merge"
+      ],
+      "pitfalls": []
+    },
+    {
+      "id": "conflits",
+      "title": "Résoudre un conflit de fusion (marqueurs, add, commit, --abort)",
+      "level": "Débutant",
+      "status": "covered",
+      "lesson": "git-16",
+      "refs": [
+        "gh-conflict-cli",
+        "pg-3-2",
+        "gm-merge"
+      ],
+      "commands": [
+        "git merge",
+        "git status",
+        "git add",
+        "git commit"
+      ],
+      "pitfalls": [
+        "Laisser les marqueurs <<<<<<< ======= >>>>>>> dans le fichier",
+        "Conflit fichier supprimé d'un côté, modifié de l'autre (git add ou git rm)",
+        "Avoir peur du conflit : git merge --abort ramène à l'état d'avant"
+      ],
+      "labs": [
+        67
+      ]
+    },
+    {
+      "id": "merge-abort",
+      "title": "Abandonner une fusion en cours avec git merge --abort",
+      "level": "Débutant",
+      "status": "covered",
+      "lesson": "git-16",
+      "refs": [
+        "gm-merge",
+        "gh-conflict-cli"
+      ],
+      "commands": [],
+      "pitfalls": [
+        "--abort ne sait pas toujours restaurer des modifications non commitées : commiter ou git stash avant de fusionner"
+      ],
+      "labs": [
+        67
+      ],
+      "note": "Enseigné dans le récapitulatif de git-16 et par le lab 67, pas par une étape tapée."
+    },
+    {
+      "id": "remote-base",
+      "title": "Associer un dépôt distant, push et pull",
+      "level": "Débutant",
+      "status": "covered",
+      "lesson": "git-7",
+      "refs": [
+        "pg-2-5",
+        "gh-remotes"
+      ],
+      "commands": [
+        "git remote add origin",
+        "git push -u origin main",
+        "git pull"
+      ],
+      "pitfalls": [
+        "Dépôt distant créé avec un README : historique différent"
+      ],
+      "questions": [
+        180
+      ]
+    },
+    {
+      "id": "clone",
+      "title": "Cloner un dépôt et lister ses remotes",
+      "level": "Débutant",
+      "status": "covered",
+      "lesson": "git-11",
+      "refs": [
+        "pg-2-1",
+        "pg-2-5",
+        "gh-remotes",
+        "gh-clone"
+      ],
+      "commands": [
+        "git clone",
+        "git remote -v",
+        "git log --oneline"
+      ],
+      "pitfalls": [
+        "URL HTTPS ou SSH : l'authentification diffère",
+        "Cloner dans un dossier déjà dans un dépôt"
+      ],
+      "questions": [
+        177
+      ],
+      "labs": [
+        69
+      ]
+    },
+    {
+      "id": "compte-depot-en-ligne",
+      "title": "Créer un compte GitHub et un premier dépôt en ligne (README, branche, commit sur le site)",
+      "level": "Débutant",
+      "status": "covered",
+      "lesson": "git-12",
+      "refs": [
+        "gh-hello-world",
+        "gh-create-repo",
+        "gh-quickstart-repos"
+      ],
+      "commands": [],
+      "pitfalls": [
+        "Public ou privé : choisir en pensant au contenu",
+        "Le commit fait sur le site n'existe pas dans le dossier local tant qu'on ne fait pas git pull"
+      ]
+    },
+    {
+      "id": "auth-https",
+      "title": "S'authentifier en HTTPS : jeton, GitHub CLI, Git Credential Manager",
+      "level": "Débutant",
+      "status": "covered",
+      "lesson": "git-13",
+      "refs": [
+        "gh-remotes",
+        "gh-creds-cache",
+        "gh-pat",
+        "gh-cli-login"
+      ],
+      "commands": [
+        "git push -u origin main",
+        "gh auth login"
+      ],
+      "pitfalls": [
+        "Le mot de passe du compte n'est plus accepté par Git : jeton d'accès personnel ou outil de connexion",
+        "Le jeton se saisit à la place du mot de passe (Username = identifiant)",
+        "Ne jamais commiter un jeton ; lui donner une date d'expiration",
+        "Identifiants périmés en cache : supprimer l'entrée GitHub du gestionnaire d'identifiants"
+      ]
+    },
+    {
+      "id": "auth-ssh",
+      "title": "S'authentifier en SSH : générer une clé, l'ajouter à ssh-agent et à GitHub, tester",
+      "level": "Intermédiaire",
+      "status": "planned",
+      "lesson": "git-31",
+      "refs": [
+        "gh-ssh-keygen",
+        "gh-ssh-add",
+        "gh-ssh-test"
+      ],
+      "commands": [
+        "ssh-keygen -t ecdsa -b 384 -C",
+        "ssh-add",
+        "ssh -T git@github.com",
+        "gh ssh-key add"
+      ],
+      "pitfalls": [
+        "Permission denied (publickey)",
+        "La clé privée ne se partage jamais : seule la clé publique va sur GitHub",
+        "Windows : passphrase redemandée à chaque fois (ssh-agent / core.sshCommand)",
+        "Une clé DSA n'est plus acceptée",
+        "Une URL HTTPS reste en HTTPS : passer le remote en SSH (git remote set-url)"
+      ]
+    },
+    {
+      "id": "fetch-pull",
+      "title": "git fetch, git pull et les branches distantes (origin/main)",
+      "level": "Intermédiaire",
+      "status": "covered",
+      "lesson": "git-14",
+      "refs": [
+        "pg-3-5",
+        "pg-2-5",
+        "gh-get-changes"
+      ],
+      "commands": [
+        "git fetch",
+        "git status",
+        "git pull"
+      ],
+      "pitfalls": [
+        "git status ne voit que ce qu'il connaît depuis la dernière synchronisation",
+        "pull = fetch + merge : peut créer un commit de fusion inattendu"
+      ],
+      "questions": [
+        182,
+        203
+      ],
+      "labs": [
+        68
+      ]
+    },
+    {
+      "id": "push-rejete",
+      "title": "Push rejeté (non-fast-forward) : récupérer puis repousser",
+      "level": "Intermédiaire",
+      "status": "covered",
+      "lesson": "git-15",
+      "refs": [
+        "gh-nff",
+        "gh-push",
+        "pg-2-5"
+      ],
+      "commands": [
+        "git push",
+        "git pull",
+        "git merge origin/main"
+      ],
+      "pitfalls": [
+        "! [rejected] main -> main (fetch first) ou (non-fast-forward)",
+        "git pull sur historiques divergés : « Need to specify how to reconcile divergent branches » (pull.rebase false/true ou pull.ff only)",
+        "Forcer le push écrase le travail des autres"
+      ]
+    },
+    {
+      "id": "github-flow-pr",
+      "title": "GitHub flow : branche, commits, push, Pull Request, revue, fusion, suppression de la branche",
+      "level": "Débutant",
+      "status": "covered",
+      "lesson": "git-17",
+      "refs": [
+        "gh-flow",
+        "gh-hello-world",
+        "gh-pr-create",
+        "gh-pr-about",
+        "gh-pr-merge",
+        "gh-pr-reviews"
+      ],
+      "commands": [
+        "git switch -c",
+        "git commit -m",
+        "git push -u origin"
+      ],
+      "pitfalls": [
+        "Contrôles (checks) en échec sur la PR",
+        "Conflit signalé par GitHub à résoudre avant la fusion",
+        "Règles de protection de branche qui bloquent la fusion",
+        "Une PR en brouillon (draft) ne peut pas être fusionnée",
+        "Base et compare inversées"
+      ],
+      "labs": [
+        72
+      ]
+    },
+    {
+      "id": "apres-pr",
+      "title": "Après la fusion : switch main, pull, supprimer la branche (branch -d, fetch --prune)",
+      "level": "Débutant",
+      "status": "covered",
+      "lesson": "git-33",
+      "refs": [
+        "gh-flow",
+        "gh-get-changes",
+        "pg-3-2"
+      ],
+      "commands": [
+        "git switch main",
+        "git pull",
+        "git branch -d",
+        "git fetch --prune"
+      ],
+      "pitfalls": [
+        "Oublier le pull : on repart d'un main périmé",
+        "git branch -d refuse une branche non fusionnée (error: the branch is not fully merged) ; -D force",
+        "Repères origin/... fantômes sans --prune"
+      ],
+      "labs": [
+        71
+      ]
+    },
+    {
+      "id": "gh-cli-pr",
+      "title": "Créer et fusionner une Pull Request depuis le terminal (gh pr create, gh pr merge)",
+      "level": "Intermédiaire",
+      "status": "backlog",
+      "refs": [
+        "gh-pr-create",
+        "gh-pr-merge"
+      ],
+      "commands": [],
+      "pitfalls": [],
+      "reason": "Commandes lues dans la doc (gh pr create, gh pr merge) mais leçon à écrire après avoir rejoué gh dans un environnement connecté"
+    },
+    {
+      "id": "readme-issues-markdown",
+      "title": "README, Markdown et issues",
+      "level": "Débutant",
+      "status": "covered",
+      "lesson": "git-18",
+      "refs": [
+        "gh-readme",
+        "gh-markdown",
+        "gh-issues-qs",
+        "gh-keywords"
+      ],
+      "commands": [],
+      "pitfalls": []
+    },
+    {
+      "id": "forks",
+      "title": "Forks : contribuer à un projet qui n'est pas le tien",
+      "level": "Intermédiaire",
+      "status": "covered",
+      "lesson": "git-19",
+      "refs": [
+        "gh-fork-a-repo",
+        "gh-sync-fork"
+      ],
+      "commands": [
+        "git remote add upstream",
+        "git fetch upstream",
+        "git merge upstream/main"
+      ],
+      "pitfalls": [
+        "Fork ≠ branche : c'est un dépôt séparé",
+        "Garder son fork à jour avec upstream"
+      ],
+      "labs": [
+        73
+      ]
+    },
+    {
+      "id": "protection-revue",
+      "title": "Branches protégées, revues obligatoires, CODEOWNERS",
+      "level": "Intermédiaire",
+      "status": "backlog",
+      "refs": [
+        "gh-flow"
+      ],
+      "commands": [],
+      "pitfalls": [],
+      "reason": "Source précise à lire (pages de protection de branche) avant de planifier la leçon"
+    },
+    {
+      "id": "amend",
+      "title": "Corriger le dernier commit avec --amend",
+      "level": "Intermédiaire",
+      "status": "covered",
+      "lesson": "git-20",
+      "refs": [
+        "pg-2-4"
+      ],
+      "commands": [
+        "git commit --amend"
+      ],
+      "pitfalls": [
+        "Ne pas amender un commit déjà poussé"
+      ],
+      "questions": [
+        204
+      ],
+      "labs": [
+        74
+      ]
+    },
+    {
+      "id": "tags",
+      "title": "Étiqueter une version (tags) et les pousser",
+      "level": "Intermédiaire",
+      "status": "covered",
+      "lesson": "git-34",
+      "refs": [
+        "pg-2-6"
+      ],
+      "commands": [
+        "git tag",
+        "git tag -a",
+        "git push origin"
+      ],
+      "pitfalls": [
+        "git push ne pousse pas les tags tout seul"
+      ],
+      "labs": [
+        75
+      ]
+    },
+    {
+      "id": "stash",
+      "title": "Mettre de côté son travail avec git stash",
+      "level": "Intermédiaire",
+      "status": "covered",
+      "lesson": "git-21",
+      "refs": [
+        "pg-7-3"
+      ],
+      "commands": [
+        "git stash",
+        "git stash list",
+        "git stash pop"
+      ],
+      "pitfalls": [
+        "Les fichiers non suivis ne sont pas remisés sans -u"
+      ],
+      "labs": [
+        76
+      ],
+      "questions": [
+        186
+      ]
+    },
+    {
+      "id": "gestion-branches",
+      "title": "Lister, renommer et supprimer des branches (locales et distantes)",
+      "level": "Intermédiaire",
+      "status": "covered",
+      "lesson": "git-22",
+      "refs": [
+        "pg-3-3",
+        "pg-3-5"
+      ],
+      "commands": [
+        "git branch -v",
+        "git branch --merged",
+        "git branch -d",
+        "git push origin --delete"
+      ],
+      "pitfalls": [
+        "-d refuse de supprimer une branche non fusionnée, -D force"
+      ],
+      "labs": [
+        77
+      ]
+    },
+    {
+      "id": "designer-inspecter",
+      "title": "Désigner et inspecter un commit : HEAD~n, git show, log -p, --author, -S",
+      "level": "Intermédiaire",
+      "status": "covered",
+      "lesson": "git-23",
+      "refs": [
+        "pg-7-1",
+        "pg-2-3",
+        "pg-7-5"
+      ],
+      "commands": [
+        "git show",
+        "git log -S",
+        "git log HEAD~2..HEAD"
+      ],
+      "pitfalls": [
+        "HEAD~1 et HEAD^ diffèrent sur un commit de fusion"
+      ],
+      "labs": [
+        78
+      ]
+    },
+    {
+      "id": "rebase",
+      "title": "Rebaser une branche sur main (et ses risques)",
+      "level": "Avancé",
+      "status": "planned",
+      "lesson": "git-24",
+      "refs": [
+        "pg-3-6"
+      ],
+      "commands": [
+        "git rebase main",
+        "git rebase --continue",
+        "git rebase --abort"
+      ],
+      "pitfalls": [
+        "Ne jamais rebaser des commits déjà partagés",
+        "Conflits à résoudre commit par commit"
+      ],
+      "questions": [
+        185
+      ]
+    },
+    {
+      "id": "force-with-lease",
+      "title": "Pousser après réécriture : --force-with-lease plutôt que --force",
+      "level": "Expert",
+      "status": "planned",
+      "lesson": "git-24",
+      "refs": [
+        "pg-3-6"
+      ],
+      "commands": [
+        "git push --force-with-lease"
+      ],
+      "pitfalls": [
+        "--force écrase le travail d'un collègue sans prévenir"
+      ],
+      "questions": [
+        207
+      ]
+    },
+    {
+      "id": "reecrire-historique",
+      "title": "Réécrire proprement : add -p, rebase -i (squash, reword, fixup), cherry-pick",
+      "level": "Avancé",
+      "status": "planned",
+      "lesson": "git-25",
+      "refs": [
+        "pg-7-2",
+        "pg-7-6"
+      ],
+      "commands": [
+        "git add -p",
+        "git rebase -i",
+        "git cherry-pick"
+      ],
+      "pitfalls": [
+        "Réécrire un historique déjà poussé"
+      ],
+      "labs": [
+        48
+      ],
+      "questions": [
+        187
+      ]
+    },
+    {
+      "id": "reset",
+      "title": "git reset : --soft, --mixed, --hard",
+      "level": "Avancé",
+      "status": "planned",
+      "lesson": "git-26",
+      "refs": [
+        "pg-7-7"
+      ],
+      "commands": [
+        "git reset --soft HEAD~1",
+        "git reset --mixed HEAD~1",
+        "git reset --hard HEAD~1"
+      ],
+      "pitfalls": [
+        "--hard détruit les modifications non commitées"
+      ],
+      "questions": [
+        205
+      ]
+    },
+    {
+      "id": "reflog",
+      "title": "Retrouver des commits perdus avec git reflog",
+      "level": "Avancé",
+      "status": "planned",
+      "lesson": "git-26",
+      "refs": [
+        "pg-10-7"
+      ],
+      "commands": [
+        "git reflog",
+        "git reset --hard HEAD@{1}"
+      ],
+      "pitfalls": [
+        "Le reflog est local et finit par expirer"
+      ],
+      "questions": [
+        188
+      ]
+    },
+    {
+      "id": "bisect-blame",
+      "title": "Débusquer un bug : git bisect, git blame",
+      "level": "Avancé",
+      "status": "planned",
+      "lesson": "git-27",
+      "refs": [
+        "pg-7-10"
+      ],
+      "commands": [
+        "git bisect start",
+        "git bisect good",
+        "git bisect bad",
+        "git blame"
+      ],
+      "pitfalls": [],
+      "questions": [
+        206
+      ]
+    },
+    {
+      "id": "submodules",
+      "title": "Sous-modules",
+      "level": "Avancé",
+      "status": "backlog",
+      "refs": [
+        "pg-7-11"
+      ],
+      "commands": [],
+      "pitfalls": [],
+      "reason": "À planifier après les leçons de base ; lire la page avant"
+    },
+    {
+      "id": "annuler-fusion",
+      "title": "Fusions avancées : annuler une fusion, stratégies",
+      "level": "Expert",
+      "status": "backlog",
+      "refs": [
+        "pg-7-8"
+      ],
+      "commands": [],
+      "pitfalls": [],
+      "reason": "À lire (7.8) avant de décider du contenu"
+    },
+    {
+      "id": "objets-refs",
+      "title": "Ce que contient un dépôt : objets (blob, tree, commit) et références",
+      "level": "Expert",
+      "status": "planned",
+      "lesson": "git-28",
+      "refs": [
+        "pg-10-2",
+        "pg-10-3"
+      ],
+      "commands": [
+        "git cat-file -p"
+      ],
+      "pitfalls": [],
+      "questions": [
+        208
+      ]
+    },
+    {
+      "id": "hooks-signature",
+      "title": "Hooks (pre-commit) et commits signés",
+      "level": "Expert",
+      "status": "planned",
+      "lesson": "git-29",
+      "refs": [
+        "pg-8-3",
+        "pg-7-4"
+      ],
+      "commands": [],
+      "pitfalls": [
+        "Un hook n'est pas versionné avec le dépôt par défaut"
+      ]
+    },
+    {
+      "id": "alias",
+      "title": "Alias de commandes",
+      "level": "Intermédiaire",
+      "status": "out_of_scope",
+      "refs": [
+        "pg-1-6"
+      ],
+      "commands": [],
+      "pitfalls": [],
+      "reason": "Confort personnel, pas nécessaire pour comprendre Git"
+    },
+    {
+      "id": "histoire-git",
+      "title": "Histoire de Git, systèmes de contrôle de version anciens",
+      "level": "Débutant",
+      "status": "out_of_scope",
+      "refs": [],
+      "commands": [],
+      "pitfalls": [],
+      "reason": "Pro Git 1.1-1.2 : culture générale, sans commande"
+    },
+    {
+      "id": "ligne-de-commande",
+      "title": "Utiliser un terminal (cd, ls...)",
+      "level": "Débutant",
+      "status": "out_of_scope",
+      "refs": [],
+      "commands": [],
+      "pitfalls": [],
+      "reason": "Prérequis traité par le module Linux"
+    },
+    {
+      "id": "serveur-git",
+      "title": "Héberger son propre serveur Git, GitLab, GitWeb, protocoles",
+      "level": "Expert",
+      "status": "out_of_scope",
+      "refs": [],
+      "commands": [],
+      "pitfalls": [],
+      "reason": "Pro Git ch. 4 : administration, hors du parcours développeur/ops débutant"
+    },
+    {
+      "id": "maintenir-projet",
+      "title": "Maintenir un projet, organisations GitHub, scripter l'API GitHub",
+      "level": "Expert",
+      "status": "out_of_scope",
+      "refs": [],
+      "commands": [],
+      "pitfalls": [],
+      "reason": "Pro Git 5.3, 6.3-6.5 : rôle de mainteneur, à envisager dans un module dédié"
+    },
+    {
+      "id": "ci-cd",
+      "title": "GitHub Actions et déploiement automatique",
+      "level": "Avancé",
+      "status": "out_of_scope",
+      "refs": [],
+      "commands": [],
+      "pitfalls": [],
+      "reason": "Sera traité dans un module CI/CD distinct"
+    },
+    {
+      "id": "outils-rares",
+      "title": "rerere, bundle, replace, sous-arbres, migration depuis d'autres systèmes",
+      "level": "Expert",
+      "status": "out_of_scope",
+      "refs": [],
+      "commands": [],
+      "pitfalls": [],
+      "reason": "Pro Git 7.9, 7.12, 7.13, ch. 9 : usages rares"
+    },
+    {
+      "id": "internes-bas-niveau",
+      "title": "Packfiles, refspec, protocoles de transfert, variables d'environnement",
+      "level": "Expert",
+      "status": "out_of_scope",
+      "refs": [],
+      "commands": [],
+      "pitfalls": [],
+      "reason": "Pro Git 10.4-10.6, 10.8 : trop bas niveau pour ce cours"
+    },
+    {
+      "id": "interfaces-graphiques",
+      "title": "Git dans les IDE et interfaces graphiques, embarquer Git",
+      "level": "Débutant",
+      "status": "out_of_scope",
+      "refs": [],
+      "commands": [],
+      "pitfalls": [],
+      "reason": "Pro Git annexes A et B : le cours reste en ligne de commande"
+    }
+  ]
+}

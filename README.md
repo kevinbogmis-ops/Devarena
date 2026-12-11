@@ -129,7 +129,7 @@ devarena/
 ├── routes-admin.js            # API de l'éditeur admin
 ├── db.js                      # Module PostgreSQL (schéma, seed, parties, top scores)
 ├── questions.json             # Banque de 218 questions (source de vérité)
-├── commands.json              # 65 labs « tape la commande » (mission, variantes, indice, explication)
+├── commands.json              # 86 labs « tape la commande » (mission, variantes, indice, explication)
 ├── command-labs.js            # Vérification des commandes côté serveur
 ├── docker-compose.yml         # App + PostgreSQL + profils Cloudflare Tunnel et labs
 ├── Dockerfile                 # Image Alpine multi-stage, non-root, HEALTHCHECK
@@ -331,7 +331,7 @@ Chaque lab donne une **mission** (« Liste les pods de tous les namespaces ») e
 - **Filtres** par catégorie et niveau, mode « seulement les labs pas encore réussis », **progression** gardée dans le navigateur (sans compte).
 - **Anti-triche** : comme pour le quiz, les solutions ne sont jamais envoyées au navigateur ; chaque commande est vérifiée par le serveur.
 
-65 labs sur les 10 catégories, du niveau Débutant à Expert : Docker (8), Kubernetes (8), Git (7), Linux (9), Terraform (7), Ansible (6), Réseau (5), Cisco (6), AWS (6), Supabase (3).
+86 labs sur les 10 catégories, du niveau Débutant à Expert : Docker (16), Kubernetes (8), Git (20), Linux (9), Terraform (7), Ansible (6), Réseau (5), Cisco (6), AWS (6), Supabase (3).
 
 **Ajouter un lab** : depuis l'onglet « Labs commandes » de l'éditeur admin (avec banc d'essai), ou directement dans [`commands.json`](commands.json) avec `mission`, `solution`, `hint`, `explanation` et, si besoin, `accepted` (autres écritures exactes), `patterns` (expressions régulières ancrées, pour les options dans le désordre) et `ignoreCase` (CLI insensibles à la casse comme Cisco IOS). `npm test` vérifie le format et que la solution est bien acceptée.
 

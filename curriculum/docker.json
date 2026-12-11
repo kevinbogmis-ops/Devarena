@@ -1,0 +1,868 @@
+{
+  "techno": "Docker",
+  "title": "Docker : conteneurs, images, volumes, réseaux et Compose",
+  "module": "docker",
+  "module_pending": true,
+  "category": "Docker",
+  "checked": "2026-12-10",
+  "sources": {
+    "dk-container": {
+      "title": "What is a container?",
+      "url": "https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/",
+      "read": true
+    },
+    "dk-image": {
+      "title": "What is an image?",
+      "url": "https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-an-image/",
+      "read": false,
+      "note": "Le serveur a renvoyé le contenu d'une autre page : à relire."
+    },
+    "dk-registry": {
+      "title": "What is a registry?",
+      "url": "https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-registry/",
+      "read": false,
+      "note": "Le serveur a renvoyé le contenu d'une autre page : à relire."
+    },
+    "dk-first": {
+      "title": "Run your first container",
+      "url": "https://docs.docker.com/learn/content/run-your-first-container/",
+      "read": true
+    },
+    "dk-ports": {
+      "title": "Publishing ports",
+      "url": "https://docs.docker.com/get-started/docker-concepts/running-containers/publishing-ports/",
+      "read": false,
+      "note": "404 à la lecture : chercher la page actuelle."
+    },
+    "dk-override": {
+      "title": "Overriding container defaults",
+      "url": "https://docs.docker.com/get-started/docker-concepts/running-containers/overriding-container-defaults/",
+      "read": false,
+      "note": "404 à la lecture : chercher la page actuelle."
+    },
+    "dk-persist": {
+      "title": "Keep data with volumes and bind mounts",
+      "url": "https://docs.docker.com/get-started/docker-concepts/running-containers/persisting-container-data/",
+      "read": true
+    },
+    "dk-volumes": {
+      "title": "Volumes (Engine)",
+      "url": "https://docs.docker.com/engine/storage/volumes/",
+      "read": true,
+      "note": "Exemples NFS, CIFS et blocs non reproduits."
+    },
+    "dk-dockerfile": {
+      "title": "Write your first Dockerfile",
+      "url": "https://docs.docker.com/get-started/docker-concepts/building-images/writing-a-dockerfile/",
+      "read": true
+    },
+    "dk-layers": {
+      "title": "How image layers and the build cache work",
+      "url": "https://docs.docker.com/get-started/docker-concepts/building-images/understanding-image-layers/",
+      "read": true
+    },
+    "dk-multistage": {
+      "title": "Shrink your image with multi-stage builds",
+      "url": "https://docs.docker.com/get-started/docker-concepts/building-images/multi-stage-builds/",
+      "read": true
+    },
+    "dk-dockerfile-ref": {
+      "title": "Dockerfile reference",
+      "url": "https://docs.docker.com/reference/dockerfile/",
+      "read": false,
+      "note": "Seul le début (40 000 car. sur 127 000) a été lu : COPY, ADD, CMD, ENTRYPOINT, HEALTHCHECK, USER en détail restent à lire."
+    },
+    "dk-network": {
+      "title": "Networking overview",
+      "url": "https://docs.docker.com/engine/network/",
+      "read": true
+    },
+    "dk-compose-model": {
+      "title": "How Compose works",
+      "url": "https://docs.docker.com/compose/intro/compose-application-model/",
+      "read": true
+    },
+    "dk-compose-multi": {
+      "title": "Run a multi-container app with Compose",
+      "url": "https://docs.docker.com/learn/content/run-a-multi-container-app-with-compose/",
+      "read": true
+    },
+    "dk-compose-qs": {
+      "title": "Docker Compose Quickstart",
+      "url": "https://docs.docker.com/compose/gettingstarted/",
+      "read": true
+    },
+    "dk-run-ref": {
+      "title": "docker container run",
+      "url": "https://docs.docker.com/reference/cli/docker/container/run/",
+      "read": true,
+      "note": "Tableau d'options lu en entier (-d, -p, --name, -e, -v, --rm, -it, --network, --restart, -m, --cpus) ; la suite de la page est un résumé."
+    },
+    "dk-ls": {
+      "title": "docker image ls / container ls / container prune",
+      "url": "https://docs.docker.com/reference/cli/docker/container/ls/",
+      "read": true
+    },
+    "dk-push": {
+      "title": "docker image push",
+      "url": "https://docs.docker.com/reference/cli/docker/image/push/",
+      "read": true
+    },
+    "dk-tag": {
+      "title": "docker image tag",
+      "url": "https://docs.docker.com/reference/cli/docker/image/tag/",
+      "read": true
+    },
+    "dk-login": {
+      "title": "docker login",
+      "url": "https://docs.docker.com/reference/cli/docker/login/",
+      "read": true
+    },
+    "dk-hub": {
+      "title": "Create a repository (Docker Hub)",
+      "url": "https://docs.docker.com/docker-hub/repos/create/",
+      "read": true
+    },
+    "dk-share": {
+      "title": "Share your image on Docker Hub",
+      "url": "https://docs.docker.com/learn/paths/build-and-share-your-own-images/",
+      "read": false,
+      "note": "Seule la page d'index du parcours a été lue."
+    },
+    "dk-cli": {
+      "title": "docker (CLI reference)",
+      "url": "https://docs.docker.com/reference/cli/docker/",
+      "read": true
+    },
+    "dk-install": {
+      "title": "Install Docker Engine / Desktop",
+      "url": "https://docs.docker.com/get-started/get-docker/",
+      "read": false
+    },
+    "dk-build-cache": {
+      "title": "Using the build cache",
+      "url": "https://docs.docker.com/get-started/docker-concepts/building-images/using-the-build-cache/",
+      "read": false,
+      "note": "Le serveur a renvoyé le contenu d'une autre page."
+    },
+    "dk-buildx": {
+      "title": "Multi-platform builds",
+      "url": "https://docs.docker.com/build/building/multi-platform/",
+      "read": false
+    },
+    "dk-security": {
+      "title": "Docker security",
+      "url": "https://docs.docker.com/engine/security/",
+      "read": false
+    },
+    "dk-stats": {
+      "title": "docker stats",
+      "url": "https://docs.docker.com/reference/cli/docker/container/stats/",
+      "read": true
+    },
+    "dk-port-pub": {
+      "title": "Port publishing and mapping",
+      "url": "https://docs.docker.com/engine/network/port-publishing/",
+      "read": true
+    },
+    "dk-exec": {
+      "title": "docker container exec",
+      "url": "https://docs.docker.com/reference/cli/docker/container/exec/",
+      "read": true
+    },
+    "dk-rm": {
+      "title": "docker container rm",
+      "url": "https://docs.docker.com/reference/cli/docker/container/rm/",
+      "read": true
+    },
+    "dk-stop": {
+      "title": "docker container stop",
+      "url": "https://docs.docker.com/reference/cli/docker/container/stop/",
+      "read": true
+    },
+    "dk-res": {
+      "title": "Resource constraints",
+      "url": "https://docs.docker.com/engine/containers/resource_constraints/",
+      "read": true
+    },
+    "dk-restart": {
+      "title": "Start containers automatically",
+      "url": "https://docs.docker.com/engine/containers/start-containers-automatically/",
+      "read": true
+    },
+    "dk-vars": {
+      "title": "Build variables",
+      "url": "https://docs.docker.com/build/building/variables/",
+      "read": true
+    },
+    "dk-bestp": {
+      "title": "Building best practices",
+      "url": "https://docs.docker.com/build/building/best-practices/",
+      "read": true
+    },
+    "dk-startup": {
+      "title": "Control startup and shutdown order in Compose",
+      "url": "https://docs.docker.com/compose/how-tos/startup-order/",
+      "read": true
+    },
+    "dk-include": {
+      "title": "Include (Compose)",
+      "url": "https://docs.docker.com/compose/how-tos/multiple-compose-files/include/",
+      "read": true
+    },
+    "dk-watch": {
+      "title": "Use Compose Watch",
+      "url": "https://docs.docker.com/compose/how-tos/file-watch/",
+      "read": true
+    },
+    "dk-bridge": {
+      "title": "Bridge network driver",
+      "url": "https://docs.docker.com/engine/network/drivers/bridge/",
+      "read": true
+    },
+    "dk-none": {
+      "title": "None network driver",
+      "url": "https://docs.docker.com/engine/network/drivers/none/",
+      "read": true
+    },
+    "dk-cp": {
+      "title": "docker container cp",
+      "url": "https://docs.docker.com/reference/cli/docker/container/cp/",
+      "read": true
+    },
+    "dk-logs": {
+      "title": "docker container logs",
+      "url": "https://docs.docker.com/reference/cli/docker/container/logs/",
+      "read": true
+    },
+    "dk-regimg": {
+      "title": "registry (image officielle)",
+      "url": "https://hub.docker.com/_/registry",
+      "read": true
+    }
+  },
+  "topics": [
+    {
+      "id": "concept-conteneur",
+      "title": "Ce qu'est un conteneur : un processus isolé qui partage le noyau de l'hôte, différent d'une machine virtuelle",
+      "level": "Débutant",
+      "status": "covered",
+      "refs": [
+        "dk-container"
+      ],
+      "commands": [],
+      "pitfalls": [
+        "Confondre conteneur et machine virtuelle",
+        "Croire qu'un conteneur garde ses données quand on le supprime"
+      ],
+      "lesson": "docker-1"
+    },
+    {
+      "id": "image-nom-registre",
+      "title": "Image, registre, nom registry/dépôt:tag ; télécharger une image",
+      "level": "Débutant",
+      "status": "covered",
+      "refs": [
+        "dk-container",
+        "dk-first",
+        "dk-ls",
+        "dk-tag"
+      ],
+      "commands": [
+        "docker pull",
+        "docker image ls"
+      ],
+      "pitfalls": [
+        "Oublier que sans tag c'est latest",
+        "Les pages image/registre de la doc n'ont pas pu être lues : à relire avant d'écrire"
+      ],
+      "lesson": "docker-2",
+      "labs": [
+        2
+      ]
+    },
+    {
+      "id": "premier-conteneur",
+      "title": "Lancer un conteneur : run -d --name, ps, logs",
+      "level": "Débutant",
+      "status": "covered",
+      "refs": [
+        "dk-first",
+        "dk-run-ref",
+        "dk-ls"
+      ],
+      "commands": [
+        "docker run -d --name",
+        "docker ps",
+        "docker logs"
+      ],
+      "pitfalls": [
+        "Lancer sans nom, puis chercher l'ID",
+        "Un conteneur sans processus au premier plan s'arrête aussitôt"
+      ],
+      "lesson": "docker-3",
+      "labs": [
+        4
+      ]
+    },
+    {
+      "id": "publier-port",
+      "title": "Publier un port : -p HÔTE:CONTENEUR, plusieurs copies sur des ports différents, liaison à 127.0.0.1",
+      "level": "Débutant",
+      "status": "covered",
+      "refs": [
+        "dk-first",
+        "dk-run-ref",
+        "dk-port-pub"
+      ],
+      "commands": [
+        "docker run -d --name web -p 8080:80",
+        "docker ps",
+        "docker rm -f"
+      ],
+      "pitfalls": [
+        "Inverser hôte et conteneur",
+        "Sans -p, rien n'est joignable depuis l'hôte",
+        "Sans adresse, le port est publié sur toutes les interfaces"
+      ],
+      "lesson": "docker-4",
+      "labs": [
+        3
+      ]
+    },
+    {
+      "id": "entrer-conteneur",
+      "title": "Regarder dedans : exec, exec -it bash, hostname, ps aux",
+      "level": "Débutant",
+      "status": "covered",
+      "refs": [
+        "dk-first",
+        "dk-exec"
+      ],
+      "commands": [
+        "docker exec web hostname",
+        "docker exec -it web bash"
+      ],
+      "pitfalls": [
+        "Oublier -it pour un shell interactif",
+        "Chaque conteneur a ses propres données"
+      ],
+      "lesson": "docker-5",
+      "labs": [
+        5
+      ]
+    },
+    {
+      "id": "variables-env",
+      "title": "Configurer avec une variable d'environnement : -e, printenv",
+      "level": "Débutant",
+      "status": "covered",
+      "refs": [
+        "dk-first",
+        "dk-run-ref"
+      ],
+      "commands": [
+        "docker run -d --name web -e",
+        "docker exec web printenv"
+      ],
+      "pitfalls": [
+        "Les variables sont fixées à la création : pour en changer une, recréer le conteneur"
+      ],
+      "lesson": "docker-6"
+    },
+    {
+      "id": "cycle-vie-menage",
+      "title": "Cycle de vie et ménage : stop, start, rm, rm -f, ps -a, container prune, image rm",
+      "level": "Débutant",
+      "status": "covered",
+      "refs": [
+        "dk-first",
+        "dk-ls",
+        "dk-rm",
+        "dk-stop"
+      ],
+      "commands": [
+        "docker stop",
+        "docker ps -a",
+        "docker start",
+        "docker rm",
+        "docker rm -f",
+        "docker container prune"
+      ],
+      "pitfalls": [
+        "stop garde les données, rm les perd",
+        "prune supprime TOUS les conteneurs arrêtés de la machine"
+      ],
+      "lesson": "docker-7",
+      "labs": [
+        1
+      ]
+    },
+    {
+      "id": "volumes-nommes",
+      "title": "Garder des données : volume nommé, -v nom:chemin, volume ls / inspect / rm",
+      "level": "Intermédiaire",
+      "status": "covered",
+      "refs": [
+        "dk-persist",
+        "dk-volumes"
+      ],
+      "commands": [
+        "docker run --rm -v",
+        "docker volume ls",
+        "docker volume inspect",
+        "docker volume rm"
+      ],
+      "pitfalls": [
+        "Un volume non vide masque les fichiers de l'image à cet emplacement",
+        "Docker refuse de supprimer un volume utilisé"
+      ],
+      "lesson": "docker-8",
+      "labs": [
+        79
+      ]
+    },
+    {
+      "id": "bind-mounts",
+      "title": "Partager un dossier de l'hôte : bind mount, :ro, volume ou bind mount ?",
+      "level": "Intermédiaire",
+      "status": "covered",
+      "refs": [
+        "dk-persist",
+        "dk-volumes"
+      ],
+      "commands": [
+        "docker run -d --name site -p 8080:80 -v",
+        "docker exec site"
+      ],
+      "pitfalls": [
+        "Chemin relatif non accepté sous -v",
+        "Écrire dans un montage en lecture seule échoue"
+      ],
+      "lesson": "docker-9",
+      "labs": [
+        80
+      ]
+    },
+    {
+      "id": "dockerfile-base",
+      "title": "Écrire un Dockerfile : FROM, WORKDIR, COPY, RUN, EXPOSE, CMD ; docker build -t ; .dockerignore",
+      "level": "Intermédiaire",
+      "status": "covered",
+      "refs": [
+        "dk-dockerfile",
+        "dk-dockerfile-ref"
+      ],
+      "commands": [
+        "docker build -t",
+        "docker image ls"
+      ],
+      "pitfalls": [
+        "EXPOSE ne publie pas le port",
+        "Oublier .dockerignore : tout le dossier part dans le contexte"
+      ],
+      "lesson": "docker-10",
+      "labs": [
+        6
+      ]
+    },
+    {
+      "id": "cmd-entrypoint",
+      "title": "CMD et ENTRYPOINT : commande par défaut, arguments de docker run qui la remplacent",
+      "level": "Intermédiaire",
+      "status": "covered",
+      "refs": [
+        "dk-dockerfile",
+        "dk-dockerfile-ref"
+      ],
+      "commands": [
+        "docker run --rm hello:1.0 echo",
+        "docker run --rm hello:2.0",
+        "docker image inspect --format"
+      ],
+      "pitfalls": [
+        "Confondre CMD (remplaçable) et ENTRYPOINT (programme fixe)",
+        "Détail des instructions non lu dans la référence : à lire avant d'écrire"
+      ],
+      "lesson": "docker-11"
+    },
+    {
+      "id": "couches-cache",
+      "title": "Couches d'une image et cache de build : ordre des instructions, image history, docker diff",
+      "level": "Intermédiaire",
+      "status": "covered",
+      "refs": [
+        "dk-layers"
+      ],
+      "commands": [
+        "docker build -t layers:1",
+        "docker image history"
+      ],
+      "pitfalls": [
+        "COPY de tout le code avant npm ci : l'installation est refaite à chaque modification"
+      ],
+      "lesson": "docker-12"
+    },
+    {
+      "id": "reseau-utilisateur",
+      "title": "Réseaux : bridge par défaut, réseau défini par l'utilisateur, résolution par nom de conteneur",
+      "level": "Intermédiaire",
+      "status": "covered",
+      "refs": [
+        "dk-network",
+        "dk-compose-multi"
+      ],
+      "commands": [
+        "docker network create",
+        "docker network connect",
+        "docker run --rm --network"
+      ],
+      "pitfalls": [
+        "Sur le bridge par défaut, pas de résolution par nom",
+        "Un conteneur oublié hors du réseau ne trouve pas son voisin"
+      ],
+      "lesson": "docker-13",
+      "labs": [
+        81
+      ]
+    },
+    {
+      "id": "compose-base",
+      "title": "Docker Compose : compose.yaml, up -d, ps, logs, down, down --volumes",
+      "level": "Intermédiaire",
+      "status": "covered",
+      "refs": [
+        "dk-compose-model",
+        "dk-compose-multi",
+        "dk-compose-qs"
+      ],
+      "commands": [
+        "docker compose up -d",
+        "docker compose ps",
+        "docker compose logs",
+        "docker compose down"
+      ],
+      "pitfalls": [
+        "down garde les volumes, --volumes les supprime",
+        "Nom du fichier : compose.yaml de préférence à docker-compose.yml"
+      ],
+      "lesson": "docker-14",
+      "labs": [
+        82,
+        83
+      ]
+    },
+    {
+      "id": "compose-sante",
+      "title": "Compose : healthcheck et depends_on avec condition service_healthy",
+      "level": "Intermédiaire",
+      "status": "covered",
+      "refs": [
+        "dk-compose-multi",
+        "dk-startup"
+      ],
+      "commands": [
+        "docker compose up -d",
+        "docker compose ps"
+      ],
+      "pitfalls": [
+        "Démarrer l'appli avant que la base soit prête"
+      ],
+      "lesson": "docker-15"
+    },
+    {
+      "id": "partager-image",
+      "title": "Partager une image : docker tag, docker login, docker push ; dépôt Docker Hub",
+      "level": "Intermédiaire",
+      "status": "covered",
+      "refs": [
+        "dk-tag",
+        "dk-login",
+        "dk-push",
+        "dk-hub",
+        "dk-regimg"
+      ],
+      "commands": [
+        "docker tag",
+        "docker push",
+        "docker pull"
+      ],
+      "pitfalls": [
+        "Oublier de taguer avec le nom du dépôt",
+        "Passer le mot de passe en ligne de commande : préférer --password-stdin",
+        "Le guide 'Share on Docker Hub' n'a pas été lu en entier"
+      ],
+      "lesson": "docker-16",
+      "labs": [
+        84,
+        85
+      ]
+    },
+    {
+      "id": "multi-stage",
+      "title": "Builds multi-étapes : COPY --from, --target, image finale légère",
+      "level": "Avancé",
+      "status": "covered",
+      "refs": [
+        "dk-multistage"
+      ],
+      "commands": [
+        "docker build --target"
+      ],
+      "pitfalls": [
+        "Embarquer compilateurs et dépendances de test dans l'image finale"
+      ],
+      "lesson": "docker-17",
+      "labs": [
+        6
+      ]
+    },
+    {
+      "id": "compose-watch-fichiers",
+      "title": "Compose : watch, fichiers multiples (include), docker compose config, logs -f, exec",
+      "level": "Avancé",
+      "status": "covered",
+      "refs": [
+        "dk-include",
+        "dk-watch"
+      ],
+      "commands": [
+        "docker compose config"
+      ],
+      "pitfalls": [],
+      "lesson": "docker-18",
+      "labs": [
+        82
+      ]
+    },
+    {
+      "id": "ressources-redemarrage",
+      "title": "Limiter les ressources et redémarrer : --memory, --cpus, --restart",
+      "level": "Avancé",
+      "status": "covered",
+      "refs": [
+        "dk-res",
+        "dk-restart",
+        "dk-run-ref"
+      ],
+      "commands": [
+        "docker run -d --name res-web",
+        "docker stats --no-stream"
+      ],
+      "pitfalls": [
+        "Un arrêt volontaire n'est pas rattrapé par la politique de redémarrage"
+      ],
+      "lesson": "docker-19",
+      "labs": [
+        86
+      ]
+    },
+    {
+      "id": "sauvegarde-volume",
+      "title": "Sauvegarder et restaurer un volume : --volumes-from, tar",
+      "level": "Avancé",
+      "status": "covered",
+      "refs": [
+        "dk-volumes"
+      ],
+      "commands": [
+        "docker run --rm --volumes-from"
+      ],
+      "pitfalls": [
+        "Supprimer un volume sans copie"
+      ],
+      "lesson": "docker-20"
+    },
+    {
+      "id": "reseaux-avances",
+      "title": "Réseaux avancés : plusieurs réseaux, pilotes (host, none, overlay, macvlan), IPv6, priorité de passerelle",
+      "level": "Expert",
+      "status": "backlog",
+      "refs": [
+        "dk-network"
+      ],
+      "commands": [],
+      "pitfalls": [],
+      "reason": "Page lue en entier mais hors besoin immédiat ; à planifier après les leçons de base."
+    },
+    {
+      "id": "buildx-multiarch",
+      "title": "Builds multi-plateformes avec buildx",
+      "level": "Expert",
+      "status": "backlog",
+      "refs": [
+        "dk-buildx"
+      ],
+      "commands": [],
+      "pitfalls": [],
+      "labs": [
+        46
+      ],
+      "reason": "Page non lue. Un lab existe déjà."
+    },
+    {
+      "id": "securite-conteneur",
+      "title": "Sécurité : utilisateur non-root (USER), secrets, analyse des images",
+      "level": "Expert",
+      "status": "backlog",
+      "refs": [
+        "dk-security"
+      ],
+      "commands": [],
+      "pitfalls": [],
+      "reason": "Page non lue ; les détails de USER dans la référence Dockerfile non plus."
+    },
+    {
+      "id": "observer-ressources",
+      "title": "Observer : docker stats",
+      "level": "Intermédiaire",
+      "status": "backlog",
+      "refs": [
+        "dk-stats"
+      ],
+      "commands": [],
+      "pitfalls": [],
+      "labs": [
+        7
+      ],
+      "reason": "docker stats est utilisé dans docker-19 (lu : page stats)."
+    },
+    {
+      "id": "installation",
+      "title": "Installer Docker (Engine ou Desktop)",
+      "level": "Débutant",
+      "status": "backlog",
+      "refs": [
+        "dk-install"
+      ],
+      "commands": [],
+      "pitfalls": [],
+      "reason": "Page non lue ; dépend de l'OS de chaque apprenant."
+    },
+    {
+      "id": "swarm-orchestration",
+      "title": "Swarm et stacks (docker service, docker stack)",
+      "level": "Expert",
+      "status": "out_of_scope",
+      "refs": [
+        "dk-cli"
+      ],
+      "commands": [],
+      "pitfalls": [],
+      "reason": "Orchestration : traitée par le futur module Kubernetes ; Swarm n'est pas retenu."
+    },
+    {
+      "id": "volumes-pilotes-reseau",
+      "title": "Volumes via pilotes NFS, CIFS, stockage bloc",
+      "level": "Expert",
+      "status": "out_of_scope",
+      "refs": [
+        "dk-volumes"
+      ],
+      "commands": [],
+      "pitfalls": [],
+      "reason": "Dépend d'une infrastructure externe, impossible à rejouer dans un conteneur jetable."
+    },
+    {
+      "id": "arg-env",
+      "title": "ARG et ENV : variables de build et de conteneur",
+      "level": "Intermédiaire",
+      "status": "covered",
+      "refs": [
+        "dk-vars"
+      ],
+      "commands": [
+        "docker build --build-arg"
+      ],
+      "pitfalls": [
+        "Mettre un secret dans ARG ou ENV"
+      ],
+      "lesson": "docker-21"
+    },
+    {
+      "id": "healthcheck-image",
+      "title": "HEALTHCHECK dans un Dockerfile",
+      "level": "Avancé",
+      "status": "covered",
+      "refs": [
+        "dk-run-ref",
+        "dk-bestp"
+      ],
+      "commands": [
+        "docker inspect -f"
+      ],
+      "pitfalls": [
+        "Croire qu'un conteneur Up est sain"
+      ],
+      "lesson": "docker-22"
+    },
+    {
+      "id": "utilisateur-non-root",
+      "title": "USER : ne pas tourner en root",
+      "level": "Avancé",
+      "status": "covered",
+      "refs": [
+        "dk-bestp"
+      ],
+      "commands": [
+        "docker run --rm --user"
+      ],
+      "pitfalls": [
+        "Application root par défaut"
+      ],
+      "lesson": "docker-23"
+    },
+    {
+      "id": "filtres-formats",
+      "title": "Filtres et formats : --filter, --format, -q, port, inspect -f",
+      "level": "Intermédiaire",
+      "status": "covered",
+      "refs": [
+        "dk-ls"
+      ],
+      "commands": [
+        "docker ps --filter",
+        "docker port"
+      ],
+      "pitfalls": [],
+      "lesson": "docker-24"
+    },
+    {
+      "id": "isolation-reseau",
+      "title": "Isolation des réseaux, network connect, --network none",
+      "level": "Avancé",
+      "status": "covered",
+      "refs": [
+        "dk-network",
+        "dk-bridge",
+        "dk-none"
+      ],
+      "commands": [
+        "docker network connect",
+        "docker run --rm --network none"
+      ],
+      "pitfalls": [
+        "Supposer que deux réseaux se voient"
+      ],
+      "lesson": "docker-25"
+    },
+    {
+      "id": "depannage",
+      "title": "logs --tail/-t, top, cp",
+      "level": "Intermédiaire",
+      "status": "covered",
+      "refs": [
+        "dk-logs",
+        "dk-cp"
+      ],
+      "commands": [
+        "docker logs",
+        "docker cp"
+      ],
+      "pitfalls": [
+        "cp crée des fichiers root et pas de dossiers parents"
+      ],
+      "lesson": "docker-26"
+    }
+  ]
+}
