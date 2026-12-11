@@ -69,8 +69,8 @@
     "dk-dockerfile-ref": {
       "title": "Dockerfile reference",
       "url": "https://docs.docker.com/reference/dockerfile/",
-      "read": false,
-      "note": "Seul le début (40 000 car. sur 127 000) a été lu : COPY, ADD, CMD, ENTRYPOINT, HEALTHCHECK, USER en détail restent à lire."
+      "read": true,
+      "note": "Page récupérée en entier (2026-12-11) ; relues en détail : CMD, ENTRYPOINT (formes exec/shell, signaux), HEALTHCHECK (valeurs par défaut). USER, COPY et ADD relus seulement en survol."
     },
     "dk-network": {
       "title": "Networking overview",

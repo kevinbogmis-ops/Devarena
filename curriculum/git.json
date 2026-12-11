@@ -60,7 +60,7 @@
     "pg-3-1": {
       "title": "Pro Git 3.1 Branches in a Nutshell",
       "url": "https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell",
-      "read": false
+      "read": true
     },
     "pg-3-2": {
       "title": "Pro Git 3.2 Basic Branching and Merging",

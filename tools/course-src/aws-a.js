@@ -174,7 +174,7 @@ cat > politique.json <<'EOF'
 EOF`,
   init: { compte: [], ressources: ["s3://donnees-sensibles"], reseau: [] },
   steps: [
-    { say: "Un bucket est privé à la création, mais une mauvaise politique ou une ACL peut l'ouvrir au monde. AWS propose un **verrou global** : *Block Public Access*, qui prime sur les règles du bucket. On l'active toujours, sauf pour un site volontairement public.", z: {} },
+    { say: "Un bucket est privé à la création (et, depuis 2023, les ACL sont désactivées par défaut : seule la politique compte), mais une mauvaise politique peut l'ouvrir au monde. AWS propose un **verrou global** : *Block Public Access*, qui prime sur les règles du bucket. On l'active toujours, sauf pour un site volontairement public.", z: {} },
     { say: "On active les quatre protections sur le bucket.", cmd: "aws s3api put-public-access-block --bucket donnees-sensibles --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true", z: { ressources: ["s3://donnees-sensibles (accès public bloqué)"] }, title: "Bloquer l'accès public" },
     { say: "On relit la configuration appliquée.", cmd: "aws s3api get-public-access-block --bucket donnees-sensibles --query 'PublicAccessBlockConfiguration' --output json", title: "Vérifier" },
     { say: "Une **politique de bucket** ajoute des règles au niveau du bucket. Celle-ci **refuse** tout accès qui n'est pas en HTTPS (`aws:SecureTransport` faux).", cmd: "cat politique.json", title: "Une politique de bucket" },
@@ -209,7 +209,7 @@ EOF`,
     { say: "On dépose un fichier privé.", cmd: "aws s3 cp contrat.txt s3://archives-demo/contrat.txt", title: "Un fichier privé" },
     { say: "`aws s3 presign` fabrique une **URL signée**, valable le temps demandé (ici 5 minutes) : quiconque la possède peut télécharger l'objet, puis elle expire.", cmd: "aws s3 presign s3://archives-demo/contrat.txt --expires-in 300 | sed -E 's/(Signature|AWSAccessKeyId)=[^&]+/\\1=…/g'", m: "^aws s3 presign .+$", sub: [[/Expires=\d+/, "Expires=1796900000"]], title: "Lien pré-signé" },
     { say: "L'URL contient l'identifiant, la date d'expiration et une **signature** calculée avec la clé secrète : modifier un caractère l'invalide.", z: {} },
-    { say: "**Piège** : le lien pré-signé hérite des **droits de celui qui l'a créé** et reste valable même si on change la politique du bucket, jusqu'à expiration. Garde la durée **courte**, et ne le publie pas sur un canal public." }
+    { say: "**Piège** : le lien pré-signé hérite des **droits de celui qui l'a créé** (vérifiés à chaque utilisation) et reste valable **jusqu'à son expiration, ou plus tôt si les identifiants qui l'ont créé sont révoqués, supprimés ou temporaires** (créé avec un rôle, il expire avec la session du rôle, même si tu demandes plus long). Il n'existe pas de bouton pour l'annuler seul : garde la durée **courte**, et ne le publie pas sur un canal public." }
   ],
   recap: ["Cycle de vie : transition et expiration automatiques par préfixe.", "`aws s3 presign` : URL temporaire vers un objet privé.", "Durée courte, droits hérités du créateur."],
   quiz: [["À quoi sert une règle d'expiration ?", ["Supprimer automatiquement les anciens objets", "Chiffrer", "Copier vers une autre région", "Bloquer l'accès"], "Pratique pour les journaux."], ["Qu'est-ce qu'un lien pré-signé ?", ["Une URL temporaire d'accès à un objet privé", "Un lien public permanent", "Un VPN", "Un certificat"], "Il expire à la date donnée."]]

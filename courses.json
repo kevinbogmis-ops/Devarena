@@ -2301,7 +2301,7 @@
           "goal": "Travailler sur une nouveauté sans toucher à la version stable.",
           "steps": [
             {
-              "say": "Une **branche** est une ligne de commits indépendante. `main` porte la version stable. Pour une nouveauté, on crée une branche à part.",
+              "say": "Une **branche** est une ligne de commits indépendante. `main` porte la version stable. Pour une nouveauté, on crée une branche à part. Techniquement, une branche n'est qu'un **pointeur léger et déplaçable** vers un commit : en créer une est quasi instantané, et chaque nouveau commit fait avancer le pointeur de la branche courante.",
               "state": {
                 "repo": true,
                 "work": [
@@ -2342,7 +2342,7 @@
               }
             },
             {
-              "say": "`git switch -c feature/login` crée la branche `feature/login` et t'y place. `HEAD` indique où tu te trouves.",
+              "say": "`git switch -c feature/login` crée la branche `feature/login` et t'y place. `HEAD` indique où tu te trouves : c'est un pointeur spécial vers la branche courante. (`git branch feature/login` crée aussi une branche, mais **sans** t'y placer.)",
               "state": {
                 "repo": true,
                 "work": [
@@ -8376,7 +8376,7 @@
               "title": "Passer un argument"
             },
             {
-              "say": "Pour voir comment une image est configurée, `docker image inspect` avec un format : l'ENTRYPOINT d'abord, le CMD ensuite.",
+              "say": "Pour voir comment une image est configurée, `docker image inspect` avec un format : l'ENTRYPOINT d'abord, le CMD ensuite. **Pièges** (référence Dockerfile) : seul le **dernier** `CMD` d'un Dockerfile compte ; pour que `CMD` serve d'arguments à `ENTRYPOINT`, écris les deux en **forme exec** (liste JSON, comme ici) ; la **forme shell** de `ENTRYPOINT` ignore `CMD` et les arguments de `docker run`, et lance le programme sous un `/bin/sh -c` qui **ne transmet pas les signaux** (un `docker stop` finit alors par un arrêt brutal).",
               "state": {
                 "images": [
                   "alpine:3.20",
@@ -9045,7 +9045,7 @@
               "title": "Lire le Dockerfile"
             },
             {
-              "say": "`--interval` : le délai entre deux tests ; `--timeout` : la durée max d'un test ; `--retries` : le nombre d'échecs avant de déclarer `unhealthy`. `curl -f` échoue si la page renvoie une erreur HTTP.",
+              "say": "`--interval` : le délai entre deux tests ; `--timeout` : la durée max d'un test ; `--retries` : le nombre d'échecs avant de déclarer `unhealthy` (valeurs par défaut : intervalle 30 s, délai max 30 s, 3 essais ; `--start-period` laisse du temps à une application lente à démarrer). `curl -f` échoue si la page renvoie une erreur HTTP.",
               "state": {
                 "images": [
                   "nginx:1.27",
@@ -18153,7 +18153,7 @@
               "title": "L'état local"
             },
             {
-              "say": "Un backend déclaré dans le bloc `terraform { backend ... }` change cet emplacement. Pour s'entraîner, on utilise le backend `local` avec un chemin différent. En production, ce serait un stockage distant (S3 + verrou, Azure, GCS, Terraform Cloud).",
+              "say": "Un backend déclaré dans le bloc `terraform { backend ... }` change cet emplacement. Pour s'entraîner, on utilise le backend `local` avec un chemin différent. En production, ce serait un stockage distant (S3, Azure, GCS, HCP Terraform). Avec S3, le verrou s'active par `use_lockfile = true` ; l'ancien verrou par table DynamoDB (`dynamodb_table`) est déprécié.",
               "state": {
                 "zones": {
                   "files": [
@@ -19488,7 +19488,7 @@
               "title": "Appliquer"
             },
             {
-              "say": "Mais regardons l'**état** : la valeur y est stockée **en clair**. `sensitive` est un masque d'affichage, pas un chiffrement.",
+              "say": "Mais regardons l'**état** : la valeur y est stockée **en clair** (comme dans les fichiers de plan, et `terraform output -json` ou `-raw` l'affiche aussi en clair). `sensitive` est un masque d'affichage, pas un chiffrement.",
               "state": {
                 "zones": {
                   "files": [
@@ -34199,7 +34199,7 @@
           "goal": "Verrouiller un bucket et comprendre les politiques de bucket.",
           "steps": [
             {
-              "say": "Un bucket est privé à la création, mais une mauvaise politique ou une ACL peut l'ouvrir au monde. AWS propose un **verrou global** : *Block Public Access*, qui prime sur les règles du bucket. On l'active toujours, sauf pour un site volontairement public.",
+              "say": "Un bucket est privé à la création (et, depuis 2023, les ACL sont désactivées par défaut : seule la politique compte), mais une mauvaise politique peut l'ouvrir au monde. AWS propose un **verrou global** : *Block Public Access*, qui prime sur les règles du bucket. On l'active toujours, sauf pour un site volontairement public.",
               "state": {
                 "zones": {
                   "compte": [],
@@ -34470,7 +34470,7 @@
               }
             },
             {
-              "say": "**Piège** : le lien pré-signé hérite des **droits de celui qui l'a créé** et reste valable même si on change la politique du bucket, jusqu'à expiration. Garde la durée **courte**, et ne le publie pas sur un canal public.",
+              "say": "**Piège** : le lien pré-signé hérite des **droits de celui qui l'a créé** (vérifiés à chaque utilisation) et reste valable **jusqu'à son expiration, ou plus tôt si les identifiants qui l'ont créé sont révoqués, supprimés ou temporaires** (créé avec un rôle, il expire avec la session du rôle, même si tu demandes plus long). Il n'existe pas de bouton pour l'annuler seul : garde la durée **courte**, et ne le publie pas sur un canal public.",
               "state": {
                 "zones": {
                   "compte": [],
@@ -41503,10 +41503,10 @@
           "id": "supabase-2",
           "title": "Projet, URL et clés d'API",
           "minutes": 4,
-          "goal": "Comprendre les identifiants d'un projet Supabase et la différence entre clé publique et clé secrète.",
+          "goal": "Comprendre les identifiants d'un projet et la différence entre clé publiable et clé secrète.",
           "steps": [
             {
-              "say": "Chaque projet Supabase possède une **URL** (`https://<ref>.supabase.co`) et deux clés d'API : la clé **anon** (publique, destinée au navigateur ou à l'application mobile) et la clé **service_role** (**secrète**, réservée au serveur). Elles se copient depuis le tableau de bord : *Project Settings › API*. Voici un fichier de configuration fictif.",
+              "say": "Chaque projet Supabase possède une **URL** (`https://<ref>.supabase.co`) et des **clés d'API**. Une clé n'identifie **pas un utilisateur** mais **une application** (une page web, une appli mobile, un serveur) : l'utilisateur, lui, s'identifie séparément avec Supabase Auth. Deux clés à connaître : la clé **publiable** (`sb_publishable_…`, faite pour le navigateur et les applis mobiles) et la clé **secrète** (`sb_secret_…`, réservée au serveur). Elles se copient depuis le tableau de bord (*Connect*). Voici un fichier de configuration fictif.",
               "state": {
                 "zones": {
                   "projet": [
@@ -41520,18 +41520,21 @@
               "match": "^cat cles\\.env( \\| cut -c1-70)?$",
               "out": [
                 "SUPABASE_URL=https://abcdefghijklmnop.supabase.co",
-                "SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5",
-                "SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2x"
+                "SUPABASE_PUBLISHABLE_KEY=sb_publishable_AbCdEfGhIjKlMnOp_exemple",
+                "SUPABASE_SECRET_KEY=sb_secret_ExEmPlE_ne_jamais_publier",
+                "# anciennes clés (JWT), encore valables tant qu'elles ne sont pas dé",
+                "SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5"
               ],
               "title": "Le fichier de configuration"
             },
             {
-              "say": "Une clé est un **JWT** (*JSON Web Token*) : trois parties séparées par des points (en-tête, contenu, signature), les deux premières encodées en base64. On décode le contenu de la clé **anon** : il annonce simplement le rôle.",
+              "say": "Chaque clé correspond à un rôle PostgreSQL, celui sur lequel portent vos politiques de sécurité : **publiable** → `anon` (visiteur) ou `authenticated` (si un utilisateur est connecté) ; **secrète** → `service_role`, qui **contourne toute la sécurité par lignes (RLS)**. Les anciennes clés `anon` et `service_role` sont des **JWT** longs (commençant par `eyJ`) ; Supabase prévoit de les retirer début 2027, donc on migre vers les nouvelles clés. On décode le contenu d'une ancienne clé pour voir qu'elle annonce simplement un rôle.",
               "state": {
                 "zones": {
                   "projet": [
                     "cles.env",
-                    "anon = rôle « anon »"
+                    "publiable → rôle anon / authenticated",
+                    "secrète → rôle service_role"
                   ],
                   "donnees": [],
                   "services": []
@@ -41542,55 +41545,52 @@
               "out": [
                 "{\"role\":\"anon\",\"iss\":\"supabase\"}"
               ],
-              "title": "Décoder la clé anon"
+              "title": "Décoder une ancienne clé"
             },
             {
-              "say": "Même opération pour la clé **service_role** : le rôle change, et avec lui tous les droits.",
+              "say": "Pour appeler l'API, on envoie la clé publiable dans l'en-tête `apikey`. (Sortie d'exemple : le projet est fictif.)",
               "state": {
                 "zones": {
                   "projet": [
                     "cles.env",
-                    "anon = rôle « anon »",
-                    "service_role = contourne la RLS"
+                    "publiable → rôle anon / authenticated",
+                    "secrète → rôle service_role"
                   ],
                   "donnees": [],
                   "services": []
                 }
               },
-              "cmd": "source cles.env && echo $SUPABASE_SERVICE_ROLE_KEY | cut -d. -f2 | base64 -d 2>/dev/null; echo",
-              "match": "^source cles\\.env && echo .+$",
-              "out": [
-                "{\"role\":\"service_role\",\"iss\":\"supabase\"}"
-              ],
-              "title": "Décoder la clé service_role"
-            },
-            {
-              "say": "Pour appeler l'API, on envoie la clé dans deux en-têtes (`apikey` et `Authorization: Bearer`). Voici la forme d'une requête (sortie d'exemple : le projet est fictif).",
-              "state": {
-                "zones": {
-                  "projet": [
-                    "cles.env",
-                    "anon = rôle « anon »",
-                    "service_role = contourne la RLS"
-                  ],
-                  "donnees": [],
-                  "services": []
-                }
-              },
-              "cmd": "curl -s \"$SUPABASE_URL/rest/v1/\" -H \"apikey: $SUPABASE_ANON_KEY\"",
+              "cmd": "curl -s \"$SUPABASE_URL/rest/v1/\" -H \"apikey: $SUPABASE_PUBLISHABLE_KEY\"",
               "out": [
                 "{\"swagger\":\"2.0\",\"info\":{\"title\":\"standard public schema\",\"version\":\"12.2.3\"}}"
               ],
               "title": "Appeler l'API (exemple)"
             },
             {
-              "say": "**Piège n°1** : la clé **service_role ne doit JAMAIS apparaître côté navigateur, dans une application mobile ni dans un dépôt Git** : elle ignore toutes les règles de sécurité. La clé **anon** peut, elle, être publique **parce que** la RLS protège les données. Si la clé secrète a fuité, **régénère-la** immédiatement dans le tableau de bord.",
+              "say": "Les clés se rangent dans un fichier `.env` **hors de Git** (ajouté au `.gitignore`), jamais dans le code. Un conseil de sécurité : la plateforme **refuse une clé secrète utilisée depuis un navigateur** (réponse 401), mais ne compte pas là-dessus.",
               "state": {
                 "zones": {
                   "projet": [
                     "cles.env",
-                    "anon = rôle « anon »",
-                    "service_role = contourne la RLS"
+                    ".gitignore"
+                  ],
+                  "donnees": [],
+                  "services": []
+                }
+              },
+              "cmd": "echo \".env\" >> .gitignore && cat .gitignore",
+              "out": [
+                ".env"
+              ],
+              "title": "Hors de Git"
+            },
+            {
+              "say": "**Piège n°1** : la clé **secrète ne doit JAMAIS apparaître côté navigateur, dans une application mobile ni dans un dépôt Git** : elle ignore toutes les règles de sécurité et donne accès à **toutes** les données. La clé publiable peut, elle, être publique **parce que** la RLS protège les données. Si une clé secrète a fuité, **fais-la tourner** (en créer une nouvelle et supprimer l'ancienne) immédiatement dans le tableau de bord.",
+              "state": {
+                "zones": {
+                  "projet": [
+                    "cles.env",
+                    ".gitignore"
                   ],
                   "donnees": [],
                   "services": []
@@ -41599,32 +41599,32 @@
             }
           ],
           "recap": [
-            "URL du projet + clé anon (publique) + clé service_role (secrète).",
-            "Une clé est un JWT : on peut lire son rôle (base64).",
-            "service_role jamais côté client ni dans Git ; la RLS protège ce que la clé anon peut voir."
+            "Une clé identifie une application, pas un utilisateur ; Auth identifie l'utilisateur.",
+            "Publiable (`sb_publishable_…`) = publique ; secrète (`sb_secret_…`) = serveur seulement, contourne la RLS. `anon`/`service_role` JWT = anciennes clés.",
+            "Clés dans `.env` hors de Git ; fuite = rotation immédiate."
           ],
           "quiz": [
             {
-              "q": "Quelle clé peut être publique ?",
+              "q": "Quelle clé peut être embarquée dans une page web ?",
               "options": [
-                "anon",
-                "service_role",
+                "La clé publiable",
+                "La clé secrète",
                 "Les deux",
                 "Aucune"
               ],
               "answer": 0,
-              "why": "La RLS limite ce que anon peut faire."
+              "why": "La RLS limite ce que la clé publiable peut faire."
             },
             {
-              "q": "Où ne doit jamais figurer la clé service_role ?",
+              "q": "Que fait la clé secrète vis-à-vis de la RLS ?",
               "options": [
-                "Sur le serveur",
-                "Dans un secret CI",
-                "Dans le navigateur ou Git",
-                "Dans un gestionnaire de secrets"
+                "Elle la respecte",
+                "Elle l'active",
+                "Elle la contourne (rôle service_role)",
+                "Elle la supprime"
               ],
               "answer": 2,
-              "why": "Elle contourne toute sécurité."
+              "why": "D'où l'interdiction de la mettre côté client."
             }
           ],
           "labs": []
@@ -42242,7 +42242,7 @@
               "out": [
                 "                          QUERY PLAN",
                 "--------------------------------------------------------------",
-                " Seq Scan on evenements  (cost=0.00..896.00 rows=49 width=13)",
+                " Seq Scan on evenements  (cost=0.00..896.00 rows=48 width=13)",
                 "   Filter: (utilisateur = 42)",
                 "(2 rows)"
               ],
@@ -42280,9 +42280,9 @@
               "out": [
                 "                                        QUERY PLAN",
                 "------------------------------------------------------------------------------------------",
-                " Bitmap Heap Scan on evenements  (cost=4.67..130.27 rows=49 width=13)",
+                " Bitmap Heap Scan on evenements  (cost=4.66..130.25 rows=48 width=13)",
                 "   Recheck Cond: (utilisateur = 42)",
-                "   ->  Bitmap Index Scan on evenements_utilisateur_idx  (cost=0.00..4.66 rows=49 width=0)",
+                "   ->  Bitmap Index Scan on evenements_utilisateur_idx  (cost=0.00..4.65 rows=48 width=0)",
                 "         Index Cond: (utilisateur = 42)",
                 "(4 rows)"
               ],
@@ -42302,8 +42302,8 @@
               "cmd": "psql -c \"explain analyze select count(*) from evenements where utilisateur = 42\" | grep -E 'Planning|Execution'",
               "match": "^psql -c \"explain analyze .+\"( \\| grep .+)?$",
               "out": [
-                " Planning Time: 0.197 ms",
-                " Execution Time: 0.147 ms"
+                " Planning Time: 0.176 ms",
+                " Execution Time: 0.174 ms"
               ],
               "title": "Mesurer"
             },
@@ -42625,7 +42625,7 @@
               "title": "Lister"
             },
             {
-              "say": "**Piège** : une fonction `security definer` s'exécute avec les droits de son **créateur** : elle contourne la RLS. N'en écris que si c'est nécessaire, fixe son `search_path` (`set search_path = ''`) pour éviter un détournement, et limite qui peut l'exécuter (`revoke execute … from public`).",
+              "say": "**Piège** : une fonction `security definer` s'exécute avec les droits de son **créateur** : elle contourne la RLS. N'en écris que si c'est nécessaire, fixe son `search_path` (`set search_path = ''`) pour éviter un détournement, et limite qui peut l'exécuter (`revoke execute … from public`). Ne la place jamais dans un schéma **exposé** par l'API (mets-la dans un schéma `private`) : elle serait appelable avec les droits de son créateur.",
               "state": {
                 "zones": {
                   "projet": [],
@@ -42855,7 +42855,7 @@
                   ]
                 }
               },
-              "cmd": "curl -s \"$SUPABASE_URL/rest/v1/taches?select=*\" -H \"apikey: $SUPABASE_ANON_KEY\"",
+              "cmd": "curl -s \"$SUPABASE_URL/rest/v1/taches?select=*\" -H \"apikey: $SUPABASE_PUBLISHABLE_KEY\"",
               "out": [
                 "[{\"id\":1,\"titre\":\"Écrire le cours\",\"faite\":false},{\"id\":2,\"titre\":\"Relire\",\"faite\":true}]"
               ],
@@ -42874,7 +42874,7 @@
                   ]
                 }
               },
-              "cmd": "curl -s -X POST \"$SUPABASE_URL/rest/v1/taches\" -H \"apikey: $SUPABASE_ANON_KEY\" -H \"Content-Type: application/json\" -H \"Prefer: return=representation\" -d '{\"titre\":\"Publier\"}'",
+              "cmd": "curl -s -X POST \"$SUPABASE_URL/rest/v1/taches\" -H \"apikey: $SUPABASE_PUBLISHABLE_KEY\" -H \"Content-Type: application/json\" -H \"Prefer: return=representation\" -d '{\"titre\":\"Publier\"}'",
               "match": "^curl -s -X POST .+$",
               "out": [
                 "[{\"id\":3,\"titre\":\"Publier\",\"faite\":false}]"
@@ -42894,7 +42894,7 @@
                   ]
                 }
               },
-              "cmd": "curl -s -X PATCH \"$SUPABASE_URL/rest/v1/taches?id=eq.3\" -H \"apikey: $SUPABASE_ANON_KEY\" -H \"Content-Type: application/json\" -d '{\"faite\":true}'",
+              "cmd": "curl -s -X PATCH \"$SUPABASE_URL/rest/v1/taches?id=eq.3\" -H \"apikey: $SUPABASE_PUBLISHABLE_KEY\" -H \"Content-Type: application/json\" -d '{\"faite\":true}'",
               "match": "^curl -s -X PATCH .+$",
               "title": "PATCH (exemple)"
             },
@@ -42911,7 +42911,7 @@
                   ]
                 }
               },
-              "cmd": "curl -s -X DELETE \"$SUPABASE_URL/rest/v1/taches?id=eq.3\" -H \"apikey: $SUPABASE_ANON_KEY\"",
+              "cmd": "curl -s -X DELETE \"$SUPABASE_URL/rest/v1/taches?id=eq.3\" -H \"apikey: $SUPABASE_PUBLISHABLE_KEY\"",
               "match": "^curl -s -X DELETE .+$",
               "title": "DELETE (exemple)"
             },
@@ -42994,7 +42994,7 @@
                   ]
                 }
               },
-              "cmd": "curl -s \"$SUPABASE_URL/rest/v1/taches?select=id,titre\" -H \"apikey: $SUPABASE_ANON_KEY\"",
+              "cmd": "curl -s \"$SUPABASE_URL/rest/v1/taches?select=id,titre\" -H \"apikey: $SUPABASE_PUBLISHABLE_KEY\"",
               "out": [
                 "[{\"id\":1,\"titre\":\"Écrire le cours\"},{\"id\":2,\"titre\":\"Relire\"}]"
               ],
@@ -43013,7 +43013,7 @@
                   ]
                 }
               },
-              "cmd": "curl -s \"$SUPABASE_URL/rest/v1/taches?faite=eq.true&select=titre\" -H \"apikey: $SUPABASE_ANON_KEY\"",
+              "cmd": "curl -s \"$SUPABASE_URL/rest/v1/taches?faite=eq.true&select=titre\" -H \"apikey: $SUPABASE_PUBLISHABLE_KEY\"",
               "out": [
                 "[{\"titre\":\"Relire\"}]"
               ],
@@ -43032,7 +43032,7 @@
                   ]
                 }
               },
-              "cmd": "curl -s \"$SUPABASE_URL/rest/v1/taches?titre=ilike.*cours*\" -H \"apikey: $SUPABASE_ANON_KEY\"",
+              "cmd": "curl -s \"$SUPABASE_URL/rest/v1/taches?titre=ilike.*cours*\" -H \"apikey: $SUPABASE_PUBLISHABLE_KEY\"",
               "out": [
                 "[{\"id\":1,\"titre\":\"Écrire le cours\",\"faite\":false}]"
               ],
@@ -43051,7 +43051,7 @@
                   ]
                 }
               },
-              "cmd": "curl -s \"$SUPABASE_URL/rest/v1/taches?order=cree_le.desc&limit=10&offset=10\" -H \"apikey: $SUPABASE_ANON_KEY\"",
+              "cmd": "curl -s \"$SUPABASE_URL/rest/v1/taches?order=cree_le.desc&limit=10&offset=10\" -H \"apikey: $SUPABASE_PUBLISHABLE_KEY\"",
               "out": [
                 "[ … 10 lignes … ]"
               ],
@@ -43070,7 +43070,7 @@
                   ]
                 }
               },
-              "cmd": "curl -sI \"$SUPABASE_URL/rest/v1/taches?limit=10\" -H \"apikey: $SUPABASE_ANON_KEY\" -H \"Prefer: count=exact\" | grep -i content-range",
+              "cmd": "curl -sI \"$SUPABASE_URL/rest/v1/taches?limit=10\" -H \"apikey: $SUPABASE_PUBLISHABLE_KEY\" -H \"Prefer: count=exact\" | grep -i content-range",
               "match": "^curl -sI .+$",
               "out": [
                 "content-range: 0-9/85"
@@ -43167,7 +43167,7 @@
               "title": "Installer (exemple)"
             },
             {
-              "say": "Voici un programme court. `createClient` reçoit l'URL et la clé **anon** (publique). `from('taches').select().eq().order().limit()` correspond exactement aux paramètres de la leçon précédente.",
+              "say": "Voici un programme court. `createClient` reçoit l'URL et la clé **publiable** (publique). `from('taches').select().eq().order().limit()` correspond exactement aux paramètres de la leçon précédente.",
               "state": {
                 "zones": {
                   "projet": [
@@ -43185,7 +43185,7 @@
               "out": [
                 "import { createClient } from '@supabase/supabase-js'",
                 "",
-                "const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_ANON_KEY)",
+                "const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY)",
                 "",
                 "// Lire",
                 "const { data, error } = await supabase",
@@ -43345,7 +43345,7 @@
                   ]
                 }
               },
-              "cmd": "curl -s -X POST \"$SUPABASE_URL/rest/v1/rpc/total_joueur\" -H \"apikey: $SUPABASE_ANON_KEY\" -H \"Content-Type: application/json\" -d '{\"nom\":\"alice\"}'",
+              "cmd": "curl -s -X POST \"$SUPABASE_URL/rest/v1/rpc/total_joueur\" -H \"apikey: $SUPABASE_PUBLISHABLE_KEY\" -H \"Content-Type: application/json\" -d '{\"nom\":\"alice\"}'",
               "match": "^curl -s -X POST .+/rpc/total_joueur.+$",
               "out": [
                 "150"
@@ -43469,7 +43469,7 @@
                   ]
                 }
               },
-              "cmd": "curl -s -X POST \"$SUPABASE_URL/auth/v1/signup\" -H \"apikey: $SUPABASE_ANON_KEY\" -H \"Content-Type: application/json\" -d '{\"email\":\"alice@example.org\",\"password\":\"un-mot-de-passe-long-et-unique\"}'",
+              "cmd": "curl -s -X POST \"$SUPABASE_URL/auth/v1/signup\" -H \"apikey: $SUPABASE_PUBLISHABLE_KEY\" -H \"Content-Type: application/json\" -d '{\"email\":\"alice@example.org\",\"password\":\"un-mot-de-passe-long-et-unique\"}'",
               "match": "^curl -s -X POST .+/auth/v1/signup.+$",
               "out": [
                 "{\"id\":\"11111111-1111-1111-1111-111111111111\",\"email\":\"alice@example.org\",\"confirmation_sent_at\":\"2026-12-10T10:00:00Z\"}"
@@ -43490,7 +43490,7 @@
                   ]
                 }
               },
-              "cmd": "curl -s -X POST \"$SUPABASE_URL/auth/v1/token?grant_type=password\" -H \"apikey: $SUPABASE_ANON_KEY\" -H \"Content-Type: application/json\" -d '{\"email\":\"alice@example.org\",\"password\":\"un-mot-de-passe-long-et-unique\"}'",
+              "cmd": "curl -s -X POST \"$SUPABASE_URL/auth/v1/token?grant_type=password\" -H \"apikey: $SUPABASE_PUBLISHABLE_KEY\" -H \"Content-Type: application/json\" -d '{\"email\":\"alice@example.org\",\"password\":\"un-mot-de-passe-long-et-unique\"}'",
               "match": "^curl -s -X POST .+grant_type=password.+$",
               "out": [
                 "{\"access_token\":\"eyJhbGciOiJIUzI1NiJ9…\",\"token_type\":\"bearer\",\"expires_in\":3600,\"refresh_token\":\"x7k2…\",\"user\":{\"id\":\"1111…\",\"email\":\"alice@example.org\"}}"
@@ -43526,7 +43526,7 @@
                   ]
                 }
               },
-              "cmd": "curl -s \"$SUPABASE_URL/rest/v1/notes\" -H \"apikey: $SUPABASE_ANON_KEY\" -H \"Authorization: Bearer $ACCESS_TOKEN\"",
+              "cmd": "curl -s \"$SUPABASE_URL/rest/v1/notes\" -H \"apikey: $SUPABASE_PUBLISHABLE_KEY\" -H \"Authorization: Bearer $ACCESS_TOKEN\"",
               "out": [
                 "[{\"id\":1,\"texte\":\"note privée d'Alice\"}]"
               ],
@@ -43888,7 +43888,30 @@
               "title": "Le propriétaire contourne"
             },
             {
-              "say": "**Piège n°1 de Supabase** : **créer une table sans activer la RLS** l'expose entièrement via l'API. Active la RLS sur **chaque** table du schéma `public`, dans la même migration que sa création, puis écris les politiques (leçons suivantes).",
+              "say": "La RLS n'est que la **deuxième barrière**. La première, ce sont les **droits SQL** (`grant`) : ils décident si un rôle peut seulement toucher à la table. Sur un projet Supabase, les nouvelles tables de `public` reçoivent par défaut **tous** les droits pour `anon` et `authenticated`. Sans droit, l'erreur est franche (`permission denied`, code 42501) ; avec le droit mais sans politique, le résultat est simplement vide. Quand une requête échoue alors que ta politique est bonne, **regarde d'abord les droits**.",
+              "state": {
+                "zones": {
+                  "projet": [],
+                  "donnees": [
+                    "table notes (3 lignes)",
+                    "RLS : activée, aucune politique"
+                  ],
+                  "services": []
+                }
+              },
+              "cmd": "psql -c \"revoke select on notes from authenticated\" && psql -c \"begin; set local role authenticated; set local request.jwt.claims = '{\\\"sub\\\":\\\"11111111-1111-1111-1111-111111111111\\\",\\\"role\\\":\\\"authenticated\\\"}'; select texte from notes; commit\"",
+              "match": "^psql -c \"revoke select on notes from authenticated\" && psql -c \"begin; set local role authenticated; .+$",
+              "out": [
+                "REVOKE",
+                "BEGIN",
+                "SET",
+                "SET",
+                "ERROR:  permission denied for table notes"
+              ],
+              "title": "Sans droit : permission denied"
+            },
+            {
+              "say": "**Piège n°1 de Supabase** : **créer une table sans activer la RLS** l'expose entièrement via l'API. Active la RLS sur **chaque** table du schéma `public`, dans la même migration que sa création, **retire les droits inutiles** (`revoke all … from anon, authenticated`, puis `grant` seulement ce qu'il faut), puis écris les politiques (leçons suivantes).",
               "state": {
                 "zones": {
                   "projet": [],
@@ -43939,7 +43962,7 @@
           "goal": "Écrire des politiques pour que chaque utilisateur ne voie et ne modifie que ses lignes.",
           "steps": [
             {
-              "say": "Une **politique** (`create policy`) autorise une opération pour un rôle quand une **condition** est vraie. `using` filtre les lignes **existantes** (lecture, modification, suppression) ; `with check` valide les lignes **écrites** (insertion, modification). La condition la plus courante : « la ligne m'appartient ».",
+              "say": "Une **politique** (`create policy`) autorise une opération pour un rôle quand une **condition** est vraie. `using` filtre les lignes **existantes** (lecture, modification, suppression) ; `with check` valide les lignes **écrites** (insertion, modification). La condition la plus courante : « la ligne m'appartient ». On écrit `(select auth.uid())` plutôt que `auth.uid()` seul : le `select` permet à PostgreSQL de calculer l'identifiant **une seule fois par requête** au lieu d'une fois par ligne (la doc de Supabase le recommande pour les performances).",
               "state": {
                 "zones": {
                   "projet": [],
@@ -43963,7 +43986,7 @@
                   "services": []
                 }
               },
-              "cmd": "psql -c \"create policy lire_ses_notes on notes for select to authenticated using (proprietaire = auth.uid())\"",
+              "cmd": "psql -c \"create policy lire_ses_notes on notes for select to authenticated using (proprietaire = (select auth.uid()))\"",
               "out": [
                 "CREATE POLICY"
               ],
@@ -44036,7 +44059,7 @@
                   "services": []
                 }
               },
-              "cmd": "psql -c \"create policy ecrire_ses_notes on notes for insert to authenticated with check (proprietaire = auth.uid())\"",
+              "cmd": "psql -c \"create policy ecrire_ses_notes on notes for insert to authenticated with check (proprietaire = (select auth.uid()))\"",
               "out": [
                 "CREATE POLICY"
               ],
@@ -44065,7 +44088,7 @@
               "title": "Usurpation refusée"
             },
             {
-              "say": "**Piège** : `update` demande `using` **et** `with check` (sinon on pourrait « donner » une ligne à quelqu'un d'autre), et une politique `select` est nécessaire pour qu'un `update` ou `delete` retrouve ses lignes. Teste **toujours** les politiques en se faisant passer pour chaque rôle, y compris `anon`.",
+              "say": "**Piège** : `update` demande `using` **et** `with check` (sinon on pourrait « donner » une ligne à quelqu'un d'autre), et une politique `select` est nécessaire pour qu'un `update` ou `delete` retrouve ses lignes. Teste **toujours** les politiques en se faisant passer pour chaque rôle, y compris `anon`. N'ajoute jamais une branche `or auth.uid() is null` « pour laisser passer » les visiteurs : elle rend **toute la table** lisible par n'importe qui sans identité. Précise toujours le rôle avec `to authenticated`.",
               "state": {
                 "zones": {
                   "projet": [],
@@ -44297,7 +44320,7 @@
           "goal": "Savoir quand la RLS ne s'applique pas et éviter les erreurs fréquentes.",
           "steps": [
             {
-              "say": "Le rôle **`service_role`** (clé secrète) a l'attribut `bypassrls` : **la RLS ne s'applique pas** à lui. C'est voulu pour les tâches d'administration côté serveur (migrations, jobs, webhooks), mais c'est aussi pourquoi cette clé ne doit jamais quitter le serveur.",
+              "say": "Le rôle **`service_role`** (la clé **secrète**) a l'attribut `bypassrls` : **la RLS ne s'applique pas** à lui. Nuance de la doc : cela ne vaut que si la requête **ne porte pas de jeton d'utilisateur** ; avec un jeton, elle suit les politiques de cet utilisateur. C'est voulu pour les tâches d'administration côté serveur (migrations, jobs, webhooks), mais c'est aussi pourquoi cette clé ne doit jamais quitter le serveur.",
               "state": {
                 "zones": {
                   "projet": [],
@@ -44421,7 +44444,7 @@
               "title": "Corrigé"
             },
             {
-              "say": "**Autres pièges** : une fonction `security definer` contourne aussi la RLS ; les politiques qui s'appuient sur `user_metadata` sont **falsifiables** ; et activer la RLS sans index sur les colonnes utilisées (`proprietaire`) ralentit toute la table. Active la **liste de contrôle de sécurité** du tableau de bord (Security Advisor) : elle repère les tables sans RLS et les vues risquées.",
+              "say": "**Autres pièges** : une fonction `security definer` contourne aussi la RLS (écris-la avec `set search_path = ''`, dans un schéma **non exposé** comme `private`) ; deux tables dont les politiques se lisent mutuellement provoquent l'erreur `infinite recursion detected in policy` (on casse le cycle avec une fonction `security definer`) ; les politiques qui s'appuient sur `user_metadata` sont **falsifiables** ; et activer la RLS sans index sur les colonnes utilisées (`proprietaire`) ralentit toute la table. Active la **liste de contrôle de sécurité** du tableau de bord (Security Advisor) : elle repère les tables sans RLS et les vues risquées.",
               "state": {
                 "zones": {
                   "projet": [],
@@ -44495,7 +44518,7 @@
                   ]
                 }
               },
-              "cmd": "curl -s -X POST \"$SUPABASE_URL/storage/v1/bucket\" -H \"Authorization: Bearer $SERVICE_ROLE_KEY\" -H \"Content-Type: application/json\" -d '{\"name\":\"documents\",\"public\":false}'",
+              "cmd": "curl -s -X POST \"$SUPABASE_URL/storage/v1/bucket\" -H \"Authorization: Bearer $SUPABASE_SECRET_KEY\" -H \"Content-Type: application/json\" -d '{\"name\":\"documents\",\"public\":false}'",
               "match": "^curl -s -X POST .+/storage/v1/bucket.+$",
               "out": [
                 "{\"name\":\"documents\"}"
@@ -44748,7 +44771,7 @@
               }
             },
             {
-              "say": "**Piège** : sans politique sur `storage.objects`, un bucket privé est **inaccessible** (et un bucket public reste lisible par tous, la politique ne protège que les opérations d'écriture). Vérifie bien **chaque opération** (lire, déposer, remplacer, supprimer) : elles ont chacune leur politique.",
+              "say": "**Piège** : Storage **refuse tout** tant qu'aucune politique ne l'autorise. Une politique d'envoi (`insert`) ne permet **pas** de relire le fichier : il faut aussi une politique `select` (qui sert aussi à lister). Dans un bucket **public**, le téléchargement par l'URL publique n'est **jamais** soumis aux politiques : n'y mets que des fichiers publics. Et une politique `using (bucket_id = 'documents')` laisse **tout le monde lister tous les fichiers** du bucket : restreins par dossier ou propriétaire.",
               "state": {
                 "zones": {
                   "projet": [],
@@ -44801,7 +44824,7 @@
           "goal": "Faire arriver les modifications de la base aux clients en direct.",
           "steps": [
             {
-              "say": "**Realtime** pousse les changements de la base vers les clients connectés (WebSocket) : un chat, un tableau de bord qui se met à jour seul, un jeu coopératif. Sous le capot, il écoute la **réplication logique** de PostgreSQL : seules les tables ajoutées à la **publication** `supabase_realtime` sont diffusées.",
+              "say": "**Realtime** pousse les changements de la base vers les clients connectés (WebSocket) : un chat, un tableau de bord qui se met à jour seul, un jeu coopératif. Sous le capot, il écoute la **réplication logique** de PostgreSQL : seules les tables ajoutées à la **publication** `supabase_realtime` sont diffusées. Pour qu'un client reçoive les changements d'une table, il faut **trois conditions** : la table est dans la publication ; le rôle du client a le **droit `select`** et, avec la RLS, une **politique `select`** (sans politique, rien n'arrive et aucune erreur n'apparaît) ; et, pour recevoir l'ancienne valeur d'un `update` ou filtrer les suppressions, la table est en `replica identity full`.",
               "state": {
                 "zones": {
                   "projet": [],
@@ -44834,6 +44857,26 @@
                 "ALTER PUBLICATION"
               ],
               "title": "Publier la table"
+            },
+            {
+              "say": "Pour recevoir l'**ancienne valeur** d'une ligne modifiée (et filtrer les suppressions sur une autre colonne que la clé primaire), on passe la table en `replica identity full`.",
+              "state": {
+                "zones": {
+                  "projet": [],
+                  "donnees": [
+                    "table messages",
+                    "publication : messages"
+                  ],
+                  "services": [
+                    "Realtime"
+                  ]
+                }
+              },
+              "cmd": "psql -c \"alter table messages replica identity full\"",
+              "out": [
+                "ALTER TABLE"
+              ],
+              "title": "Replica identity"
             },
             {
               "say": "On vérifie ce qui est publié.",
@@ -45024,7 +45067,7 @@
                   ]
                 }
               },
-              "cmd": "curl -s -X POST http://127.0.0.1:54321/functions/v1/bonjour -H \"Authorization: Bearer $SUPABASE_ANON_KEY\" -H \"Content-Type: application/json\" -d '{\"nom\":\"Alice\"}'",
+              "cmd": "curl -s -X POST http://127.0.0.1:54321/functions/v1/bonjour -H \"Authorization: Bearer $SUPABASE_PUBLISHABLE_KEY\" -H \"Content-Type: application/json\" -d '{\"nom\":\"Alice\"}'",
               "match": "^curl -s -X POST http://127\\.0\\.0\\.1:54321/functions/v1/bonjour .+$",
               "out": [
                 "{\"message\":\"Bonjour Alice\"}"
@@ -45068,7 +45111,7 @@
               }
             },
             {
-              "say": "**Piège** : par défaut, une Edge Function **vérifie le jeton JWT** de l'appelant ; la désactiver (`--no-verify-jwt`) la rend publique : ne le fais que pour des webhooks, et vérifie alors la signature de l'expéditeur. Surveille aussi les **durées d'exécution** (limitées) et les **démarrages à froid**.",
+              "say": "**Piège** : par défaut, la plateforme **vérifie le jeton JWT** de l'appelant avant d'exécuter la fonction (`verify_jwt = true`) ; la désactiver, dans `supabase/config.toml` (`[functions.bonjour]` puis `verify_jwt = false`), la rend appelable sans jeton : ne le fais que pour des webhooks ou des appels serveur à serveur (clé secrète), et vérifie alors toi-même la signature de l'expéditeur. Dans une fonction, utilise le client lié à l'appelant pour que **sa** RLS s'applique, et réserve le client « admin » aux tâches qui doivent la contourner. Surveille aussi les **durées d'exécution** (limitées) et les **démarrages à froid**.",
               "state": {
                 "zones": {
                   "projet": [
@@ -45133,7 +45176,7 @@
               }
             },
             {
-              "say": "`supabase init` crée le dossier `supabase/` (configuration, migrations, fonctions).",
+              "say": "`supabase init` crée le dossier `supabase/` avec le fichier de configuration (`config.jsonc`, ou `config.toml` selon la version) ; `supabase start` lance ensuite toute la plateforme dans Docker et affiche l'URL locale et les clés. Si le CLI est installé comme dépendance du projet (`npm install supabase --save-dev`), on l'appelle par `npx supabase …`.",
               "state": {
                 "zones": {
                   "projet": [
@@ -45194,8 +45237,8 @@
                 "",
                 "create policy \"ses taches\" on public.taches",
                 "  for all to authenticated",
-                "  using (proprietaire = auth.uid())",
-                "  with check (proprietaire = auth.uid());"
+                "  using (proprietaire = (select auth.uid()))",
+                "  with check (proprietaire = (select auth.uid()));"
               ],
               "title": "Le contenu"
             },
@@ -45245,7 +45288,7 @@
               "title": "Pousser (exemple)"
             },
             {
-              "say": "**Piège** : ne modifie **jamais** une migration déjà appliquée sur un autre environnement : crée-en une **nouvelle**. Et si tu changes la structure dans le tableau de bord, fais `supabase db diff` pour **générer la migration** correspondante, sinon local et production divergent.",
+              "say": "**Piège** : ne modifie **jamais** une migration déjà appliquée sur un autre environnement : crée-en une **nouvelle**. Et si tu changes la structure dans le tableau de bord, fais `supabase db diff` pour **générer la migration** correspondante, sinon local et production divergent. Pour tester tes politiques RLS, écris des tests SQL (pgTAP) dans `supabase/tests/` et lance `supabase test db` : tant qu'ils ne passent pas, tu ne sais pas si la sécurité fait ce que tu crois.",
               "state": {
                 "zones": {
                   "projet": [

@@ -2,7 +2,7 @@ const PRE = `export PGUSER=postgres PGPASSWORD=x PGDATABASE=tp PAGER=cat PSQL_PA
 psql -d postgres -qc "drop database if exists tp with (force)" >/dev/null 2>&1
 psql -d postgres -qc "create database tp" >/dev/null 2>&1
 psql -q -f /tmp/base.sql >/dev/null 2>&1
-export SUPABASE_URL=https://abcdefghijklmnop.supabase.co SUPABASE_ANON_KEY=eyJhbGciOi…anon SERVICE_ROLE_KEY=eyJhbGciOi…service ACCESS_TOKEN=eyJhbGciOi…alice
+export SUPABASE_URL=https://abcdefghijklmnop.supabase.co SUPABASE_PUBLISHABLE_KEY=sb_publishable_exemple SUPABASE_SECRET_KEY=sb_secret_exemple ACCESS_TOKEN=eyJhbGciOi…alice
 rm -rf /tmp/tp_s; mkdir -p /tmp/tp_s; cd /tmp/tp_s`;
 module.exports = {
   module: {
