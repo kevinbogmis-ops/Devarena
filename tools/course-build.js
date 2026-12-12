@@ -89,8 +89,9 @@ const lessons = spec.lessons.map((L, n) => {
 });
 
 let at = 0;
-const sections = spec.module.sections.map(([title, count]) => { const ids = lessons.slice(at, at + count).map(l => l.id); at += count; return { title, lessons: ids }; });
-if (at !== lessons.length) throw new Error(`sections : ${at} leçons réparties pour ${lessons.length} écrites`);
+let sections = spec.module.sections.map(([title, count]) => { const ids = lessons.slice(at, at + count).map(l => l.id); at += count; return { title, lessons: ids }; });
+if (process.env.PARTIAL) { /* module en cours d'écriture : on ne garde que les leçons déjà écrites */ } else if (at !== lessons.length) throw new Error(`sections : ${at} leçons réparties pour ${lessons.length} écrites`);
+if (process.env.PARTIAL) { const have = new Set(lessons.map(l => l.id)); sections = sections.map(sec => ({ ...sec, lessons: sec.lessons.filter(i => have.has(i)) })).filter(sec => sec.lessons.length); }
 const mod = { id: modId, category: spec.module.category, scene: 'zones', title: spec.module.title, intro: spec.module.intro, more: spec.module.more, zones: spec.module.zones, lessons, sections };
 const idx = modules.modules.findIndex(m => m.id === modId);
 if (idx >= 0) modules.modules[idx] = mod; else modules.modules.push(mod);

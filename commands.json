@@ -4017,5 +4017,341 @@
     ],
     "hint": "create type … as enum (…).",
     "explanation": "Une valeur hors liste est refusée par la base."
+  },
+  {
+    "id": 329,
+    "category": "Monitoring",
+    "difficulty": "Débutant",
+    "mission": "Récupère en HTTP les métriques de node_exporter (port 9100, silencieux).",
+    "solution": "curl -s localhost:9100/metrics",
+    "patterns": [
+      "^curl -s (http://)?(localhost|127\\.0\\.0\\.1):9100/metrics( \\| .+)?$"
+    ],
+    "hint": "Un simple GET sur /metrics.",
+    "explanation": "Un scrape de Prometheus n'est qu'une requête HTTP GET sur /metrics."
+  },
+  {
+    "id": 330,
+    "category": "Monitoring",
+    "difficulty": "Débutant",
+    "mission": "Affiche l'aide, le type et la valeur de la métrique node_load1 (ligne # HELP et les 2 lignes suivantes) avec grep -A2.",
+    "solution": "curl -s localhost:9100/metrics | grep -A2 '^# HELP node_load1 '",
+    "patterns": [
+      "^curl -s localhost:9100/metrics \\| grep -A ?2 \\^# HELP node_load1 ?$"
+    ],
+    "hint": "grep -A2 affiche 2 lignes après la correspondance.",
+    "explanation": "# HELP décrit la métrique, # TYPE donne son type (ici gauge), puis vient la valeur."
+  },
+  {
+    "id": 331,
+    "category": "Monitoring",
+    "difficulty": "Débutant",
+    "mission": "Vérifie la syntaxe du fichier prometheus.yml avant de démarrer.",
+    "solution": "promtool check config prometheus.yml",
+    "patterns": [
+      "^promtool check config \\S+$"
+    ],
+    "hint": "Un outil nommé promtool, sous-commande check.",
+    "explanation": "Une erreur détectée ici évite une panne au démarrage."
+  },
+  {
+    "id": 332,
+    "category": "Monitoring",
+    "difficulty": "Débutant",
+    "mission": "Interroge Prometheus (http://localhost:9090) avec promtool pour obtenir la métrique up.",
+    "solution": "promtool query instant http://localhost:9090 'up'",
+    "patterns": [
+      "^promtool query instant http://localhost:9090 up$"
+    ],
+    "hint": "promtool query instant URL requête.",
+    "explanation": "up vaut 1 si le dernier scrape a réussi, 0 sinon."
+  },
+  {
+    "id": 333,
+    "category": "Monitoring",
+    "difficulty": "Intermédiaire",
+    "mission": "Lance node_exporter avec uniquement les collecteurs cpu et meminfo (désactive tous les collecteurs par défaut).",
+    "solution": "node_exporter --collector.disable-defaults --collector.cpu --collector.meminfo",
+    "patterns": [
+      "^node_exporter(?= .*--collector\\.disable-defaults)(?= .*--collector\\.cpu)(?= .*--collector\\.meminfo).*$"
+    ],
+    "hint": "Une option remet tous les collecteurs à zéro.",
+    "explanation": "Moins de collecteurs, moins de séries à stocker."
+  },
+  {
+    "id": 334,
+    "category": "Monitoring",
+    "difficulty": "Débutant",
+    "mission": "Affiche les cibles qui ne répondent plus (up égal à 0).",
+    "solution": "promtool query instant http://localhost:9090 'up == 0'",
+    "patterns": [
+      "^promtool query instant http://localhost:9090 up ?== ?0$"
+    ],
+    "hint": "Une comparaison sur la métrique up.",
+    "explanation": "up == 0 est l'alerte la plus utile : une cible ne répond plus."
+  },
+  {
+    "id": 335,
+    "category": "Monitoring",
+    "difficulty": "Intermédiaire",
+    "mission": "Sélectionne le temps CPU du cœur 0 pour les modes user ou system, avec une expression régulière sur le label mode.",
+    "solution": "promtool query instant http://localhost:9090 'node_cpu_seconds_total{cpu=\"0\",mode=~\"user|system\"}'",
+    "patterns": [
+      "^promtool query instant http://localhost:9090 node_cpu_seconds_total\\{cpu=0, ?mode=~user\\|system\\}$"
+    ],
+    "hint": "L'opérateur de regex est =~.",
+    "explanation": "=~ est une correspondance par expression régulière, !~ son contraire."
+  },
+  {
+    "id": 336,
+    "category": "Monitoring",
+    "difficulty": "Intermédiaire",
+    "mission": "Calcule la vitesse (par seconde, sur 10 s) du temps CPU en mode user du cœur 0.",
+    "solution": "promtool query instant http://localhost:9090 'rate(node_cpu_seconds_total{cpu=\"0\",mode=\"user\"}[10s])'",
+    "patterns": [
+      "^promtool query instant http://localhost:9090 rate\\(node_cpu_seconds_total\\{cpu=0, ?mode=user\\}\\[\\w+\\]\\)$"
+    ],
+    "hint": "La fonction s'appelle rate ; la fenêtre est entre crochets.",
+    "explanation": "rate() ne s'applique qu'aux compteurs."
+  },
+  {
+    "id": 337,
+    "category": "Monitoring",
+    "difficulty": "Intermédiaire",
+    "mission": "Calcule la moyenne de node_load1 sur les 10 dernières secondes.",
+    "solution": "promtool query instant http://localhost:9090 'avg_over_time(node_load1[10s])'",
+    "patterns": [
+      "^promtool query instant http://localhost:9090 avg_over_time\\(node_load1\\[\\w+\\]\\)$"
+    ],
+    "hint": "Une fonction en _over_time.",
+    "explanation": "Les fonctions *_over_time résument une jauge sur une fenêtre."
+  },
+  {
+    "id": 338,
+    "category": "Monitoring",
+    "difficulty": "Intermédiaire",
+    "mission": "Additionne le débit CPU par mode (sur 10 s) en gardant le label mode.",
+    "solution": "promtool query instant http://localhost:9090 'sum by (mode) (rate(node_cpu_seconds_total[10s]))'",
+    "patterns": [
+      "^promtool query instant http://localhost:9090 sum by ?\\(mode\\) ?\\(rate\\(node_cpu_seconds_total\\[\\w+\\]\\)\\)$"
+    ],
+    "hint": "sum by (label) (…).",
+    "explanation": "On agrège après avoir calculé rate() sur chaque série."
+  },
+  {
+    "id": 339,
+    "category": "Monitoring",
+    "difficulty": "Intermédiaire",
+    "mission": "Calcule le pourcentage de mémoire disponible (MemAvailable divisée par MemTotal, fois 100).",
+    "solution": "promtool query instant http://localhost:9090 'node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes * 100'",
+    "patterns": [
+      "^promtool query instant http://localhost:9090 node_memory_MemAvailable_bytes ?/ ?node_memory_MemTotal_bytes( ?\\* ?100)?$"
+    ],
+    "hint": "Une division entre deux jauges.",
+    "explanation": "Les deux séries ont les mêmes labels : l'appariement est automatique."
+  },
+  {
+    "id": 340,
+    "category": "Monitoring",
+    "difficulty": "Avancé",
+    "mission": "Estime le 90e percentile de la durée des requêtes HTTP de Prometheus (prometheus_http_request_duration_seconds_bucket) sur 10 s.",
+    "solution": "promtool query instant http://localhost:9090 'histogram_quantile(0.9, sum by (le) (rate(prometheus_http_request_duration_seconds_bucket[10s])))'",
+    "patterns": [
+      "^promtool query instant http://localhost:9090 histogram_quantile\\(0\\.9, ?sum by ?\\(le\\) ?\\(rate\\(prometheus_http_request_duration_seconds_bucket(\\{handler=/api/v1/query\\})?\\[\\w+\\]\\)\\)\\)$"
+    ],
+    "hint": "histogram_quantile(0.9, sum by (le) (rate(…_bucket[…]))).",
+    "explanation": "On agrège les buckets par le avant d'estimer le percentile."
+  },
+  {
+    "id": 341,
+    "category": "Monitoring",
+    "difficulty": "Intermédiaire",
+    "mission": "Calcule le pourcentage de CPU utilisé : 100 × (1 − moyenne du débit en mode idle sur 10 s).",
+    "solution": "promtool query instant http://localhost:9090 '100 * (1 - avg(rate(node_cpu_seconds_total{mode=\"idle\"}[10s])))'",
+    "patterns": [
+      "^promtool query instant http://localhost:9090 100 ?\\* ?\\(1 ?- ?avg\\(rate\\(node_cpu_seconds_total\\{mode=idle\\}\\[\\w+\\]\\)\\)\\)$"
+    ],
+    "hint": "100 * (1 - avg(rate(…{mode=idle}[…]))).",
+    "explanation": "Le temps d'inactivité moyen est le complément de l'utilisation."
+  },
+  {
+    "id": 342,
+    "category": "Monitoring",
+    "difficulty": "Intermédiaire",
+    "mission": "Lance node_exporter en lui indiquant le dossier textfile pour le collecteur textfile.",
+    "solution": "node_exporter --collector.textfile.directory=textfile",
+    "patterns": [
+      "^node_exporter --collector\\.textfile\\.directory[ =]\\S+.*$"
+    ],
+    "hint": "--collector.textfile.directory=dossier.",
+    "explanation": "Le script écrit un fichier .prom, l'exporter le republie."
+  },
+  {
+    "id": 343,
+    "category": "Monitoring",
+    "difficulty": "Intermédiaire",
+    "mission": "Recharge à chaud la configuration de Prometheus (silencieux, requête POST).",
+    "solution": "curl -s -X POST localhost:9090/-/reload",
+    "patterns": [
+      "^curl -s -X POST (http://)?localhost:9090/-/reload$"
+    ],
+    "hint": "Un POST sur /-/reload.",
+    "explanation": "Nécessite --web.enable-lifecycle (ou le signal SIGHUP)."
+  },
+  {
+    "id": 344,
+    "category": "Monitoring",
+    "difficulty": "Intermédiaire",
+    "mission": "Vérifie les conventions de nommage des métriques exposées par node_exporter avec promtool.",
+    "solution": "curl -s localhost:9100/metrics | promtool check metrics",
+    "patterns": [
+      "^curl -s localhost:9100/metrics( \\| grep .+)? \\| promtool check metrics$"
+    ],
+    "hint": "On envoie /metrics dans promtool check metrics.",
+    "explanation": "Il signale par exemple les noms avec unités abrégées ou les compteurs sans _total."
+  },
+  {
+    "id": 345,
+    "category": "Monitoring",
+    "difficulty": "Intermédiaire",
+    "mission": "Liste les cibles surveillées par Prometheus via son API HTTP (silencieux).",
+    "solution": "curl -s localhost:9090/api/v1/targets",
+    "patterns": [
+      "^curl -s (http://)?localhost:9090/api/v1/targets( \\| jq .+)?$"
+    ],
+    "hint": "Un point d'accès sous /api/v1.",
+    "explanation": "Chaque cible a son URL, son état et ses labels."
+  },
+  {
+    "id": 346,
+    "category": "Monitoring",
+    "difficulty": "Intermédiaire",
+    "mission": "Vérifie le fichier de règles regles.yml avec promtool.",
+    "solution": "promtool check rules regles.yml",
+    "patterns": [
+      "^promtool check rules \\S+$"
+    ],
+    "hint": "promtool check rules fichier.",
+    "explanation": "Il valide la syntaxe et les expressions PromQL."
+  },
+  {
+    "id": 347,
+    "category": "Monitoring",
+    "difficulty": "Intermédiaire",
+    "mission": "Affiche les alertes actives (pending ou firing) de Prometheus via son API.",
+    "solution": "curl -s localhost:9090/api/v1/alerts",
+    "patterns": [
+      "^curl -s (http://)?localhost:9090/api/v1/alerts( \\| jq .+)?$"
+    ],
+    "hint": "Un point d'accès /api/v1/alerts.",
+    "explanation": "pending = condition vraie mais for non écoulé ; firing = envoyée à Alertmanager."
+  },
+  {
+    "id": 348,
+    "category": "Monitoring",
+    "difficulty": "Intermédiaire",
+    "mission": "Vérifie la configuration d'Alertmanager (alertmanager.yml) avec amtool.",
+    "solution": "amtool check-config alertmanager.yml",
+    "patterns": [
+      "^amtool check-config \\S+$"
+    ],
+    "hint": "L'outil d'Alertmanager s'appelle amtool.",
+    "explanation": "Il liste aussi les routes, récepteurs et règles d'inhibition trouvés."
+  },
+  {
+    "id": 349,
+    "category": "Monitoring",
+    "difficulty": "Avancé",
+    "mission": "Crée un silence d'une heure sur l'alerte InstanceDown avec le commentaire « maintenance ».",
+    "solution": "amtool silence add alertname=InstanceDown --comment=\"maintenance\" --duration=1h",
+    "patterns": [
+      "^amtool silence add alertname=InstanceDown(?= .*--comment[ =]\\S)(?= .*--duration[ =]1h).*$"
+    ],
+    "hint": "amtool silence add critère --comment --duration.",
+    "explanation": "Le commentaire est obligatoire : qui, pourquoi."
+  },
+  {
+    "id": 350,
+    "category": "Monitoring",
+    "difficulty": "Débutant",
+    "mission": "Interroge l'état de santé de Grafana (port 3000) via son API, sans authentification.",
+    "solution": "curl -s localhost:3000/api/health",
+    "patterns": [
+      "^curl -s (http://)?localhost:3000/api/health( \\| jq .+)?$"
+    ],
+    "hint": "Un point d'accès /api/health.",
+    "explanation": "Il renvoie la version et l'état de la base interne."
+  },
+  {
+    "id": 351,
+    "category": "Monitoring",
+    "difficulty": "Intermédiaire",
+    "mission": "Liste les sources de données de Grafana avec le compte admin (mot de passe admin).",
+    "solution": "curl -s -u admin:admin localhost:3000/api/datasources",
+    "patterns": [
+      "^curl -s -u admin:\\S+ (http://)?localhost:3000/api/datasources( \\| jq .+)?$"
+    ],
+    "hint": "-u utilisateur:motdepasse.",
+    "explanation": "Provisionner la source par fichier évite de la configurer à la main."
+  },
+  {
+    "id": 352,
+    "category": "Monitoring",
+    "difficulty": "Intermédiaire",
+    "mission": "Cherche le tableau de bord « Machine » avec l'API de recherche de Grafana (compte admin).",
+    "solution": "curl -s -u admin:admin 'localhost:3000/api/search?query=Machine'",
+    "patterns": [
+      "^curl -s -u admin:\\S+ (http://)?localhost:3000/api/search(\\?query=\\S*)?( \\| jq .+)?$"
+    ],
+    "hint": "Un point d'accès /api/search avec ?query=.",
+    "explanation": "Chaque résultat donne le titre et l'uid du tableau de bord."
+  },
+  {
+    "id": 353,
+    "category": "Monitoring",
+    "difficulty": "Avancé",
+    "mission": "Affiche les requêtes (expr) de tous les panneaux du fichier dashboards/machine.json avec jq (sortie brute).",
+    "solution": "jq -r '.panels[].targets[].expr' dashboards/machine.json",
+    "patterns": [
+      "^jq -r \\.panels\\[\\]\\.targets\\[\\]\\.expr dashboards/machine\\.json$"
+    ],
+    "hint": "jq -r avec le chemin .panels[].targets[].expr.",
+    "explanation": "Les requêtes contiennent $instance, remplacé par la valeur de la variable."
+  },
+  {
+    "id": 354,
+    "category": "Monitoring",
+    "difficulty": "Avancé",
+    "mission": "Démarre Prometheus avec prometheus.yml et une rétention des données de 7 jours.",
+    "solution": "prometheus --config.file=prometheus.yml --storage.tsdb.retention.time=7d",
+    "patterns": [
+      "^prometheus(?= .*--config\\.file[ =]\\S+)(?= .*--storage\\.tsdb\\.retention\\.time[ =]7d).*$"
+    ],
+    "hint": "Une option --storage.tsdb.retention.time.",
+    "explanation": "15 jours par défaut ; --storage.tsdb.retention.size plafonne aussi la taille."
+  },
+  {
+    "id": 355,
+    "category": "Monitoring",
+    "difficulty": "Avancé",
+    "mission": "Crée un instantané (sauvegarde) de la base de Prometheus via l'API d'administration (POST, silencieux).",
+    "solution": "curl -s -X POST localhost:9090/api/v1/admin/tsdb/snapshot",
+    "patterns": [
+      "^curl -s -X POST (http://)?localhost:9090/api/v1/admin/tsdb/snapshot( \\| jq .+)?$"
+    ],
+    "hint": "Un POST sur /api/v1/admin/tsdb/snapshot.",
+    "explanation": "Nécessite --web.enable-admin-api ; l'instantané va dans data/snapshots/."
+  },
+  {
+    "id": 356,
+    "category": "Monitoring",
+    "difficulty": "Intermédiaire",
+    "mission": "Démarre Prometheus avec la configuration prometheus.yml en autorisant le rechargement à chaud.",
+    "solution": "prometheus --config.file=prometheus.yml --web.enable-lifecycle",
+    "patterns": [
+      "^prometheus(?= .*--config\\.file[ =]\\S+)(?= .*--web\\.enable-lifecycle).*$"
+    ],
+    "hint": "Deux options : --config.file et --web.enable-lifecycle.",
+    "explanation": "Sans --web.enable-lifecycle, POST /-/reload est refusé."
   }
 ]

@@ -3486,5 +3486,389 @@
     "correctIndex": 1,
     "timeLimit": 35,
     "explanation": "Un /26 découpe le dernier octet en blocs de 64 adresses (0, 64, 128, 192). Le réseau 10.20.30.64 couvre donc .64 à .127 : .64 est l'adresse réseau, .127 le broadcast, et les hôtes vont de .65 à .126, soit 62 adresses utilisables."
+  },
+  {
+    "id": 219,
+    "category": "Monitoring",
+    "difficulty": "Débutant",
+    "question": "Comment Prometheus obtient-il les métriques d'une application ?",
+    "codeSnippet": null,
+    "options": [
+      "Il les récupère lui-même en HTTP sur son point /metrics (scrape)",
+      "L'application les lui envoie à chaque requête",
+      "Il lit les fichiers de journaux",
+      "Il écoute tout le trafic réseau"
+    ],
+    "correctIndex": 0,
+    "timeLimit": 20,
+    "explanation": "Prometheus fonctionne en « pull » : il interroge chaque cible à intervalle régulier. Les autres réponses décrivent un modèle « push », la lecture de journaux ou la capture réseau, que Prometheus ne fait pas."
+  },
+  {
+    "id": 220,
+    "category": "Monitoring",
+    "difficulty": "Débutant",
+    "question": "Quel exporter publie les métriques d'une machine Linux (CPU, mémoire, disque, réseau) ?",
+    "codeSnippet": null,
+    "options": [
+      "blackbox_exporter",
+      "node_exporter",
+      "cAdvisor",
+      "pushgateway"
+    ],
+    "correctIndex": 1,
+    "timeLimit": 20,
+    "explanation": "node_exporter lit /proc et /sys. blackbox_exporter sonde des services de l'extérieur (HTTP, TCP), cAdvisor décrit les conteneurs et le pushgateway reçoit les métriques de tâches éphémères."
+  },
+  {
+    "id": 221,
+    "category": "Monitoring",
+    "difficulty": "Débutant",
+    "question": "Que vaut la métrique up pour une cible dont le dernier scrape a échoué ?",
+    "codeSnippet": null,
+    "options": [
+      "1",
+      "-1",
+      "0",
+      "La série disparaît toujours"
+    ],
+    "correctIndex": 2,
+    "timeLimit": 20,
+    "explanation": "Prometheus enregistre 1 si le scrape a réussi et 0 sinon : `up == 0` est la base de l'alerte « cible injoignable »."
+  },
+  {
+    "id": 222,
+    "category": "Monitoring",
+    "difficulty": "Débutant",
+    "question": "Quel est le rôle de Grafana dans cette stack ?",
+    "codeSnippet": null,
+    "options": [
+      "Stocker les séries temporelles",
+      "Collecter les métriques des machines",
+      "Regrouper et envoyer les alertes",
+      "Afficher les métriques sous forme de tableaux de bord"
+    ],
+    "correctIndex": 3,
+    "timeLimit": 20,
+    "explanation": "Grafana interroge des sources de données comme Prometheus. Le stockage et la collecte sont faits par Prometheus, les notifications par Alertmanager."
+  },
+  {
+    "id": 223,
+    "category": "Monitoring",
+    "difficulty": "Débutant",
+    "question": "Quel est le port par défaut de l'interface et de l'API de Prometheus ?",
+    "codeSnippet": null,
+    "options": [
+      "9090",
+      "9100",
+      "3000",
+      "9093"
+    ],
+    "correctIndex": 0,
+    "timeLimit": 20,
+    "explanation": "9100 est celui de node_exporter, 3000 celui de Grafana et 9093 celui d'Alertmanager."
+  },
+  {
+    "id": 224,
+    "category": "Monitoring",
+    "difficulty": "Débutant",
+    "question": "Quel type de métrique ne fait que croître (hors redémarrage du processus) ?",
+    "codeSnippet": null,
+    "options": [
+      "gauge (jauge)",
+      "counter (compteur)",
+      "label",
+      "alert"
+    ],
+    "correctIndex": 1,
+    "timeLimit": 20,
+    "explanation": "Un counter cumule (requêtes, erreurs, octets) ; on le lit avec rate(). Une gauge monte et descend (mémoire, température). Un label n'est pas un type de métrique."
+  },
+  {
+    "id": 225,
+    "category": "Monitoring",
+    "difficulty": "Intermédiaire",
+    "question": "Quelle fonction PromQL calcule l'augmentation moyenne par seconde d'un compteur ?",
+    "codeSnippet": null,
+    "options": [
+      "delta()",
+      "sum()",
+      "rate()",
+      "avg_over_time()"
+    ],
+    "correctIndex": 2,
+    "timeLimit": 25,
+    "explanation": "rate() divise l'augmentation sur la fenêtre par sa durée et corrige les remises à zéro. delta() sert aux jauges, sum() agrège des séries et avg_over_time() moyenne une jauge."
+  },
+  {
+    "id": 226,
+    "category": "Monitoring",
+    "difficulty": "Intermédiaire",
+    "question": "Que renvoie cette requête ?",
+    "codeSnippet": "sum by (mode) (rate(node_cpu_seconds_total[5m]))",
+    "options": [
+      "La valeur brute du compteur pour chaque cœur",
+      "Un seul nombre pour toute la machine",
+      "La mémoire utilisée par mode",
+      "Le temps CPU consommé par seconde pour chaque mode, additionné sur tous les cœurs"
+    ],
+    "correctIndex": 3,
+    "timeLimit": 25,
+    "explanation": "rate() donne une vitesse par série, puis sum by (mode) additionne les cœurs en gardant le label mode : une valeur par mode (user, system, idle…)."
+  },
+  {
+    "id": 227,
+    "category": "Monitoring",
+    "difficulty": "Intermédiaire",
+    "question": "Que signifie `for: 5m` dans une règle d'alerte ?",
+    "codeSnippet": null,
+    "options": [
+      "La condition doit rester vraie 5 minutes avant que l'alerte passe en firing",
+      "La règle est évaluée toutes les 5 minutes",
+      "L'alerte est répétée toutes les 5 minutes",
+      "L'alerte disparaît automatiquement après 5 minutes"
+    ],
+    "correctIndex": 0,
+    "timeLimit": 25,
+    "explanation": "Pendant ce délai l'alerte est « pending ». Cela évite les alertes sur de brèves fluctuations. La fréquence d'évaluation vient de evaluation_interval, la répétition de repeat_interval d'Alertmanager."
+  },
+  {
+    "id": 228,
+    "category": "Monitoring",
+    "difficulty": "Intermédiaire",
+    "question": "Quel composant regroupe, route et envoie les notifications d'alertes ?",
+    "codeSnippet": null,
+    "options": [
+      "Grafana",
+      "Alertmanager",
+      "node_exporter",
+      "promtool"
+    ],
+    "correctIndex": 1,
+    "timeLimit": 25,
+    "explanation": "Prometheus évalue les règles et envoie les alertes à Alertmanager, qui les regroupe, les route vers le bon destinataire et gère silences et inhibitions."
+  },
+  {
+    "id": 229,
+    "category": "Monitoring",
+    "difficulty": "Intermédiaire",
+    "question": "Comment recharger prometheus.yml à chaud, option --web.enable-lifecycle activée ?",
+    "codeSnippet": null,
+    "options": [
+      "Supprimer le dossier data",
+      "Lancer node_exporter --reload",
+      "Envoyer une requête POST sur /-/reload",
+      "Modifier le fichier suffit, Prometheus le relit toutes les secondes"
+    ],
+    "correctIndex": 2,
+    "timeLimit": 25,
+    "explanation": "Le rechargement se fait aussi en envoyant le signal SIGHUP. Sans l'une de ces actions, Prometheus garde l'ancienne configuration en mémoire."
+  },
+  {
+    "id": 230,
+    "category": "Monitoring",
+    "difficulty": "Intermédiaire",
+    "question": "Quel outil vérifie la syntaxe de prometheus.yml avant de le démarrer ?",
+    "codeSnippet": null,
+    "options": [
+      "amtool check-config",
+      "curl /-/healthy",
+      "grafana-cli check",
+      "promtool check config"
+    ],
+    "correctIndex": 3,
+    "timeLimit": 25,
+    "explanation": "amtool check-config vérifie le fichier d'Alertmanager, pas celui de Prometheus. /-/healthy indique seulement que le processus répond."
+  },
+  {
+    "id": 231,
+    "category": "Monitoring",
+    "difficulty": "Avancé",
+    "question": "Pourquoi un percentile de latence (p99) est-il plus parlant qu'une moyenne ?",
+    "codeSnippet": null,
+    "options": [
+      "La moyenne cache les requêtes lentes vécues par une minorité d'utilisateurs",
+      "Le percentile est plus rapide à calculer",
+      "La moyenne n'existe pas pour les histogrammes",
+      "Le percentile est toujours exact"
+    ],
+    "correctIndex": 0,
+    "timeLimit": 30,
+    "explanation": "Quelques requêtes très lentes pèsent peu dans la moyenne mais beaucoup dans le p99. Le percentile d'un histogramme n'est qu'une estimation, qui dépend des limites de buckets."
+  },
+  {
+    "id": 232,
+    "category": "Monitoring",
+    "difficulty": "Avancé",
+    "question": "Quel est l'effet d'ajouter un label user_id (des milliers de valeurs) à une métrique ?",
+    "codeSnippet": null,
+    "options": [
+      "Aucun, un label ne coûte rien",
+      "Le nombre de séries est multiplié par le nombre de valeurs (explosion de cardinalité)",
+      "Les requêtes deviennent plus rapides",
+      "Prometheus compresse mieux les données"
+    ],
+    "correctIndex": 1,
+    "timeLimit": 30,
+    "explanation": "Chaque combinaison de labels est une série en mémoire et sur disque. L'identité fine se met dans les journaux, pas dans les labels de métriques."
+  },
+  {
+    "id": 233,
+    "category": "Monitoring",
+    "difficulty": "Avancé",
+    "question": "Que fait `metric_relabel_configs` avec `action: drop` ?",
+    "codeSnippet": null,
+    "options": [
+      "Supprime des cibles avant la collecte",
+      "Désactive une règle d'alerte",
+      "Supprime des séries après la collecte, avant le stockage",
+      "Supprime des règles d'enregistrement"
+    ],
+    "correctIndex": 2,
+    "timeLimit": 30,
+    "explanation": "relabel_configs agit avant le scrape sur les cibles ; metric_relabel_configs agit après sur les séries reçues, utile pour réduire la cardinalité."
+  },
+  {
+    "id": 234,
+    "category": "Monitoring",
+    "difficulty": "Avancé",
+    "question": "Pourquoi écrit-on `sum(rate(m[5m]))` plutôt qu'une agrégation avant rate ?",
+    "codeSnippet": null,
+    "options": [
+      "Parce que sum() est interdit sur les compteurs",
+      "Parce que c'est plus rapide à écrire",
+      "Les deux ordres sont toujours équivalents",
+      "rate() doit s'appliquer à chaque série pour corriger ses remises à zéro avant d'additionner"
+    ],
+    "correctIndex": 3,
+    "timeLimit": 30,
+    "explanation": "Si on additionne d'abord, la remise à zéro d'un seul compteur crée une baisse que rate() ne sait plus attribuer à un redémarrage."
+  },
+  {
+    "id": 235,
+    "category": "Monitoring",
+    "difficulty": "Avancé",
+    "question": "Quelle expression détecte une sauvegarde publiée par le collecteur textfile qui ne s'exécute plus ?",
+    "codeSnippet": null,
+    "options": [
+      "time() - sauvegarde_derniere_reussite_timestamp_seconds > 86400",
+      "up == 0",
+      "node_load1 > 5",
+      "rate(node_cpu_seconds_total[5m]) > 0"
+    ],
+    "correctIndex": 0,
+    "timeLimit": 30,
+    "explanation": "Le fichier .prom reste en place si le script plante : la métrique garde sa dernière valeur. On surveille donc l'ancienneté de la date publiée."
+  },
+  {
+    "id": 236,
+    "category": "Monitoring",
+    "difficulty": "Avancé",
+    "question": "Deux Prometheus identiques tournent pour la haute disponibilité : comment évite-t-on les notifications en double ?",
+    "codeSnippet": null,
+    "options": [
+      "Un seul des deux doit avoir un bloc alerting",
+      "Les deux envoient leurs alertes à Alertmanager, qui les dédoublonne",
+      "Ils se synchronisent leurs bases TSDB",
+      "Grafana choisit lequel notifie"
+    ],
+    "correctIndex": 1,
+    "timeLimit": 30,
+    "explanation": "Les alertes identiques ont les mêmes labels : Alertmanager les fusionne. Chaque Prometheus a sa propre copie des données, sans réplication entre eux."
+  },
+  {
+    "id": 237,
+    "category": "Monitoring",
+    "difficulty": "Expert",
+    "question": "Que signifie cette expression utilisée comme alerte ?",
+    "codeSnippet": "predict_linear(node_filesystem_avail_bytes[6h], 4*3600) < 0",
+    "options": [
+      "Le disque est plein depuis 4 heures",
+      "Le disque a perdu 6 heures de données",
+      "Si la tendance des 6 dernières heures continue, le disque sera plein dans moins de 4 heures",
+      "L'écriture linéaire est impossible sur ce disque"
+    ],
+    "correctIndex": 2,
+    "timeLimit": 35,
+    "explanation": "predict_linear ajuste une droite sur la fenêtre et la prolonge de 4 heures (14400 s). Une fenêtre longue rend la tendance stable ; trop courte, elle est instable."
+  },
+  {
+    "id": 238,
+    "category": "Monitoring",
+    "difficulty": "Expert",
+    "question": "Quel nom de métrique respecte les conventions pour une durée de requête d'une application ?",
+    "codeSnippet": null,
+    "options": [
+      "app_requete_duree_ms",
+      "AppRequeteDuree",
+      "duree-requete",
+      "app_requete_duree_seconds"
+    ],
+    "correctIndex": 3,
+    "timeLimit": 35,
+    "explanation": "snake_case, préfixe d'application et unité de base au pluriel en suffixe (seconds, bytes). Les conversions se font à l'affichage. promtool check metrics repère les écarts."
+  },
+  {
+    "id": 239,
+    "category": "Monitoring",
+    "difficulty": "Expert",
+    "question": "Que deviennent les labels commençant par `__` (sauf `__name__`) après le relabeling avant collecte ?",
+    "codeSnippet": null,
+    "options": [
+      "Ils sont supprimés : ils ne servent qu'à la phase de relabeling",
+      "Ils sont stockés avec chaque série",
+      "Ils sont transmis à Grafana",
+      "Ils deviennent des annotations d'alerte"
+    ],
+    "correctIndex": 0,
+    "timeLimit": 35,
+    "explanation": "Les labels internes comme __address__ ou __meta_* servent à construire les labels définitifs. On les copie dans un label normal pour les conserver."
+  },
+  {
+    "id": 240,
+    "category": "Monitoring",
+    "difficulty": "Expert",
+    "question": "Que fait `and on (instance)` dans `up == 1 and on (instance) node_load1 < 100` ?",
+    "codeSnippet": null,
+    "options": [
+      "Additionne les valeurs des deux côtés",
+      "Garde les séries de gauche qui ont une correspondance à droite sur le label instance",
+      "Renvoie l'union des deux côtés",
+      "Compare les noms de métriques"
+    ],
+    "correctIndex": 1,
+    "timeLimit": 35,
+    "explanation": "and est une intersection : le résultat contient les séries de gauche (avec leurs valeurs) dont l'instance existe aussi à droite."
+  },
+  {
+    "id": 241,
+    "category": "Monitoring",
+    "difficulty": "Expert",
+    "question": "Quand une règle d'inhibition supprime-t-elle une alerte « warning » ?",
+    "codeSnippet": null,
+    "options": [
+      "Dès qu'une alerte quelconque est active",
+      "Seulement après une heure d'alerte",
+      "Quand une alerte « critical » correspondant à source_matchers est active et que les labels listés dans equal sont identiques",
+      "Quand un silence existe pour le même label"
+    ],
+    "correctIndex": 2,
+    "timeLimit": 35,
+    "explanation": "Exemple : critical avec equal: [instance] masque les warning de la même instance, qui n'apportent rien de plus."
+  },
+  {
+    "id": 242,
+    "category": "Monitoring",
+    "difficulty": "Expert",
+    "question": "À quoi sert une alerte « Watchdog » qui est toujours active ?",
+    "codeSnippet": null,
+    "options": [
+      "À tester les seuils de CPU",
+      "À réduire la charge d'Alertmanager",
+      "À remplacer la sonde up",
+      "À prouver que la chaîne Prometheus → Alertmanager → notification fonctionne : son absence signale une panne de la surveillance"
+    ],
+    "correctIndex": 3,
+    "timeLimit": 35,
+    "explanation": "Si Alertmanager ou le réseau tombe, plus aucune alerte n'arrive et personne ne le sait. Un contrôle externe prévient quand le Watchdog cesse d'arriver."
   }
 ]

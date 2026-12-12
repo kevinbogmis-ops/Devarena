@@ -143,7 +143,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // Logo d'une technologie (puces de filtre) : renvoie '' pour tout ce qui n'est pas une catégorie
-const TECH_SLUGS = ['docker', 'kubernetes', 'terraform', 'ansible', 'aws', 'git', 'linux', 'cisco', 'reseau', 'supabase'];
+const TECH_SLUGS = ['docker', 'kubernetes', 'terraform', 'ansible', 'aws', 'git', 'linux', 'cisco', 'reseau', 'supabase', 'monitoring'];
 function techLogoHtml(label) {
   const slug = String(label || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   return TECH_SLUGS.includes(slug) ? `<span class="tech-logo tech-${slug}" aria-hidden="true"></span>` : '';
