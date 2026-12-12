@@ -129,7 +129,7 @@ devarena/
 ├── routes-admin.js            # API de l'éditeur admin
 ├── db.js                      # Module PostgreSQL (schéma, seed, parties, top scores)
 ├── questions.json             # Banque de 218 questions (source de vérité)
-├── commands.json              # 146 labs « tape la commande » (mission, variantes, indice, explication)
+├── commands.json              # 282 labs « tape la commande » (mission, variantes, indice, explication)
 ├── command-labs.js            # Vérification des commandes côté serveur
 ├── docker-compose.yml         # App + PostgreSQL + profils Cloudflare Tunnel et labs
 ├── Dockerfile                 # Image Alpine multi-stage, non-root, HEALTHCHECK
@@ -331,7 +331,7 @@ Chaque lab donne une **mission** (« Liste les pods de tous les namespaces ») e
 - **Filtres** par catégorie et niveau, mode « seulement les labs pas encore réussis », **progression** gardée dans le navigateur (sans compte).
 - **Anti-triche** : comme pour le quiz, les solutions ne sont jamais envoyées au navigateur ; chaque commande est vérifiée par le serveur.
 
-146 labs sur les 10 catégories, du niveau Débutant à Expert : Docker (16), Kubernetes (16), Git (20), Linux (17), Terraform (14), Ansible (13), Réseau (12), Cisco (17), AWS (12), Supabase (9). Chaque lab est rattaché à la leçon de cours correspondante.
+282 labs sur les 10 catégories, du niveau Débutant à Expert : Docker (27), Kubernetes (29), Git (28), Linux (28), Terraform (28), Ansible (27), Réseau (27), Cisco (30), AWS (28), Supabase (30). Chaque leçon de cours (260) a au moins un lab rattaché.
 
 **Ajouter un lab** : depuis l'onglet « Labs commandes » de l'éditeur admin (avec banc d'essai), ou directement dans [`commands.json`](commands.json) avec `mission`, `solution`, `hint`, `explanation` et, si besoin, `accepted` (autres écritures exactes), `patterns` (expressions régulières ancrées, pour les options dans le désordre) et `ignoreCase` (CLI insensibles à la casse comme Cisco IOS). `npm test` vérifie le format et que la solution est bien acceptée.
 

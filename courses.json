@@ -383,7 +383,9 @@
               "why": "Un commit garde l'état du projet et un message pour s'y retrouver."
             }
           ],
-          "labs": []
+          "labs": [
+            147
+          ]
         },
         {
           "id": "git-3",
@@ -549,7 +551,9 @@
               "why": "Les fichiers préparés sont rangés dans le commit, l'index repart de zéro."
             }
           ],
-          "labs": []
+          "labs": [
+            148
+          ]
         },
         {
           "id": "git-10",
@@ -780,7 +784,9 @@
               "why": "Le `.gitignore` fait partie du projet : une fois commité et poussé, chacun l'applique."
             }
           ],
-          "labs": []
+          "labs": [
+            149
+          ]
         },
         {
           "id": "git-32",
@@ -2713,7 +2719,9 @@
               "why": "Il rattache les deux lignes d'histoire en un seul point."
             }
           ],
-          "labs": []
+          "labs": [
+            150
+          ]
         },
         {
           "id": "git-16",
@@ -4023,7 +4031,9 @@
               "why": "Le dépôt en ligne et le dossier local sont deux copies. Le travail fait d'un côté n'arrive de l'autre qu'avec `git push` ou `git pull`."
             }
           ],
-          "labs": []
+          "labs": [
+            69
+          ]
         },
         {
           "id": "git-7",
@@ -4261,7 +4271,9 @@
               "why": "C'est juste un surnom pour l'adresse du dépôt en ligne."
             }
           ],
-          "labs": []
+          "labs": [
+            151
+          ]
         },
         {
           "id": "git-13",
@@ -4466,7 +4478,9 @@
               "why": "Un jeton poussé dans un dépôt est visible de quiconque le lit : traite-le comme un mot de passe. Si cela arrive, révoque-le aussitôt sur GitHub."
             }
           ],
-          "labs": []
+          "labs": [
+            152
+          ]
         },
         {
           "id": "git-11",
@@ -5332,7 +5346,9 @@
               "why": "Vos historiques ont divergé : Git demande de choisir entre fusion et rebase. La fusion est le choix le plus simple pour débuter."
             }
           ],
-          "labs": []
+          "labs": [
+            153
+          ]
         },
         {
           "id": "git-18",
@@ -5501,7 +5517,9 @@
               "why": "Le premier fichier trouvé dans `.github`, puis à la racine, puis dans `docs`, s'affiche sous la liste des fichiers."
             }
           ],
-          "labs": []
+          "labs": [
+            154
+          ]
         },
         {
           "id": "git-17",
@@ -6579,7 +6597,9 @@
               "why": "L'image est un modèle immuable ; chaque conteneur ajoute sa couche d'écriture."
             }
           ],
-          "labs": []
+          "labs": [
+            2
+          ]
         },
         {
           "id": "docker-2",
@@ -7343,7 +7363,9 @@
               "why": "`printenv` lancé via `exec` s'exécute dans le conteneur."
             }
           ],
-          "labs": []
+          "labs": [
+            155
+          ]
         },
         {
           "id": "docker-7",
@@ -8156,7 +8178,9 @@
               "why": "Une copie séparée (archive) est nécessaire."
             }
           ],
-          "labs": []
+          "labs": [
+            156
+          ]
         },
         {
           "id": "docker-10",
@@ -8434,7 +8458,9 @@
               "why": "`docker image inspect` avec un format `{{json .Config.Entrypoint}}`."
             }
           ],
-          "labs": []
+          "labs": [
+            157
+          ]
         },
         {
           "id": "docker-12",
@@ -8596,7 +8622,9 @@
               "why": "Une ligne par couche, de la plus récente à la plus ancienne."
             }
           ],
-          "labs": []
+          "labs": [
+            158
+          ]
         },
         {
           "id": "docker-21",
@@ -8734,7 +8762,9 @@
               "why": "Build args et ENV ne sont pas adaptés aux secrets."
             }
           ],
-          "labs": []
+          "labs": [
+            159
+          ]
         },
         {
           "id": "docker-17",
@@ -9018,7 +9048,9 @@
               "why": "Un identifiant implicite peut changer entre deux reconstructions."
             }
           ],
-          "labs": []
+          "labs": [
+            160
+          ]
         },
         {
           "id": "docker-22",
@@ -9190,7 +9222,9 @@
               "why": "L'état est dans la configuration d'exécution du conteneur."
             }
           ],
-          "labs": []
+          "labs": [
+            161
+          ]
         },
         {
           "id": "docker-13",
@@ -9680,7 +9714,9 @@
               "why": "Le pilote bridge est le pilote par défaut."
             }
           ],
-          "labs": []
+          "labs": [
+            162
+          ]
         },
         {
           "id": "docker-14",
@@ -10137,7 +10173,9 @@
               "why": "Le statut devient par exemple « Up 3 seconds (healthy) »."
             }
           ],
-          "labs": []
+          "labs": [
+            163
+          ]
         },
         {
           "id": "docker-18",
@@ -10908,7 +10946,9 @@
               "why": "`{{json .}}` affiche l'objet complet."
             }
           ],
-          "labs": []
+          "labs": [
+            164
+          ]
         },
         {
           "id": "docker-26",
@@ -11068,7 +11108,9 @@
               "why": "Une vue de type `ps` des processus du conteneur."
             }
           ],
-          "labs": []
+          "labs": [
+            165
+          ]
         }
       ],
       "sections": [
@@ -11288,7 +11330,9 @@
               "why": "Linux est sensible à la casse : `Whoami` et `whoami` sont deux noms différents."
             }
           ],
-          "labs": []
+          "labs": [
+            166
+          ]
         },
         {
           "id": "linux-2",
@@ -11606,7 +11650,9 @@
               "why": "`/var` contient les données qui évoluent, dont `/var/log`."
             }
           ],
-          "labs": []
+          "labs": [
+            167
+          ]
         },
         {
           "id": "linux-4",
@@ -12045,7 +12091,9 @@
               "why": "`type cd` le confirme : elle est interne au shell."
             }
           ],
-          "labs": []
+          "labs": [
+            168
+          ]
         },
         {
           "id": "linux-7",
@@ -12820,7 +12868,9 @@
               "why": "Sans -n, 10 passe avant 2."
             }
           ],
-          "labs": []
+          "labs": [
+            169
+          ]
         },
         {
           "id": "linux-12",
@@ -13390,7 +13440,9 @@
               "why": "La commande est exécutée avec les droits de root."
             }
           ],
-          "labs": []
+          "labs": [
+            170
+          ]
         },
         {
           "id": "linux-16",
@@ -13523,7 +13575,9 @@
               "why": "Une ligne par compte."
             }
           ],
-          "labs": []
+          "labs": [
+            171
+          ]
         },
         {
           "id": "linux-17",
@@ -13685,7 +13739,9 @@
               "why": "pgrep affiche les PID correspondants."
             }
           ],
-          "labs": []
+          "labs": [
+            172
+          ]
         },
         {
           "id": "linux-18",
@@ -13966,7 +14022,9 @@
               "why": "Une variable non exportée reste propre au shell."
             }
           ],
-          "labs": []
+          "labs": [
+            173
+          ]
         },
         {
           "id": "linux-20",
@@ -14090,7 +14148,9 @@
               "why": "L'environnement de cron est minimal."
             }
           ],
-          "labs": []
+          "labs": [
+            174
+          ]
         },
         {
           "id": "linux-21",
@@ -14836,7 +14896,9 @@
               "why": "0 = succès, toute autre valeur = échec."
             }
           ],
-          "labs": []
+          "labs": [
+            175
+          ]
         },
         {
           "id": "linux-26",
@@ -15001,7 +15063,9 @@
               "why": "purge retire les fichiers de configuration."
             }
           ],
-          "labs": []
+          "labs": [
+            176
+          ]
         }
       ],
       "sections": [
@@ -15206,7 +15270,9 @@
               "why": "Le code se relit, se versionne et se rejoue à l'identique."
             }
           ],
-          "labs": []
+          "labs": [
+            177
+          ]
         },
         {
           "id": "terraform-2",
@@ -16551,7 +16617,9 @@
               "why": "map = clés nommées."
             }
           ],
-          "labs": []
+          "labs": [
+            178
+          ]
         },
         {
           "id": "terraform-9",
@@ -16884,7 +16952,9 @@
               "why": "La console évalue sans créer."
             }
           ],
-          "labs": []
+          "labs": [
+            179
+          ]
         },
         {
           "id": "terraform-11",
@@ -17088,7 +17158,9 @@
               "why": "each.key et each.value."
             }
           ],
-          "labs": []
+          "labs": [
+            33
+          ]
         },
         {
           "id": "terraform-12",
@@ -17277,7 +17349,9 @@
               "why": "Le préfixe data."
             }
           ],
-          "labs": []
+          "labs": [
+            180
+          ]
         },
         {
           "id": "terraform-13",
@@ -17448,7 +17522,9 @@
               "why": "Ce qui dépend des autres part en premier."
             }
           ],
-          "labs": []
+          "labs": [
+            181
+          ]
         },
         {
           "id": "terraform-14",
@@ -17639,7 +17715,9 @@
               "why": "On perd l'idempotence et la prévisibilité."
             }
           ],
-          "labs": []
+          "labs": [
+            182
+          ]
         },
         {
           "id": "terraform-15",
@@ -17851,7 +17929,9 @@
               "why": "Le dossier de travail courant."
             }
           ],
-          "labs": []
+          "labs": [
+            183
+          ]
         },
         {
           "id": "terraform-16",
@@ -18020,7 +18100,9 @@
               "why": "Les fichiers ne forment qu'un seul ensemble."
             }
           ],
-          "labs": []
+          "labs": [
+            184
+          ]
         },
         {
           "id": "terraform-17",
@@ -18172,7 +18254,9 @@
               "why": "Seuls les éléments vrais sont gardés."
             }
           ],
-          "labs": []
+          "labs": [
+            185
+          ]
         },
         {
           "id": "terraform-18",
@@ -18348,7 +18432,9 @@
               "why": "-reconfigure ignore l'ancien état au lieu de le copier."
             }
           ],
-          "labs": []
+          "labs": [
+            186
+          ]
         },
         {
           "id": "terraform-19",
@@ -18732,7 +18818,9 @@
               "why": "Il documente le refactoring pour toute l'équipe."
             }
           ],
-          "labs": []
+          "labs": [
+            187
+          ]
         },
         {
           "id": "terraform-21",
@@ -19469,7 +19557,9 @@
               "why": "Un plan ne crée rien."
             }
           ],
-          "labs": []
+          "labs": [
+            188
+          ]
         },
         {
           "id": "terraform-25",
@@ -19643,7 +19733,9 @@
               "why": "Un secret versionné est un secret compromis."
             }
           ],
-          "labs": []
+          "labs": [
+            189
+          ]
         },
         {
           "id": "terraform-26",
@@ -19788,7 +19880,9 @@
               "why": "Un pipeline ne peut pas répondre à une question."
             }
           ],
-          "labs": []
+          "labs": [
+            190
+          ]
         }
       ],
       "sections": [
@@ -20022,7 +20116,9 @@
               "why": "Ce n'est pas un ping réseau."
             }
           ],
-          "labs": []
+          "labs": [
+            191
+          ]
         },
         {
           "id": "ansible-2",
@@ -20213,7 +20309,9 @@
               "why": "Le ! exclut."
             }
           ],
-          "labs": []
+          "labs": [
+            192
+          ]
         },
         {
           "id": "ansible-3",
@@ -21209,7 +21307,9 @@
               "why": "Sans guillemets, c'est une erreur de syntaxe."
             }
           ],
-          "labs": []
+          "labs": [
+            193
+          ]
         },
         {
           "id": "ansible-8",
@@ -21375,7 +21475,9 @@
               "why": "Au niveau du play."
             }
           ],
-          "labs": []
+          "labs": [
+            194
+          ]
         },
         {
           "id": "ansible-9",
@@ -21554,7 +21656,9 @@
               "why": "Ce n'est pas un échec."
             }
           ],
-          "labs": []
+          "labs": [
+            195
+          ]
         },
         {
           "id": "ansible-10",
@@ -21751,7 +21855,9 @@
               "why": "Un seul appel au gestionnaire de paquets."
             }
           ],
-          "labs": []
+          "labs": [
+            36
+          ]
         },
         {
           "id": "ansible-11",
@@ -21909,7 +22015,9 @@
               "why": "Les notifications sont dédoublonnées."
             }
           ],
-          "labs": []
+          "labs": [
+            280
+          ]
         },
         {
           "id": "ansible-12",
@@ -22112,7 +22220,9 @@
               "why": "default fournit une valeur de repli."
             }
           ],
-          "labs": []
+          "labs": [
+            196
+          ]
         },
         {
           "id": "ansible-13",
@@ -22297,7 +22407,9 @@
               "why": "Équivalent d'un catch."
             }
           ],
-          "labs": []
+          "labs": [
+            281
+          ]
         },
         {
           "id": "ansible-14",
@@ -22470,7 +22582,9 @@
               "why": "Un secret en clair finit dans Git."
             }
           ],
-          "labs": []
+          "labs": [
+            197
+          ]
         },
         {
           "id": "ansible-15",
@@ -23246,7 +23360,9 @@
               "why": "Les tâches s'exécutent en administrateur."
             }
           ],
-          "labs": []
+          "labs": [
+            198
+          ]
         },
         {
           "id": "ansible-19",
@@ -23811,7 +23927,9 @@
               "why": "Utile pour les notifications."
             }
           ],
-          "labs": []
+          "labs": [
+            282
+          ]
         },
         {
           "id": "ansible-22",
@@ -24111,7 +24229,9 @@
               "why": "5 par défaut."
             }
           ],
-          "labs": []
+          "labs": [
+            199
+          ]
         },
         {
           "id": "ansible-24",
@@ -24267,7 +24387,9 @@
               "why": "Les droits mal répartis causent des erreurs."
             }
           ],
-          "labs": []
+          "labs": [
+            200
+          ]
         },
         {
           "id": "ansible-25",
@@ -24436,7 +24558,9 @@
               "why": "Il est résolu au chargement."
             }
           ],
-          "labs": []
+          "labs": [
+            201
+          ]
         },
         {
           "id": "ansible-26",
@@ -24564,7 +24688,9 @@
               "why": "Un code non nul arrête le pipeline."
             }
           ],
-          "labs": []
+          "labs": [
+            37
+          ]
         }
       ],
       "sections": [
@@ -25929,7 +26055,9 @@
               "why": "Sinon les pods sont recréés."
             }
           ],
-          "labs": []
+          "labs": [
+            202
+          ]
         },
         {
           "id": "kubernetes-9",
@@ -26246,7 +26374,9 @@
               "why": "Le pod ne redémarre pas après sa fin."
             }
           ],
-          "labs": []
+          "labs": [
+            203
+          ]
         },
         {
           "id": "kubernetes-11",
@@ -26565,7 +26695,9 @@
               "why": "minute heure jour mois jour-semaine."
             }
           ],
-          "labs": []
+          "labs": [
+            204
+          ]
         },
         {
           "id": "kubernetes-13",
@@ -26953,7 +27085,9 @@
               "why": "Variable d'environnement ou fichier monté."
             }
           ],
-          "labs": []
+          "labs": [
+            205
+          ]
         },
         {
           "id": "kubernetes-15",
@@ -27161,7 +27295,9 @@
               "why": "Le cycle de vie du PVC est indépendant du pod."
             }
           ],
-          "labs": []
+          "labs": [
+            206
+          ]
         },
         {
           "id": "kubernetes-16",
@@ -27354,7 +27490,9 @@
               "why": "La liveness détecte les blocages."
             }
           ],
-          "labs": []
+          "labs": [
+            207
+          ]
         },
         {
           "id": "kubernetes-17",
@@ -27546,7 +27684,9 @@
               "why": "Le planificateur les additionne par nœud."
             }
           ],
-          "labs": []
+          "labs": [
+            208
+          ]
         },
         {
           "id": "kubernetes-18",
@@ -27837,7 +27977,9 @@
               "why": "Le conteneur n'a jamais démarré : pas de logs."
             }
           ],
-          "labs": []
+          "labs": [
+            209
+          ]
         },
         {
           "id": "kubernetes-20",
@@ -28018,7 +28160,9 @@
               "why": "Il lit le schéma de l'API."
             }
           ],
-          "labs": []
+          "labs": [
+            210
+          ]
         },
         {
           "id": "kubernetes-21",
@@ -28576,7 +28720,9 @@
               "why": "La règle énumère qui a le droit d'entrer."
             }
           ],
-          "labs": []
+          "labs": [
+            211
+          ]
         },
         {
           "id": "kubernetes-24",
@@ -28795,7 +28941,9 @@
               "why": "Chaque pod a son enregistrement DNS."
             }
           ],
-          "labs": []
+          "labs": [
+            212
+          ]
         },
         {
           "id": "kubernetes-25",
@@ -28963,7 +29111,9 @@
               "why": "Il faut l'avoir partout."
             }
           ],
-          "labs": []
+          "labs": [
+            213
+          ]
         },
         {
           "id": "kubernetes-26",
@@ -29160,7 +29310,9 @@
               "why": "Elle affiche le YAML final."
             }
           ],
-          "labs": []
+          "labs": [
+            214
+          ]
         }
       ],
       "sections": [
@@ -29562,7 +29714,9 @@
               "why": "Ils identifient un service sur une machine."
             }
           ],
-          "labs": []
+          "labs": [
+            215
+          ]
         },
         {
           "id": "reseau-3",
@@ -29685,7 +29839,9 @@
               "why": "128 + 64 = 192."
             }
           ],
-          "labs": []
+          "labs": [
+            216
+          ]
         },
         {
           "id": "reseau-4",
@@ -29819,7 +29975,9 @@
               "why": "Le dernier octet commence par 1 puis sept 0 : 128."
             }
           ],
-          "labs": []
+          "labs": [
+            217
+          ]
         },
         {
           "id": "reseau-5",
@@ -29975,7 +30133,9 @@
               "why": "2⁵ = 32 adresses (30 utilisables)."
             }
           ],
-          "labs": []
+          "labs": [
+            218
+          ]
         },
         {
           "id": "reseau-6",
@@ -30105,7 +30265,9 @@
               "why": "La machine s'est auto-attribuée une adresse locale."
             }
           ],
-          "labs": []
+          "labs": [
+            219
+          ]
         },
         {
           "id": "reseau-7",
@@ -30618,7 +30780,9 @@
               "why": "Il faut l'écrire dans la configuration persistante."
             }
           ],
-          "labs": []
+          "labs": [
+            220
+          ]
         },
         {
           "id": "reseau-11",
@@ -31137,7 +31301,9 @@
               "why": "Au prix d'une connexion et de retransmissions."
             }
           ],
-          "labs": []
+          "labs": [
+            221
+          ]
         },
         {
           "id": "reseau-14",
@@ -31526,7 +31692,9 @@
               "why": "Il ne sait pas où est le serveur."
             }
           ],
-          "labs": []
+          "labs": [
+            222
+          ]
         },
         {
           "id": "reseau-17",
@@ -31812,7 +31980,9 @@
               "why": "À éviter hors tests."
             }
           ],
-          "labs": []
+          "labs": [
+            223
+          ]
         },
         {
           "id": "reseau-19",
@@ -32092,7 +32262,9 @@
               "why": "On expose ainsi un serveur privé."
             }
           ],
-          "labs": []
+          "labs": [
+            224
+          ]
         },
         {
           "id": "reseau-21",
@@ -32265,7 +32437,9 @@
               "why": "INPUT : vers la machine, OUTPUT : depuis elle."
             }
           ],
-          "labs": []
+          "labs": [
+            225
+          ]
         },
         {
           "id": "reseau-22",
@@ -32588,7 +32762,9 @@
               "why": "Chaque couche suppose la précédente."
             }
           ],
-          "labs": []
+          "labs": [
+            226
+          ]
         },
         {
           "id": "reseau-24",
@@ -32723,7 +32899,9 @@
               "why": "Ce sont des réseaux IP distincts."
             }
           ],
-          "labs": []
+          "labs": [
+            227
+          ]
         },
         {
           "id": "reseau-25",
@@ -32886,7 +33064,9 @@
               "why": "Il s'identifie par le numéro 47."
             }
           ],
-          "labs": []
+          "labs": [
+            228
+          ]
         },
         {
           "id": "reseau-26",
@@ -33012,7 +33192,9 @@
               "why": "Valables seulement sur le réseau local immédiat."
             }
           ],
-          "labs": []
+          "labs": [
+            229
+          ]
         }
       ],
       "sections": [
@@ -33550,7 +33732,9 @@
               "why": "On évite de rattacher une politique à chaque personne."
             }
           ],
-          "labs": []
+          "labs": [
+            230
+          ]
         },
         {
           "id": "aws-4",
@@ -33871,7 +34055,9 @@
               "why": "Il ne réduit pas le volume transféré."
             }
           ],
-          "labs": []
+          "labs": [
+            231
+          ]
         },
         {
           "id": "aws-6",
@@ -34498,7 +34684,9 @@
               "why": "Dangereux avec Allow."
             }
           ],
-          "labs": []
+          "labs": [
+            232
+          ]
         },
         {
           "id": "aws-10",
@@ -34782,7 +34970,9 @@
               "why": "Le routage entre réseaux deviendrait impossible."
             }
           ],
-          "labs": []
+          "labs": [
+            233
+          ]
         },
         {
           "id": "aws-12",
@@ -34943,7 +35133,9 @@
               "why": "C'est la route par défaut."
             }
           ],
-          "labs": []
+          "labs": [
+            234
+          ]
         },
         {
           "id": "aws-13",
@@ -35098,7 +35290,9 @@
               "why": "Pour refuser explicitement, on utilise les ACL réseau."
             }
           ],
-          "labs": []
+          "labs": [
+            235
+          ]
         },
         {
           "id": "aws-14",
@@ -35393,7 +35587,9 @@
               "why": "Les disques restent facturés."
             }
           ],
-          "labs": []
+          "labs": [
+            236
+          ]
         },
         {
           "id": "aws-16",
@@ -35538,7 +35734,9 @@
               "why": "Le snapshot lui-même reste inchangé."
             }
           ],
-          "labs": []
+          "labs": [
+            237
+          ]
         },
         {
           "id": "aws-17",
@@ -35680,7 +35878,9 @@
               "why": "Les données se dénormalisent."
             }
           ],
-          "labs": []
+          "labs": [
+            238
+          ]
         },
         {
           "id": "aws-18",
@@ -35976,7 +36176,9 @@
               "why": "La file doit autoriser le sujet."
             }
           ],
-          "labs": []
+          "labs": [
+            239
+          ]
         },
         {
           "id": "aws-20",
@@ -36118,7 +36320,9 @@
               "why": "Typiquement une instance ou un conteneur."
             }
           ],
-          "labs": []
+          "labs": [
+            240
+          ]
         },
         {
           "id": "aws-21",
@@ -36419,7 +36623,9 @@
               "why": "7 à 30 jours."
             }
           ],
-          "labs": []
+          "labs": [
+            241
+          ]
         },
         {
           "id": "aws-23",
@@ -36543,7 +36749,9 @@
               "why": "Délai de sécurité de 7 à 30 jours."
             }
           ],
-          "labs": []
+          "labs": [
+            242
+          ]
         },
         {
           "id": "aws-24",
@@ -36696,7 +36904,9 @@
               "why": "Elle vient des modifications manuelles."
             }
           ],
-          "labs": []
+          "labs": [
+            243
+          ]
         },
         {
           "id": "aws-25",
@@ -36825,7 +37035,9 @@
               "why": "Sans cela, le domaine ne pointe pas vers la zone."
             }
           ],
-          "labs": []
+          "labs": [
+            244
+          ]
         },
         {
           "id": "aws-26",
@@ -36971,7 +37183,9 @@
               "why": "Pratique pour auditer et nettoyer."
             }
           ],
-          "labs": []
+          "labs": [
+            245
+          ]
         }
       ],
       "sections": [
@@ -37375,7 +37589,9 @@
               "why": "Complète avec `?`."
             }
           ],
-          "labs": []
+          "labs": [
+            246
+          ]
         },
         {
           "id": "cisco-3",
@@ -38728,7 +38944,9 @@
               "why": "C'est l'adresse du routeur dans ce VLAN."
             }
           ],
-          "labs": []
+          "labs": [
+            247
+          ]
         },
         {
           "id": "cisco-11",
@@ -38880,7 +39098,9 @@
               "why": "On peut forcer le résultat par la priorité."
             }
           ],
-          "labs": []
+          "labs": [
+            248
+          ]
         },
         {
           "id": "cisco-12",
@@ -39028,7 +39248,9 @@
               "why": "Elle représente le lien logique."
             }
           ],
-          "labs": []
+          "labs": [
+            249
+          ]
         },
         {
           "id": "cisco-13",
@@ -39205,7 +39427,9 @@
               "why": "Il faut un lien actif."
             }
           ],
-          "labs": []
+          "labs": [
+            250
+          ]
         },
         {
           "id": "cisco-14",
@@ -39689,7 +39913,9 @@
               "why": "Son AD est plus élevée."
             }
           ],
-          "labs": []
+          "labs": [
+            251
+          ]
         },
         {
           "id": "cisco-17",
@@ -39878,7 +40104,9 @@
               "why": "RIP annonce ce que le routeur touche directement."
             }
           ],
-          "labs": []
+          "labs": [
+            252
+          ]
         },
         {
           "id": "cisco-18",
@@ -40395,7 +40623,9 @@
               "why": "Les diffusions ne traversent pas les routeurs."
             }
           ],
-          "labs": []
+          "labs": [
+            253
+          ]
         },
         {
           "id": "cisco-21",
@@ -40574,7 +40804,9 @@
               "why": "Avant la traduction."
             }
           ],
-          "labs": []
+          "labs": [
+            254
+          ]
         },
         {
           "id": "cisco-22",
@@ -40909,7 +41141,9 @@
               "why": "eq = equal."
             }
           ],
-          "labs": []
+          "labs": [
+            255
+          ]
         },
         {
           "id": "cisco-24",
@@ -41096,7 +41330,9 @@
               "why": "Elle se place sous `line vty`."
             }
           ],
-          "labs": []
+          "labs": [
+            256
+          ]
         },
         {
           "id": "cisco-25",
@@ -41270,7 +41506,9 @@
               "why": "Le port reste lié à cet appareil."
             }
           ],
-          "labs": []
+          "labs": [
+            257
+          ]
         },
         {
           "id": "cisco-26",
@@ -41441,7 +41679,9 @@
               "why": "Seulement les voisins immédiats."
             }
           ],
-          "labs": []
+          "labs": [
+            258
+          ]
         }
       ],
       "sections": [
@@ -41681,7 +41921,9 @@
               "why": "service_role est la clé serveur."
             }
           ],
-          "labs": []
+          "labs": [
+            259
+          ]
         },
         {
           "id": "supabase-2",
@@ -41811,7 +42053,9 @@
               "why": "D'où l'interdiction de la mettre côté client."
             }
           ],
-          "labs": []
+          "labs": [
+            260
+          ]
         },
         {
           "id": "supabase-3",
@@ -41951,7 +42195,9 @@
               "why": "On n'a pas à fournir l'id à l'insertion."
             }
           ],
-          "labs": []
+          "labs": [
+            261
+          ]
         },
         {
           "id": "supabase-4",
@@ -42264,7 +42510,9 @@
               "why": "À manier avec prudence."
             }
           ],
-          "labs": []
+          "labs": [
+            262
+          ]
         },
         {
           "id": "supabase-6",
@@ -42406,7 +42654,9 @@
               "why": "On ne peut pas utiliser un agrégat dans where."
             }
           ],
-          "labs": []
+          "labs": [
+            263
+          ]
         },
         {
           "id": "supabase-7",
@@ -42691,7 +42941,9 @@
               "why": "Sinon la vue peut contourner la RLS."
             }
           ],
-          "labs": []
+          "labs": [
+            264
+          ]
         },
         {
           "id": "supabase-9",
@@ -42856,7 +43108,9 @@
               "why": "Endpoint /rpc/nom_de_fonction."
             }
           ],
-          "labs": []
+          "labs": [
+            265
+          ]
         },
         {
           "id": "supabase-10",
@@ -43009,7 +43263,9 @@
               "why": "Il peut modifier la ligne avant écriture."
             }
           ],
-          "labs": []
+          "labs": [
+            266
+          ]
         },
         {
           "id": "supabase-11",
@@ -43148,7 +43404,9 @@
               "why": "D'où l'importance de la RLS."
             }
           ],
-          "labs": []
+          "labs": [
+            267
+          ]
         },
         {
           "id": "supabase-12",
@@ -43310,7 +43568,9 @@
               "why": "Associé à offset pour paginer."
             }
           ],
-          "labs": []
+          "labs": [
+            268
+          ]
         },
         {
           "id": "supabase-13",
@@ -43474,7 +43734,9 @@
               "why": "Vérifie l'auth et les politiques."
             }
           ],
-          "labs": []
+          "labs": [
+            269
+          ]
         },
         {
           "id": "supabase-14",
@@ -43622,7 +43884,9 @@
               "why": "Pense à révoquer."
             }
           ],
-          "labs": []
+          "labs": [
+            270
+          ]
         },
         {
           "id": "supabase-15",
@@ -43766,7 +44030,9 @@
               "why": "Le jeton d'accès expire vite."
             }
           ],
-          "labs": []
+          "labs": [
+            272
+          ]
         },
         {
           "id": "supabase-16",
@@ -43939,7 +44205,9 @@
               "why": "Seul le serveur peut les écrire."
             }
           ],
-          "labs": []
+          "labs": [
+            271
+          ]
         },
         {
           "id": "supabase-17",
@@ -44321,7 +44589,9 @@
               "why": "auth.uid() identifie l'appelant."
             }
           ],
-          "labs": []
+          "labs": [
+            273
+          ]
         },
         {
           "id": "supabase-19",
@@ -44502,7 +44772,9 @@
               "why": "Combinée par ET aux autres."
             }
           ],
-          "labs": []
+          "labs": [
+            274
+          ]
         },
         {
           "id": "supabase-20",
@@ -44677,7 +44949,9 @@
               "why": "À réserver au serveur."
             }
           ],
-          "labs": []
+          "labs": [
+            275
+          ]
         },
         {
           "id": "supabase-21",
@@ -44814,7 +45088,9 @@
               "why": "Pas pour des données sensibles."
             }
           ],
-          "labs": []
+          "labs": [
+            276
+          ]
         },
         {
           "id": "supabase-22",
@@ -45006,7 +45282,9 @@
               "why": "Le premier élément sert à identifier l'utilisateur."
             }
           ],
-          "labs": []
+          "labs": [
+            277
+          ]
         },
         {
           "id": "supabase-23",
@@ -45176,7 +45454,9 @@
               "why": "Realtime applique les politiques select."
             }
           ],
-          "labs": []
+          "labs": [
+            278
+          ]
         },
         {
           "id": "supabase-24",
@@ -45700,7 +45980,9 @@
               "why": "Sans test, c'est une hypothèse."
             }
           ],
-          "labs": []
+          "labs": [
+            279
+          ]
         }
       ],
       "sections": [
