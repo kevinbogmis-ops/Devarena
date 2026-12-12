@@ -51,6 +51,13 @@
           Seulement les labs pas encore réussis
         </label>
 
+        <label class="labs-todo-toggle">
+          <input type="checkbox" id="lab-course-order" checked>
+          Suivre l'ordre du cours (leçon après leçon)
+        </label>
+
+        <div id="lab-path" class="lab-path" style="display: none;"></div>
+
         <div class="labs-progress" aria-hidden="true">
           <div id="labs-progress-fill" class="labs-progress-fill"></div>
         </div>
@@ -76,6 +83,7 @@
             <span id="lab-difficulty-badge" class="badge badge-devops"></span>
             <span id="lab-status-badge" class="badge" style="display: none;"></span>
           </div>
+          <a id="lab-lesson-link" class="lab-lesson-link" href="cours.html" style="display: none;"></a>
           <p id="lab-mission" class="lab-mission-text"></p>
           <pre id="lab-context" class="lab-context" style="display: none;"></pre>
         </div>

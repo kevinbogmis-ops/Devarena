@@ -2531,3 +2531,27 @@ body.infected {
 
 /* Scène à zones génériques (modules sans scène dédiée) */
 .dk-row { display: block; white-space: pre-wrap; word-break: break-word; font-family: var(--font-mono, 'Geist Mono', monospace); font-size: 0.82rem; }
+
+/* ---- Cours et labs reliés ---- */
+.module-tile-bar-labs { height: 3px; margin-top: -4px; }
+.module-tile-bar-labs i { background: var(--text-muted); }
+.module-summary .module-tile-bar-labs { min-width: 60px; margin-top: 0; }
+.lesson-labs-count { font-size: 0.75rem; color: var(--text-muted); margin-right: 6px; }
+.lesson-labs-count.all { color: var(--accent); }
+.lesson-labs { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; }
+.lesson-lab-chip { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-main); text-decoration: none; font-size: 0.9rem; }
+.lesson-lab-chip:hover { border-color: var(--accent); }
+.lesson-lab-chip.solved { color: var(--text-muted); }
+.lesson-lab-chip.solved svg { color: var(--accent); }
+.lab-lesson-link { display: inline-block; margin: 0 0 8px; font-size: 0.85rem; color: var(--accent); text-decoration: none; }
+.lab-lesson-link:hover { text-decoration: underline; }
+.lab-path { margin-top: 12px; }
+.lab-path-list { list-style: none; margin: 6px 0 0; padding: 0; max-height: 15rem; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; position: relative; }
+.lab-path-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 10px; background: transparent; border: 1px solid transparent; border-radius: 6px; color: var(--text-main); font: inherit; font-size: 0.85rem; text-align: left; cursor: pointer; }
+.lab-path-item:hover { background: rgba(255,255,255,0.04); }
+.lab-path-item.current { border-color: var(--accent); }
+.lab-path-item.done { color: var(--text-muted); }
+.lab-path-num { min-width: 1.6em; font-family: 'Geist Mono', monospace; color: var(--text-muted); }
+.lab-path-title { flex: 1; }
+.lab-path-count { font-family: 'Geist Mono', monospace; font-size: 0.78rem; color: var(--text-muted); }
+.lab-path-item.done .lab-path-count { color: var(--accent); }

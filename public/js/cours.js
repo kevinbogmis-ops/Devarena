@@ -18,6 +18,27 @@ let quizScore = 0;
 let progress = loadProgress();
 let currentModule = null; // module ouvert dans la vue liste (null = catalogue)
 
+// Progression des labs (écrite par labs.js) : lue ici pour montrer l'avancement cours + labs
+const LABS_PROGRESS_KEY = 'devarena_labs_progress';
+function loadLabProgress() {
+  try { return JSON.parse(localStorage.getItem(LABS_PROGRESS_KEY)) || {}; } catch (e) { return {}; }
+}
+function labStats(lessons) {
+  const p = loadLabProgress();
+  const ids = [...new Set(lessons.flatMap(l => l.labs || []))];
+  return { done: ids.filter(id => p[id] && p[id].solved).length, total: ids.length };
+}
+let labsCatalog = null; // missions des labs (GET /api/labs), chargées au besoin
+async function loadLabsCatalog() {
+  if (labsCatalog) return labsCatalog;
+  try {
+    const res = await fetch('/api/labs');
+    const data = await res.json();
+    labsCatalog = new Map((data.labs || []).map(l => [l.id, l]));
+  } catch (e) { labsCatalog = new Map(); }
+  return labsCatalog;
+}
+
 function loadProgress() {
   try { return JSON.parse(localStorage.getItem(PROGRESS_KEY)) || {}; } catch (e) { return {}; }
 }
@@ -63,6 +84,7 @@ function renderCatalog() {
   course.modules.forEach(m => {
     const done = m.lessons.filter(isDone).length, total = m.lessons.length;
     const next = m.lessons.find(l => !isDone(l));
+    const ls = labStats(m.lessons);
     const tile = document.createElement('button');
     tile.type = 'button';
     tile.className = 'module-tile';
@@ -70,7 +92,8 @@ function renderCatalog() {
       <span class="module-tile-head">${techLogoHtml(m.category)}<strong>${escapeHtmlCommon(m.title)}</strong></span>
       <span class="module-tile-intro">${fmt(m.intro)}</span>
       <span class="module-tile-bar" aria-hidden="true"><i style="width:${Math.round(100 * done / total)}%"></i></span>
-      <span class="module-tile-meta"><span>${done} / ${total} leçons</span><span class="module-tile-go">${done === total ? 'Revoir' : done ? 'Reprendre' : 'Commencer'} ${icon('arrow-right', 14)}</span></span>`;
+      ${ls.total ? `<span class="module-tile-bar module-tile-bar-labs" aria-hidden="true"><i style="width:${Math.round(100 * ls.done / ls.total)}%"></i></span>` : ''}
+      <span class="module-tile-meta"><span>${done} / ${total} leçons${ls.total ? ` · ${ls.done} / ${ls.total} labs` : ''}</span><span class="module-tile-go">${done === total ? 'Revoir' : done ? 'Reprendre' : 'Commencer'} ${icon('arrow-right', 14)}</span></span>`;
     tile.title = next ? 'Prochaine leçon : ' + next.title : 'Tout est terminé';
     tile.addEventListener('click', () => { playSound('playClick'); location.hash = 'm/' + m.id; });
     grid.appendChild(tile);
@@ -79,12 +102,13 @@ function renderCatalog() {
 
 function lessonRow(m, l) {
   const p = progress[l.id];
+  const lp = labStats([l]);
   const li = document.createElement('li');
   li.innerHTML = `
     <button type="button" class="lesson-row">
       <span class="lesson-num">${m.lessons.indexOf(l) + 1}</span>
       <span class="lesson-row-text"><strong>${escapeHtmlCommon(l.title)}</strong><small>${escapeHtmlCommon(l.goal)}</small></span>
-      <span class="lesson-meta">${p && p.done ? `${icon('check', 14)} ${p.score}/${p.total}` : `${l.minutes} min`}</span>
+      <span class="lesson-meta">${lp.total ? `<span class="lesson-labs-count${lp.done === lp.total ? ' all' : ''}" title="Labs réussis">${lp.done}/${lp.total} lab${lp.total > 1 ? 's' : ''}</span> ` : ''}${p && p.done ? `${icon('check', 14)} ${p.score}/${p.total}` : `${l.minutes} min`}</span>
     </button>`;
   li.firstElementChild.addEventListener('click', () => { playSound('playClick'); location.hash = l.id; });
   return li;
@@ -95,6 +119,7 @@ function renderModule(m) {
   const box = $('course-modules');
   const done = m.lessons.filter(isDone).length, total = m.lessons.length;
   const next = m.lessons.find(l => !isDone(l));
+  const mls = labStats(m.lessons);
   box.innerHTML = `
     <button type="button" class="btn-sound-toggle" id="module-back">${icon('arrow-left')} Tous les cours</button>
     <h1 class="module-title">${techLogoHtml(m.category)}${escapeHtmlCommon(m.title)}</h1>
@@ -102,6 +127,8 @@ function renderModule(m) {
     <div class="module-summary">
       <span class="module-tile-bar" aria-hidden="true"><i style="width:${Math.round(100 * done / total)}%"></i></span>
       <span>${done} / ${total} terminées</span>
+      ${mls.total ? `<span class="module-tile-bar module-tile-bar-labs" aria-hidden="true"><i style="width:${Math.round(100 * mls.done / mls.total)}%"></i></span><span>${mls.done} / ${mls.total} labs</span>` : ''}
+      ${mls.total ? `<a class="btn btn-secondary" href="labs.html?cat=${encodeURIComponent(m.category)}">Parcours de labs</a>` : ''}
       ${next ? `<button type="button" class="btn btn-primary" id="module-resume">${done ? 'Reprendre' : 'Commencer'} : ${escapeHtmlCommon(next.title)}</button>` : ''}
     </div>
     <div id="module-body"></div>
@@ -312,6 +339,29 @@ function answerQuestion(btn, ok, q) {
   box.dataset.locked = '';
 }
 
+// Liste les labs de la leçon (état + mission) ; le bouton ouvre le premier lab à faire
+async function showLessonLabs() {
+  const labLink = $('lesson-lab-link');
+  const box = $('lesson-labs');
+  const ids = lesson.labs || [];
+  if (!ids.length) { labLink.style.display = 'none'; box.style.display = 'none'; return; }
+  const current = lesson.id;
+  const catalog = await loadLabsCatalog();
+  if (!lesson || lesson.id !== current) return; // l'apprenant a changé de leçon entre-temps
+  const p = loadLabProgress();
+  const solved = id => !!(p[id] && p[id].solved);
+  const todo = ids.find(id => !solved(id));
+  const doneCount = ids.filter(solved).length;
+  labLink.href = `labs.html?lab=${todo || ids[0]}`;
+  labLink.innerHTML = `${icon('square-terminal')} ${doneCount === ids.length ? 'Refaire les labs' : 'Pratiquer dans les labs'} (${doneCount} / ${ids.length})`;
+  labLink.style.display = '';
+  box.innerHTML = ids.map(id => {
+    const lab = catalog.get(id);
+    return `<a class="lesson-lab-chip${solved(id) ? ' solved' : ''}" href="labs.html?lab=${id}">${solved(id) ? icon('check', 14) : icon('terminal', 14)}<span>${escapeHtmlCommon(lab ? lab.mission : 'Lab ' + id)}</span></a>`;
+  }).join('');
+  box.style.display = '';
+}
+
 function finishLesson() {
   const total = lesson.quiz.length;
   const best = progress[lesson.id];
@@ -323,13 +373,7 @@ function finishLesson() {
     ? (quizScore === total ? `Leçon terminée, ${quizScore} bonne${quizScore > 1 ? 's' : ''} réponse${quizScore > 1 ? 's' : ''} sur ${total}.` : `Leçon terminée : ${quizScore} / ${total}. Tu peux revoir les étapes pour fixer les idées.`)
     : 'Leçon terminée.';
   playSound('playCorrect');
-  const labLink = $('lesson-lab-link');
-  if (lesson.labs && lesson.labs.length) {
-    labLink.href = `labs.html?lab=${lesson.labs[0]}`;
-    labLink.style.display = '';
-  } else {
-    labLink.style.display = 'none';
-  }
+  showLessonLabs();
   const list = lessonModule.lessons;
   const idx = list.findIndex(x => x.id === lesson.id);
   $('lesson-following').style.display = idx < list.length - 1 ? '' : 'none';

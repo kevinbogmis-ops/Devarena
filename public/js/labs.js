@@ -44,6 +44,13 @@ let revealArmTimer = null;
 const commandHistory = [];
 let historyIndex = -1;
 
+// Lien avec les cours : labId -> { moduleIdx, lessonIdx, lessonId, title }
+const COURSE_ORDER_KEY = 'devarena_labs_course_order';
+let courseModules = [];
+const lessonOfLab = new Map();
+let courseOrder = localStorage.getItem(COURSE_ORDER_KEY) !== '0'; // true = suit l'ordre des leçons
+let wantedLab = null; // ?lab=ID, consommé une seule fois
+
 // --- Progression (localStorage, toujours protégé : navigation privée, etc.) ---
 
 function loadProgress() {
@@ -94,11 +101,51 @@ function playSound(name) {
 
 // --- Filtres ---
 
+function courseRank(lab) {
+  const at = lessonOfLab.get(lab.id);
+  return at ? at.moduleIdx * 1000 + at.lessonIdx : Number.MAX_SAFE_INTEGER;
+}
+
 function filteredLabs() {
+  const byDifficulty = (a, b) => (DIFFICULTY_ORDER.indexOf(a.difficulty) - DIFFICULTY_ORDER.indexOf(b.difficulty)) || (a.id - b.id);
   return labs
     .filter(l => !selectedCategory || l.category === selectedCategory)
     .filter(l => !selectedDifficulty || l.difficulty === selectedDifficulty)
-    .sort((a, b) => (DIFFICULTY_ORDER.indexOf(a.difficulty) - DIFFICULTY_ORDER.indexOf(b.difficulty)) || (a.id - b.id));
+    .sort(courseOrder && lessonOfLab.size ? (a, b) => (courseRank(a) - courseRank(b)) || byDifficulty(a, b) : byDifficulty);
+}
+
+// Ouvre un lab en ajustant le filtre de difficulté s'il le masquait
+function openLab(lab) {
+  if (!filteredLabs().some(l => l.id === lab.id)) selectedDifficulty = null;
+  renderChips();
+  renderProgress();
+  showLab(lab);
+}
+
+// Parcours : les leçons du module choisi, avec les labs réussis de chacune
+function renderPath() {
+  const box = document.getElementById('lab-path');
+  if (!box) return;
+  const mod = courseOrder && selectedCategory ? courseModules.find(m => m.category === selectedCategory) : null;
+  const items = mod ? mod.lessons.map((l, i) => ({ l, num: i + 1, mine: (l.labs || []).map(id => labs.find(x => x.id === id)).filter(Boolean) })).filter(x => x.mine.length) : [];
+  if (!items.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
+  const current = currentLab ? lessonOfLab.get(currentLab.id) : null;
+  box.style.display = '';
+  box.innerHTML = `<div class="labs-filter-label">Parcours ${escapeHtmlCommon(mod.title)} : un lab par leçon</div><ol class="lab-path-list"></ol>`;
+  const ol = box.querySelector('ol');
+  items.forEach(({ l, num, mine }) => {
+    const done = mine.filter(x => isSolved(x.id)).length;
+    const li = document.createElement('li');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `lab-path-item${done === mine.length ? ' done' : ''}${current && current.lessonId === l.id ? ' current' : ''}`;
+    btn.innerHTML = `<span class="lab-path-num">${num}</span><span class="lab-path-title">${escapeHtmlCommon(l.title)}</span><span class="lab-path-count">${done} / ${mine.length}</span>`;
+    btn.addEventListener('click', () => { playSound('playClick'); openLab(mine.find(x => !isSolved(x.id)) || mine[0]); });
+    li.appendChild(btn);
+    ol.appendChild(li);
+  });
+  const cur = ol.querySelector('.current');
+  if (cur && ol.scrollHeight > ol.clientHeight) ol.scrollTop = Math.max(0, cur.offsetTop - ol.offsetTop - 40);
 }
 
 function makeChip(label, countText, active, onClick) {
@@ -150,15 +197,20 @@ function renderProgress() {
   const solvedTotal = labs.filter(l => isSolved(l.id)).length;
   progressText.textContent = `${solvedTotal} / ${labs.length} réussis`;
   progressFill.style.width = list.length ? `${Math.round((solvedInFilter / list.length) * 100)}%` : '0%';
+  renderPath();
 }
 
 function onFilterChange() {
   renderChips();
   renderProgress();
-  // ?lab=ID : ouvre directement ce lab (lien du récapitulatif de fin de partie)
-  const wanted = Number.parseInt(new URLSearchParams(location.search).get('lab'), 10);
-  const requested = Number.isInteger(wanted) ? labs.find(l => l.id === wanted) : null;
-  showLab(requested || pickFirst());
+  showLab(takeWantedLab() || pickFirst());
+}
+
+// ?lab=ID : ouvre directement ce lab (récapitulatif de partie, cours), une seule fois
+function takeWantedLab() {
+  const lab = Number.isInteger(wantedLab) ? labs.find(l => l.id === wantedLab) : null;
+  wantedLab = null;
+  return lab;
 }
 
 // --- Navigation entre labs ---
@@ -209,6 +261,19 @@ function showLab(lab) {
   const list = filteredLabs();
   positionLabel.textContent = `${list.findIndex(l => l.id === lab.id) + 1} / ${list.length}`;
   termTitle.textContent = `student@devarena:~/labs/${lab.category.toLowerCase()}`;
+
+  const at = lessonOfLab.get(lab.id);
+  const lessonLink = document.getElementById('lab-lesson-link');
+  if (lessonLink) {
+    if (at) {
+      lessonLink.href = `cours.html#${encodeURIComponent(at.lessonId)}`;
+      lessonLink.textContent = `Leçon ${at.lessonIdx + 1} : ${at.title}`;
+      lessonLink.style.display = '';
+    } else {
+      lessonLink.style.display = 'none';
+    }
+  }
+  renderPath();
 
   categoryBadge.textContent = lab.category;
   categoryBadge.className = `badge badge-${lab.category.toLowerCase()}`;
@@ -417,6 +482,16 @@ labForm.addEventListener('submit', submitCommand);
 hintBtn.addEventListener('click', showHint);
 revealBtn.addEventListener('click', revealSolution);
 nextBtn.addEventListener('click', goNext);
+const courseOrderToggle = document.getElementById('lab-course-order');
+if (courseOrderToggle) {
+  courseOrderToggle.checked = courseOrder;
+  courseOrderToggle.addEventListener('change', () => {
+    courseOrder = courseOrderToggle.checked;
+    try { localStorage.setItem(COURSE_ORDER_KEY, courseOrder ? '1' : '0'); } catch (e) { /* stockage indisponible */ }
+    renderProgress();
+    if (currentLab) showLab(currentLab); // met à jour la position dans la liste
+  });
+}
 todoOnlyToggle.addEventListener('change', () => {
   renderProgress();
   if (todoOnlyToggle.checked && currentLab && isSolved(currentLab.id)) showLab(pickNext());
@@ -437,12 +512,28 @@ async function init() {
     showEmpty('Impossible de charger les labs. Vérifie que le serveur DevArena tourne.');
     return;
   }
+  // Lien avec les cours (facultatif : sans cours, les labs restent utilisables)
+  try {
+    const res = await fetch('/api/courses');
+    const data = await res.json();
+    courseModules = Array.isArray(data.modules) ? data.modules : [];
+    courseModules.forEach((m, moduleIdx) => m.lessons.forEach((l, lessonIdx) => {
+      (l.labs || []).forEach(id => {
+        if (!lessonOfLab.has(id)) lessonOfLab.set(id, { moduleIdx, lessonIdx, lessonId: l.id, title: l.title });
+      });
+    }));
+  } catch (e) {
+    courseModules = [];
+  }
+  const params = new URLSearchParams(location.search);
+  wantedLab = Number.parseInt(params.get('lab'), 10);
+  const requested = Number.isInteger(wantedLab) ? labs.find(l => l.id === wantedLab) : null;
+  const cat = params.get('cat');
+  if (requested) selectedCategory = requested.category;
+  else if (cat && labs.some(l => l.category === cat)) selectedCategory = cat;
   renderChips();
   renderProgress();
-  // ?lab=ID : ouvre directement ce lab (lien du récapitulatif de fin de partie)
-  const wanted = Number.parseInt(new URLSearchParams(location.search).get('lab'), 10);
-  const requested = Number.isInteger(wanted) ? labs.find(l => l.id === wanted) : null;
-  showLab(requested || pickFirst());
+  showLab(takeWantedLab() || pickFirst());
 }
 
 init();
