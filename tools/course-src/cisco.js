@@ -9,7 +9,7 @@ module.exports = {
       { id: 'liens', title: 'Liens', hint: 'câbles, VLAN, trunks', wide: true },
       { id: 'table', title: 'Tables', hint: 'MAC et routes', wide: true }
     ],
-    sections: [['Premiers pas avec l\'IOS', 6], ['Commutation et VLAN', 6], ['Routage', 7], ['Services réseau', 5], ['Sécurité et dépannage', 2]]
+    sections: [['Premiers pas avec l\'IOS', 6], ['Commutation et VLAN', 6], ['Routage', 7], ['Services réseau', 5], ['Sécurité et dépannage', 2], ['Approfondir', 6]]
   },
-  lessons: [...require('./cisco-a.js'), ...require('./cisco-b.js')]
+  lessons: [...require('./cisco-a.js'), ...require('./cisco-b.js'), ...require('./cisco-c.js')]
 };

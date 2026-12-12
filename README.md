@@ -111,7 +111,7 @@ $$\text{Points} = \max\left(150,\ 1000 \times \left(1 - \frac{\text{Temps de ré
 - **Mode révision** : quiz solo sur les 218 questions, sans hôte ni chrono ; les questions ratées reviennent jusqu'à ce qu'elles soient réussies, y compris celles ratées en partie multijoueur (voir [Mode révision](#-mode-révision-quiz-solo)).
 - **Labs commandes** : entraînement solo dans un terminal simulé, directement dans le navigateur et sur mobile : une mission, tu tapes la commande (voir [Labs commandes](#️-labs-commandes-dans-le-navigateur)).
 - **Labs pratiques** : terminal Docker reproductible avec DSOXLab pour pratiquer Terraform, Docker, Linux… sur de vrais systèmes (voir [Labs pratiques](#-labs-pratiques-dsoxlab)).
-- **Cours illustrés** : 10 modules de 26 leçons courtes chacun (Git, Docker, Linux, Terraform, Ansible, Kubernetes, Réseau, Cisco, AWS, Supabase ; 5 min max par leçon) avec, à côté des commandes à taper, une scène qui montre ce qui se passe vraiment (dossier/index/dépôt pour Git, conteneurs pour Docker, fichiers/état/ressources pour les autres), quiz de fin et lien vers les labs. Les sorties affichées sont de **vraies sorties** rejouées dans des bacs à sable jetables (générateur `tools/`), sauf le module Cisco (aucun équipement : sorties d'exemple), les appels API/Auth/Storage/CLI de Supabase (exemples) et AWS (émulateur moto : compte et identifiants fictifs) ; chaque module le dit dans son introduction. Cours originaux ; pour aller plus loin : [stephane-robert.info](https://www.stephane-robert.info/docs/).
+- **Cours illustrés** : 10 modules de 26 à 34 leçons courtes (310 au total : Git, Docker, Linux, Terraform, Ansible, Kubernetes, Réseau, Cisco, AWS, Supabase ; 5 min max par leçon) avec, à côté des commandes à taper, une scène qui montre ce qui se passe vraiment (dossier/index/dépôt pour Git, conteneurs pour Docker, fichiers/état/ressources pour les autres), quiz de fin et lien vers les labs. Les sorties affichées sont de **vraies sorties** rejouées dans des bacs à sable jetables (générateur `tools/`), sauf le module Cisco (aucun équipement : sorties d'exemple), les appels API/Auth/Storage/CLI de Supabase (exemples) et AWS (émulateur moto : compte et identifiants fictifs) ; chaque module le dit dans son introduction. Cours originaux ; pour aller plus loin : [stephane-robert.info](https://www.stephane-robert.info/docs/).
 - **Design « ink »** : thème sombre bleuté, un seul accent, police `Geist` (interface) et `Geist Mono` (code), icônes Lucide en ligne, touches A/B/C/D façon clavier mécanique 3D, animations (machine à écrire, podium, confettis).
 - **Son 100 % généré** : bruitages 8-bit et musique de fond chiptune synthétisés par la Web Audio API, **aucun fichier audio**.
 - **Prêt pour Docker** : image Alpine multi-stage, utilisateur non-root, `HEALTHCHECK`, arrêt propre ; Docker Compose avec PostgreSQL et tunnel Cloudflare pour jouer à distance en HTTPS.
@@ -129,7 +129,7 @@ devarena/
 ├── routes-admin.js            # API de l'éditeur admin
 ├── db.js                      # Module PostgreSQL (schéma, seed, parties, top scores)
 ├── questions.json             # Banque de 218 questions (source de vérité)
-├── commands.json              # 282 labs « tape la commande » (mission, variantes, indice, explication)
+├── commands.json              # 328 labs « tape la commande » (mission, variantes, indice, explication)
 ├── command-labs.js            # Vérification des commandes côté serveur
 ├── docker-compose.yml         # App + PostgreSQL + profils Cloudflare Tunnel et labs
 ├── Dockerfile                 # Image Alpine multi-stage, non-root, HEALTHCHECK
@@ -331,7 +331,7 @@ Chaque lab donne une **mission** (« Liste les pods de tous les namespaces ») e
 - **Filtres** par catégorie et niveau, mode « seulement les labs pas encore réussis », **progression** gardée dans le navigateur (sans compte).
 - **Anti-triche** : comme pour le quiz, les solutions ne sont jamais envoyées au navigateur ; chaque commande est vérifiée par le serveur.
 
-282 labs sur les 10 catégories, du niveau Débutant à Expert : Docker (27), Kubernetes (29), Git (28), Linux (28), Terraform (28), Ansible (27), Réseau (27), Cisco (30), AWS (28), Supabase (30). Chaque leçon de cours (260) a au moins un lab rattaché.
+328 labs sur les 10 catégories, du niveau Débutant à Expert : Docker (27), Kubernetes (36), Git (28), Linux (35), Terraform (34), Ansible (30), Réseau (34), Cisco (36), AWS (33), Supabase (35). Chaque leçon de cours (310) a au moins un lab rattaché.
 
 **Ajouter un lab** : depuis l'onglet « Labs commandes » de l'éditeur admin (avec banc d'essai), ou directement dans [`commands.json`](commands.json) avec `mission`, `solution`, `hint`, `explanation` et, si besoin, `accepted` (autres écritures exactes), `patterns` (expressions régulières ancrées, pour les options dans le désordre) et `ignoreCase` (CLI insensibles à la casse comme Cisco IOS). `npm test` vérifie le format et que la solution est bien acceptée.
 

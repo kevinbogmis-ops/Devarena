@@ -9,9 +9,9 @@ module.exports = {
       { id: 'fs', title: 'Fichiers', hint: 'ce que contient ton dossier de travail', wide: true },
       { id: 'sys', title: 'Système', hint: 'processus, variables, tâches', wide: true }
     ],
-    sections: [["S'orienter", 6], ['Lire, chercher, filtrer', 5], ['Droits et utilisateurs', 5], ['Processus et services', 5], ['Réseau, disque et scripts', 5]]
+    sections: [["S'orienter", 6], ['Lire, chercher, filtrer', 5], ['Droits et utilisateurs', 5], ['Processus et services', 5], ['Réseau, disque et scripts', 5], ['Aller plus loin', 7]]
   },
   sandbox: { image: 'devarena-sb-linux', shell: 'bash', args: ['--hostname', 'poste'], pre: 'export LANG=C.UTF-8 LC_ALL=C.UTF-8 TERM=dumb; cd ~' },
   sub: [[/^bash: line \d+: /, 'bash: ']],
-  lessons: [...require('./linux-a.js'), ...require('./linux-b.js')]
+  lessons: [...require('./linux-a.js'), ...require('./linux-b.js'), ...require('./linux-c.js')]
 };

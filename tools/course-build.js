@@ -8,6 +8,9 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 
 const [, , modId, flag] = process.argv;
+// --from N : ne (re)construit que les leçons de rang >= N ; les précédentes sont reprises telles quelles de courses.json
+const fromAt = process.argv.indexOf('--from');
+const FROM = fromAt > 0 ? parseInt(process.argv[fromAt + 1], 10) : 0;
 if (!modId) { console.error('Usage : node tools/course-build.js <module> [--no-run]'); process.exit(1); }
 const spec = require(path.join(__dirname, 'course-src', modId + '.js'));
 const COURSES = path.join(__dirname, '..', 'courses.json');
@@ -51,8 +54,14 @@ function clean(raw, lesson, step) {
 }
 
 const modules = JSON.parse(fs.readFileSync(COURSES, 'utf8'));
+const existing = modules.modules.find(m => m.id === modId);
 const lessons = spec.lessons.map((L, n) => {
   const id = `${modId}-${n + 1}`;
+  if (FROM && n + 1 < FROM) {
+    const kept = existing && existing.lessons.find(l => l.id === id);
+    if (!kept) throw new Error(`${id} absente de courses.json : impossible de la reprendre avec --from`);
+    return kept;
+  }
   const lesson = { ...L, id };
   const outs = runLesson(lesson);
   let state = JSON.parse(JSON.stringify({ zones: lesson.init || {} }));

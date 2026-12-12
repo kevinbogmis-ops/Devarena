@@ -3455,5 +3455,567 @@
     ],
     "hint": "Une option qui limite les machines ciblées.",
     "explanation": "`serial` déploie par lots, `run_once` n'exécute qu'une fois, `delegate_to` agit depuis une autre machine."
+  },
+  {
+    "id": 283,
+    "category": "Linux",
+    "difficulty": "Débutant",
+    "mission": "Remplace « test » par « prod » dans serveur.conf et affiche le résultat, sans modifier le fichier.",
+    "solution": "sed 's/test/prod/' serveur.conf",
+    "patterns": [
+      "^sed s/test/prod/ serveur\\.conf$"
+    ],
+    "hint": "Un seul `s///` et le nom du fichier.",
+    "explanation": "`sed s/ancien/nouveau/` substitue sur le flux ; sans `-i`, le fichier n'est pas modifié."
+  },
+  {
+    "id": 284,
+    "category": "Linux",
+    "difficulty": "Débutant",
+    "mission": "Affiche uniquement la première colonne du fichier equipe.txt avec awk.",
+    "solution": "awk '{print $1}' equipe.txt",
+    "patterns": [
+      "^awk \\{print \\$1\\} equipe\\.txt$"
+    ],
+    "hint": "Le champ 1 s'écrit `$1`.",
+    "explanation": "awk découpe chaque ligne en champs séparés par des espaces."
+  },
+  {
+    "id": 285,
+    "category": "Linux",
+    "difficulty": "Débutant",
+    "mission": "Liste tous les fichiers dont le nom se termine par .txt grâce à un joker.",
+    "solution": "ls *.txt",
+    "patterns": [
+      "^ls \\*\\.txt$"
+    ],
+    "hint": "L'étoile remplace n'importe quelle suite de caractères.",
+    "explanation": "Le shell développe `*.txt` avant de lancer `ls`."
+  },
+  {
+    "id": 286,
+    "category": "Linux",
+    "difficulty": "Intermédiaire",
+    "mission": "Crée un lien symbolique raccourci.txt qui pointe vers original.txt.",
+    "solution": "ln -s original.txt raccourci.txt",
+    "patterns": [
+      "^ln -s original\\.txt raccourci\\.txt$"
+    ],
+    "hint": "L'option `-s` signifie symbolique ; la cible vient en premier.",
+    "explanation": "Un lien symbolique est un fichier qui contient un chemin ; il casse si la cible est supprimée."
+  },
+  {
+    "id": 287,
+    "category": "Linux",
+    "difficulty": "Intermédiaire",
+    "mission": "Cherche les fichiers .tmp et supprime-les avec xargs et rm -v (affichage de chaque suppression).",
+    "solution": "find . -name '*.tmp' | xargs rm -v",
+    "patterns": [
+      "^find \\. -name \\*\\.tmp \\| xargs rm -v$"
+    ],
+    "hint": "Un tube relie `find` à `xargs`.",
+    "explanation": "`xargs` transforme les lignes reçues en arguments de la commande."
+  },
+  {
+    "id": 288,
+    "category": "Linux",
+    "difficulty": "Avancé",
+    "mission": "Exécute le script sauvegarde.sh en mode trace pour voir chaque commande avant son exécution.",
+    "solution": "bash -x sauvegarde.sh",
+    "patterns": [
+      "^bash -x sauvegarde\\.sh( docs)?$"
+    ],
+    "hint": "L'option de trace de bash est `-x`.",
+    "explanation": "`bash -x` affiche chaque commande développée, précédée de `+`."
+  },
+  {
+    "id": 289,
+    "category": "Linux",
+    "difficulty": "Intermédiaire",
+    "mission": "Compte le nombre de requêtes par code de statut HTTP (colonne 9 de access.log), du plus fréquent au moins fréquent.",
+    "solution": "awk '{print $9}' access.log | sort | uniq -c | sort -rn",
+    "patterns": [
+      "^awk \\{print \\$9\\} access\\.log \\| sort \\| uniq -c \\| sort -rn$"
+    ],
+    "hint": "awk, sort, uniq -c puis un tri numérique inversé.",
+    "explanation": "`uniq -c` ne compte que les lignes voisines : il faut trier avant."
+  },
+  {
+    "id": 290,
+    "category": "Terraform",
+    "difficulty": "Intermédiaire",
+    "mission": "Applique la configuration en forçant le remplacement de la ressource local_file.config.",
+    "solution": "terraform apply -auto-approve -replace=local_file.config",
+    "patterns": [
+      "^terraform apply( -auto-approve)? -replace[ =]local_file\\.config( -auto-approve)?( -var \\S+)?$"
+    ],
+    "hint": "L'option s'appelle `-replace` et prend l'adresse de la ressource.",
+    "explanation": "`-replace` détruit puis recrée une ressource précise, sans toucher aux autres."
+  },
+  {
+    "id": 291,
+    "category": "Terraform",
+    "difficulty": "Intermédiaire",
+    "mission": "Évalue dans la console Terraform l'expression coalesce(\"\", \"defaut\") en la passant par un tube.",
+    "solution": "echo 'coalesce(\"\", \"defaut\")' | terraform console",
+    "patterns": [
+      "^echo coalesce\\(, defaut\\) \\| terraform console$",
+      "^echo coalesce\\(\\s*,\\s*defaut\\s*\\) \\| terraform console$"
+    ],
+    "hint": "On envoie l'expression par `echo` dans `terraform console`.",
+    "explanation": "`coalesce` renvoie le premier argument non vide."
+  },
+  {
+    "id": 292,
+    "category": "Terraform",
+    "difficulty": "Intermédiaire",
+    "mission": "Évalue merge(local.base, local.extra) dans la console Terraform.",
+    "solution": "echo 'merge(local.base, local.extra)' | terraform console",
+    "patterns": [
+      "^echo merge\\(local\\.base, ?local\\.extra\\) \\| terraform console$"
+    ],
+    "hint": "La fonction qui fusionne des maps s'appelle `merge`.",
+    "explanation": "En cas de clé commune, la dernière map l'emporte."
+  },
+  {
+    "id": 293,
+    "category": "Terraform",
+    "difficulty": "Intermédiaire",
+    "mission": "Évalue format(\"%s-%03d\", \"web\", 7) dans la console Terraform.",
+    "solution": "echo 'format(\"%s-%03d\", \"web\", 7)' | terraform console",
+    "patterns": [
+      "^echo format\\(%s-%03d, ?web, ?7\\) \\| terraform console$"
+    ],
+    "hint": "`%03d` complète un nombre avec des zéros sur 3 chiffres.",
+    "explanation": "Le résultat est web-007."
+  },
+  {
+    "id": 294,
+    "category": "Terraform",
+    "difficulty": "Avancé",
+    "mission": "Affiche les attributs enregistrés dans l'état pour la ressource local_file.a.",
+    "solution": "terraform state show local_file.a",
+    "patterns": [
+      "^terraform state show local_file\\.a$"
+    ],
+    "hint": "Sous-commande `state`, puis `show`.",
+    "explanation": "`state show` lit l'état sans interroger le monde réel."
+  },
+  {
+    "id": 295,
+    "category": "Terraform",
+    "difficulty": "Intermédiaire",
+    "mission": "Affiche les sorties du projet au format JSON.",
+    "solution": "terraform output -json",
+    "patterns": [
+      "^terraform output -json$"
+    ],
+    "hint": "Une option `-json` sur `output`.",
+    "explanation": "Attention : `-json` affiche aussi les valeurs sensibles en clair."
+  },
+  {
+    "id": 296,
+    "category": "Ansible",
+    "difficulty": "Intermédiaire",
+    "mission": "Exécute la commande « echo a | wc -w » avec le module command sur localhost.",
+    "solution": "ansible localhost -m command -a 'echo a | wc -w'",
+    "patterns": [
+      "^ansible localhost -m command -a echo a \\| wc -w$"
+    ],
+    "hint": "Le module s'appelle `command` et se passe avec `-m`.",
+    "explanation": "`command` n'interprète pas le tube ; il faudrait `shell` pour cela."
+  },
+  {
+    "id": 297,
+    "category": "Ansible",
+    "difficulty": "Intermédiaire",
+    "mission": "Attends jusqu'à 2 secondes que le fichier /tmp/pret existe, avec le module wait_for sur localhost.",
+    "solution": "ansible localhost -m wait_for -a 'path=/tmp/pret timeout=2'",
+    "patterns": [
+      "^ansible localhost -m wait_for -a path=/tmp/pret timeout=2$"
+    ],
+    "hint": "Module `wait_for` avec les arguments path et timeout.",
+    "explanation": "wait_for attend un fichier, un port ou une chaîne."
+  },
+  {
+    "id": 298,
+    "category": "Ansible",
+    "difficulty": "Avancé",
+    "mission": "Lis la variable d'environnement HOME avec le lookup env dans un message de debug sur localhost.",
+    "solution": "ansible localhost -m debug -a \"msg={{ query('ansible.builtin.env', 'HOME') }}\"",
+    "patterns": [
+      "^ansible localhost -m debug -a msg=\\{\\{ ?(query|lookup)\\(ansible\\.builtin\\.env, ?HOME\\) ?\\}\\}$"
+    ],
+    "hint": "La fonction s'appelle `query` (ou `lookup`) et le plugin `ansible.builtin.env`.",
+    "explanation": "Les lookups s'exécutent sur le contrôleur, pas sur les machines gérées."
+  },
+  {
+    "id": 299,
+    "category": "Kubernetes",
+    "difficulty": "Intermédiaire",
+    "mission": "Crée un Ingress nommé web de classe traefik qui envoie demo.local/* vers le service web sur le port 80.",
+    "solution": "kubectl create ingress web --class=traefik --rule=\"demo.local/*=web:80\"",
+    "patterns": [
+      "^kubectl create ingress web --class[ =]traefik --rule[ =]demo\\.local/\\*=web:80$",
+      "^kubectl create ingress web --rule[ =]demo\\.local/\\*=web:80 --class[ =]traefik$"
+    ],
+    "hint": "Sous-commande `create ingress` avec `--class` et `--rule`.",
+    "explanation": "La règle s'écrit hôte/chemin=service:port."
+  },
+  {
+    "id": 300,
+    "category": "Kubernetes",
+    "difficulty": "Intermédiaire",
+    "mission": "Crée un autoscaler pour le déploiement web : cible 50 % de CPU, entre 1 et 4 pods.",
+    "solution": "kubectl autoscale deployment web --cpu=50% --min=1 --max=4",
+    "patterns": [
+      "^kubectl autoscale (deployment|deploy)[ /]web --(cpu|cpu-percent)[ =]50%? --min[ =]1 --max[ =]4$",
+      "^kubectl autoscale (deployment|deploy)[ /]web --min[ =]1 --max[ =]4 --(cpu|cpu-percent)[ =]50%?$"
+    ],
+    "hint": "La sous-commande s'appelle `autoscale`.",
+    "explanation": "L'HPA a besoin de `requests.cpu` et d'un serveur de métriques."
+  },
+  {
+    "id": 301,
+    "category": "Kubernetes",
+    "difficulty": "Intermédiaire",
+    "mission": "Affiche la consommation du quota nommé plafond dans le namespace courant.",
+    "solution": "kubectl describe quota plafond",
+    "patterns": [
+      "^kubectl describe (quota|resourcequota) plafond$"
+    ],
+    "hint": "Utilise `describe` sur la ressource quota.",
+    "explanation": "La colonne Used compare la consommation au plafond Hard."
+  },
+  {
+    "id": 302,
+    "category": "Kubernetes",
+    "difficulty": "Intermédiaire",
+    "mission": "Affiche les 3 dernières lignes du conteneur suivi du pod cote.",
+    "solution": "kubectl logs cote -c suivi --tail=3",
+    "patterns": [
+      "^kubectl logs cote (-c|--container)[ =]suivi --tail[ =]3$",
+      "^kubectl logs cote --tail[ =]3 (-c|--container)[ =]suivi$"
+    ],
+    "hint": "`-c` choisit le conteneur ; `--tail` limite les lignes.",
+    "explanation": "Un pod à plusieurs conteneurs exige d'en nommer un."
+  },
+  {
+    "id": 303,
+    "category": "Kubernetes",
+    "difficulty": "Avancé",
+    "mission": "Impose le profil Pod Security « restricted » au namespace demo (label enforce).",
+    "solution": "kubectl label namespace demo pod-security.kubernetes.io/enforce=restricted",
+    "patterns": [
+      "^kubectl label (namespace|ns) demo pod-security\\.kubernetes\\.io/enforce=restricted$"
+    ],
+    "hint": "Le niveau se pose par un label du namespace.",
+    "explanation": "Les pods qui ne respectent pas le profil sont refusés à la création."
+  },
+  {
+    "id": 304,
+    "category": "Kubernetes",
+    "difficulty": "Intermédiaire",
+    "mission": "Ajoute le label disktype=ssd au nœud noeud1.",
+    "solution": "kubectl label node noeud1 disktype=ssd",
+    "patterns": [
+      "^kubectl label (node|nodes|no) noeud1 disktype=ssd$"
+    ],
+    "hint": "On étiquette la ressource `node`.",
+    "explanation": "Un nodeSelector n'ordonnance que sur les nœuds portant ce label."
+  },
+  {
+    "id": 305,
+    "category": "Kubernetes",
+    "difficulty": "Débutant",
+    "mission": "Change l'image du conteneur nginx du déploiement web en nginx:1.28.",
+    "solution": "kubectl set image deployment/web nginx=nginx:1.28",
+    "patterns": [
+      "^kubectl set image (deployment|deploy)[ /]web nginx=nginx:1\\.28$"
+    ],
+    "hint": "Sous-commande `set image`, au format conteneur=image.",
+    "explanation": "Cela déclenche un rolling update."
+  },
+  {
+    "id": 306,
+    "category": "Réseau",
+    "difficulty": "Débutant",
+    "mission": "Résous le nom appli.test comme le ferait le système (fichier hosts compris).",
+    "solution": "getent hosts appli.test",
+    "patterns": [
+      "^getent hosts appli\\.test$"
+    ],
+    "hint": "Une commande qui interroge nsswitch.",
+    "explanation": "`getent` suit l'ordre défini dans /etc/nsswitch.conf, contrairement à `dig`."
+  },
+  {
+    "id": 307,
+    "category": "Réseau",
+    "difficulty": "Intermédiaire",
+    "mission": "Envoie un ping de 1400 octets de données vers 10.9.0.2 avec interdiction de fragmenter.",
+    "solution": "ping -c 1 -s 1400 -M do 10.9.0.2",
+    "patterns": [
+      "^ping (-c ?1 )?-s ?1400 -M do (-c ?1 )?10\\.9\\.0\\.2$"
+    ],
+    "hint": "`-s` fixe la taille ; `-M do` pose le drapeau DF.",
+    "explanation": "Taille + 28 octets d'en-têtes = MTU nécessaire."
+  },
+  {
+    "id": 308,
+    "category": "Réseau",
+    "difficulty": "Intermédiaire",
+    "mission": "Suis les redirections avec curl (silencieux) pour récupérer http://127.0.0.1:8080/ancien.",
+    "solution": "curl -sL http://127.0.0.1:8080/ancien",
+    "patterns": [
+      "^curl (-sL|-Ls|-s -L|-L -s) http://127\\.0\\.0\\.1:8080/ancien$"
+    ],
+    "hint": "L'option `-L` suit les redirections.",
+    "explanation": "Sans `-L`, curl s'arrête sur la réponse 301."
+  },
+  {
+    "id": 309,
+    "category": "Réseau",
+    "difficulty": "Débutant",
+    "mission": "Teste l'état des ports 22, 80, 8080 et 9000 de 127.0.0.1 avec nmap.",
+    "solution": "nmap -p 22,80,8080,9000 127.0.0.1",
+    "patterns": [
+      "^nmap -p ?22,80,8080,9000 127\\.0\\.0\\.1$"
+    ],
+    "hint": "`-p` suivi de la liste de ports séparés par des virgules.",
+    "explanation": "États : open, closed, filtered."
+  },
+  {
+    "id": 310,
+    "category": "Réseau",
+    "difficulty": "Avancé",
+    "mission": "Ajoute une règle nftables qui compte puis rejette (drop) les paquets TCP à destination du port 8080 dans la chaîne entree de la table inet filtre.",
+    "solution": "nft add rule inet filtre entree tcp dport 8080 counter drop",
+    "patterns": [
+      "^nft add rule inet filtre entree tcp dport 8080 counter drop$"
+    ],
+    "hint": "nft add rule, puis table, chaîne et les critères.",
+    "explanation": "Le compteur permet de vérifier que la règle est atteinte."
+  },
+  {
+    "id": 311,
+    "category": "Réseau",
+    "difficulty": "Avancé",
+    "mission": "Ajoute 100 ms de latence sur l'interface lo avec tc netem.",
+    "solution": "tc qdisc add dev lo root netem delay 100ms",
+    "patterns": [
+      "^tc qdisc add dev lo root netem delay 100ms$"
+    ],
+    "hint": "tc qdisc add … root netem delay …",
+    "explanation": "netem agit sur le trafic sortant."
+  },
+  {
+    "id": 312,
+    "category": "Réseau",
+    "difficulty": "Avancé",
+    "mission": "Crée un pont (bridge) nommé br0.",
+    "solution": "ip link add br0 type bridge",
+    "patterns": [
+      "^ip link add br0 type bridge$"
+    ],
+    "hint": "Le type de l'interface est `bridge`.",
+    "explanation": "Un bridge Linux joue le rôle d'un switch."
+  },
+  {
+    "id": 313,
+    "category": "AWS",
+    "difficulty": "Intermédiaire",
+    "mission": "Active le chiffrement par défaut AES256 sur le bucket donnees-securisees.",
+    "solution": "aws s3api put-bucket-encryption --bucket donnees-securisees --server-side-encryption-configuration '{\"Rules\":[{\"ApplyServerSideEncryptionByDefault\":{\"SSEAlgorithm\":\"AES256\"}}]}'",
+    "patterns": [
+      "^aws s3api put-bucket-encryption --bucket donnees-securisees --server-side-encryption-configuration \\S.*AES256.*$"
+    ],
+    "hint": "Sous-commande `put-bucket-encryption` de s3api.",
+    "explanation": "SSE-S3 chiffre chaque nouvel objet sans action côté application."
+  },
+  {
+    "id": 314,
+    "category": "AWS",
+    "difficulty": "Intermédiaire",
+    "mission": "Mets à jour l'attribut statut (valeur « expediee ») de la commande 1 d'alice dans la table commandes avec update-item.",
+    "solution": "aws dynamodb update-item --table-name commandes --key '{\"client\":{\"S\":\"alice\"},\"commande\":{\"N\":\"1\"}}' --update-expression 'SET statut = :s' --expression-attribute-values '{\":s\":{\"S\":\"expediee\"}}'",
+    "patterns": [
+      "^aws dynamodb update-item --table-name commandes --key \\S.*alice.* --update-expression SET statut = :s --expression-attribute-values \\S.*expediee.*$"
+    ],
+    "hint": "update-item avec --update-expression.",
+    "explanation": "update-item modifie un attribut sans réécrire l'élément."
+  },
+  {
+    "id": 315,
+    "category": "AWS",
+    "difficulty": "Intermédiaire",
+    "mission": "Crée la file SQS nommée commandes-dlq (la future file de lettres mortes).",
+    "solution": "aws sqs create-queue --queue-name commandes-dlq",
+    "patterns": [
+      "^aws sqs create-queue --queue-name commandes-dlq( --query \\S+)?( --output text)?$"
+    ],
+    "hint": "create-queue avec --queue-name.",
+    "explanation": "La DLQ est une file comme les autres, désignée par la RedrivePolicy."
+  },
+  {
+    "id": 316,
+    "category": "AWS",
+    "difficulty": "Intermédiaire",
+    "mission": "Publie la valeur 120 (unité Count) dans la métrique Requetes de l'espace de noms MonApp.",
+    "solution": "aws cloudwatch put-metric-data --namespace MonApp --metric-name Requetes --value 120 --unit Count",
+    "patterns": [
+      "^aws cloudwatch put-metric-data --namespace MonApp --metric-name Requetes --value 120( --unit Count)?$"
+    ],
+    "hint": "put-metric-data avec namespace, metric-name et value.",
+    "explanation": "Les métriques personnalisées vivent dans l'espace de noms de ton choix."
+  },
+  {
+    "id": 317,
+    "category": "AWS",
+    "difficulty": "Avancé",
+    "mission": "Crée un groupe cible HTTP web sur le port 80 pour le VPC $VPC avec elbv2.",
+    "solution": "aws elbv2 create-target-group --name web --protocol HTTP --port 80 --vpc-id $VPC",
+    "patterns": [
+      "^aws elbv2 create-target-group --name web --protocol HTTP --port 80 --vpc-id \\S+( --health-check-path /)?( --query \\S+)?( --output text)?$"
+    ],
+    "hint": "create-target-group de elbv2.",
+    "explanation": "Le groupe cible porte aussi la vérification de santé."
+  },
+  {
+    "id": 318,
+    "category": "Cisco",
+    "difficulty": "Intermédiaire",
+    "mission": "Applique l'ACL WEB-ONLY sur l'interface en entrée.",
+    "solution": "ip access-group WEB-ONLY in",
+    "patterns": [
+      "^ip access-group WEB-ONLY in$"
+    ],
+    "ignoreCase": true,
+    "hint": "ip access-group nom sens.",
+    "explanation": "Le sens (in/out) change complètement le filtrage."
+  },
+  {
+    "id": 319,
+    "category": "Cisco",
+    "difficulty": "Intermédiaire",
+    "mission": "Déclare l'adresse HSRP virtuelle 192.168.10.1 pour le groupe 1.",
+    "solution": "standby 1 ip 192.168.10.1",
+    "patterns": [
+      "^standby 1 ip 192\\.168\\.10\\.1$"
+    ],
+    "ignoreCase": true,
+    "hint": "La commande commence par standby.",
+    "explanation": "Les postes utilisent l'adresse virtuelle comme passerelle."
+  },
+  {
+    "id": 320,
+    "category": "Cisco",
+    "difficulty": "Intermédiaire",
+    "mission": "Fais relayer les requêtes DHCP des clients vers le serveur 10.0.0.10.",
+    "solution": "ip helper-address 10.0.0.10",
+    "patterns": [
+      "^ip helper-address 10\\.0\\.0\\.10$"
+    ],
+    "ignoreCase": true,
+    "hint": "Un helper sur l'interface côté clients.",
+    "explanation": "Le routeur convertit la diffusion en unicast vers le serveur."
+  },
+  {
+    "id": 321,
+    "category": "Cisco",
+    "difficulty": "Débutant",
+    "mission": "Active BPDU Guard sur le port d'accès.",
+    "solution": "spanning-tree bpduguard enable",
+    "patterns": [
+      "^spanning-tree bpduguard enable$"
+    ],
+    "ignoreCase": true,
+    "hint": "La commande commence par spanning-tree.",
+    "explanation": "Un BPDU reçu met le port en err-disabled."
+  },
+  {
+    "id": 322,
+    "category": "Cisco",
+    "difficulty": "Débutant",
+    "mission": "Désigne 10.0.0.5 comme serveur de temps NTP.",
+    "solution": "ntp server 10.0.0.5",
+    "patterns": [
+      "^ntp server 10\\.0\\.0\\.5$"
+    ],
+    "ignoreCase": true,
+    "hint": "ntp server adresse.",
+    "explanation": "Sans heure commune, les journaux ne se recoupent pas."
+  },
+  {
+    "id": 323,
+    "category": "Cisco",
+    "difficulty": "Intermédiaire",
+    "mission": "Active le routage IPv6 sur le routeur.",
+    "solution": "ipv6 unicast-routing",
+    "patterns": [
+      "^ipv6 unicast-routing$"
+    ],
+    "ignoreCase": true,
+    "hint": "Une commande globale commençant par ipv6.",
+    "explanation": "Désactivé par défaut : sans lui, le routeur ne route pas l'IPv6."
+  },
+  {
+    "id": 324,
+    "category": "Supabase",
+    "difficulty": "Intermédiaire",
+    "mission": "Sélectionne les profils dont les préférences contiennent {\"theme\":\"sombre\"} avec l'opérateur @>.",
+    "solution": "psql -c \"select nom from profils where preferences @> '{\\\"theme\\\":\\\"sombre\\\"}'\"",
+    "patterns": [
+      "^psql -c select nom from profils where preferences @> \\S+theme\\S+sombre\\S+( order by id)?$"
+    ],
+    "hint": "L'opérateur de contenance s'écrit `@>`.",
+    "explanation": "Un index GIN accélère `@>`."
+  },
+  {
+    "id": 325,
+    "category": "Supabase",
+    "difficulty": "Intermédiaire",
+    "mission": "Crée un index GIN plein texte (langue french) sur la colonne corps de la table articles.",
+    "solution": "psql -c \"create index articles_fts_idx on articles using gin (to_tsvector('french', corps))\"",
+    "patterns": [
+      "^psql -c create index \\S+ on articles using gin \\(to_tsvector\\(french, ?corps\\)\\)$"
+    ],
+    "hint": "create index … using gin (to_tsvector(...)).",
+    "explanation": "La langue doit être identique à la recherche."
+  },
+  {
+    "id": 326,
+    "category": "Supabase",
+    "difficulty": "Avancé",
+    "mission": "Numérote les ventes de chaque vendeur par mois avec row_number() over (partition by vendeur order by mois).",
+    "solution": "psql -c \"select vendeur, mois, row_number() over (partition by vendeur order by mois) as rang from ventes\"",
+    "patterns": [
+      "^psql -c select \\S.* row_number\\(\\) over \\(partition by vendeur order by mois\\).* from ventes.*$"
+    ],
+    "hint": "row_number() over (partition by … order by …).",
+    "explanation": "Une fonction de fenêtre calcule sans regrouper les lignes."
+  },
+  {
+    "id": 327,
+    "category": "Supabase",
+    "difficulty": "Intermédiaire",
+    "mission": "Ouvre une transaction, retire 30 du solde d'alice puis valide, en un seul appel psql -c.",
+    "solution": "psql -c \"begin; update comptes set solde = solde - 30 where nom = 'alice'; commit;\"",
+    "patterns": [
+      "^psql -c begin; update comptes set solde = solde - 30 where nom = \\S*alice\\S*; commit;?$"
+    ],
+    "hint": "begin; … commit; dans une même chaîne.",
+    "explanation": "Une transaction est atomique : tout ou rien."
+  },
+  {
+    "id": 328,
+    "category": "Supabase",
+    "difficulty": "Intermédiaire",
+    "mission": "Crée un type énuméré statut avec les valeurs brouillon, publie, archive.",
+    "solution": "psql -c \"create type statut as enum ('brouillon', 'publie', 'archive')\"",
+    "patterns": [
+      "^psql -c create type statut as enum \\(\\S*brouillon\\S*, ?\\S*publie\\S*, ?\\S*archive\\S*\\)$"
+    ],
+    "hint": "create type … as enum (…).",
+    "explanation": "Une valeur hors liste est refusée par la base."
   }
 ]

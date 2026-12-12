@@ -13,11 +13,11 @@ module.exports = {
       { id: 'ressources', title: 'Ressources', hint: 'stockage, calcul, services', wide: true },
       { id: 'reseau', title: 'Réseau', hint: 'VPC, sous-réseaux, pare-feu', wide: true }
     ],
-    sections: [['Les fondamentaux', 5], ['Stockage S3', 5], ['Réseau et calcul', 6], ['Services managés', 7], ['Automatiser et organiser', 3]]
+    sections: [['Les fondamentaux', 5], ['Stockage S3', 5], ['Réseau et calcul', 6], ['Services managés', 7], ['Automatiser et organiser', 3], ['Approfondir', 5]]
   },
   sandbox: { image: 'devarena-sb-aws', shell: 'bash', args: ['--hostname', 'poste'], pre: START },
   max: 24,
   drop: /^$/,
   sub: [[/^bash: line \d+: /, 'bash: '], [/Completed [\d.]+ \S+\/[\d.]+ \S+ \([^)]*\) with \d+ file\(s\) remaining/g, '']],
-  lessons: [...require('./aws-a.js'), ...require('./aws-b.js')]
+  lessons: [...require('./aws-a.js'), ...require('./aws-b.js'), ...require('./aws-c.js')]
 };
