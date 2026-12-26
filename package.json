@@ -27,6 +27,7 @@
   "author": "Kevin BOGMIS",
   "license": "MIT",
   "dependencies": {
+    "compression": "^1.8.2",
     "cors": "^2.8.5",
     "express": "^4.19.2",
     "pg": "^8.23.0",

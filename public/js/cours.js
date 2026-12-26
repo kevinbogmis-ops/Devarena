@@ -8,7 +8,8 @@
 const PROGRESS_KEY = 'devarena_courses_progress';
 const $ = id => document.getElementById(id);
 
-let course = null;      // { modules: [...] }
+let course = null;      // catalogue { modules: [...] } : leçons sans leur contenu
+const fullModules = new Map(); // id de module -> promesse du module complet (chargé à la première leçon)
 let lesson = null;      // leçon ouverte
 let stepIndex = 0;
 let stepRan = [];       // étapes dont la commande a été exécutée
@@ -56,8 +57,17 @@ function fmt(text) {
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
 }
 
-function allLessons() {
-  return course.modules.flatMap(m => m.lessons.map(l => ({ module: m, lesson: l })));
+// Contenu d'un module (étapes, quiz). Un échec n'est pas gardé : on pourra réessayer.
+function loadModule(id) {
+  if (!fullModules.has(id)) {
+    const loading = fetch('/api/courses/' + encodeURIComponent(id)).then(res => {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    });
+    loading.catch(() => fullModules.delete(id));
+    fullModules.set(id, loading);
+  }
+  return fullModules.get(id);
 }
 let lessonModule = null; // module de la leçon ouverte
 
@@ -258,13 +268,28 @@ function completeStep(typed) {
   $('step-next').focus({ preventScroll: true });
 }
 
-function openLesson(id) {
-  const found = allLessons().find(x => x.lesson.id === id);
+async function openLesson(id) {
+  const summary = moduleOf(id);
+  if (!summary) { closeLesson(); return; }
+  const hash = location.hash;
+  let mod;
+  try {
+    if (!$('course-modules').childElementCount) $('course-modules').innerHTML = '<p class="lesson-goal">Chargement de la leçon…</p>';
+    mod = await loadModule(summary.id);
+  } catch (e) {
+    if (location.hash !== hash) return;
+    closeLesson();
+    $('course-modules').innerHTML = '<p class="lesson-goal">Impossible de charger cette leçon. Vérifie ta connexion.</p><button type="button" class="btn btn-secondary" id="lesson-retry">Réessayer</button>';
+    $('lesson-retry').addEventListener('click', route);
+    return;
+  }
+  if (location.hash !== hash) return; // l'apprenant est parti ailleurs pendant le chargement
+  const found = mod.lessons.find(l => l.id === id);
   if (!found) { closeLesson(); return; }
-  lesson = found.lesson;
-  lessonModule = found.module;
+  lesson = found;
+  lessonModule = mod;
   stepRan = [];
-  scene = found.module.scene === 'zones' ? createZonesScene($('viz'), found.module.zones) : (found.module.scene === 'docker' ? createDockerScene : createScene)($('viz'));
+  scene = mod.scene === 'zones' ? createZonesScene($('viz'), mod.zones) : (mod.scene === 'docker' ? createDockerScene : createScene)($('viz'));
   $('view-list').style.display = 'none';
   $('view-lesson').style.display = '';
   $('lesson-title').textContent = lesson.title;

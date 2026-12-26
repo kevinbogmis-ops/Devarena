@@ -11,20 +11,46 @@ const allLabs = store.labs;
 const allQuestions = store.questions;
 
 // ==========================================================================
-// COURS — leçons courtes avec visualisation pas à pas (courses.json, lu à la demande
-// pour que l'éditeur de fichier suffise : pas de redémarrage après une modification).
+// COURS — leçons courtes avec visualisation pas à pas (courses.json, relu dès que le
+// fichier change sur le disque : pas de redémarrage après une modification).
+//   GET /api/courses          catalogue : modules et leçons, sans leur contenu
+//   GET /api/courses/:module  un module complet (étapes, récapitulatifs, quiz)
 // Les quiz de cours sont de l'auto-évaluation : leurs réponses partent avec la leçon.
 // ==========================================================================
 const COURSES_FILE = process.env.COURSES_FILE || path.join(__dirname, 'courses.json');
 
-router.get('/api/courses', (req, res) => {
+let coursesCache = { stamp: null, catalog: null, modules: new Map() };
+
+function loadCourses() {
+  const { mtimeMs, size } = fs.statSync(COURSES_FILE);
+  const stamp = `${mtimeMs}-${size}`;
+  if (coursesCache.stamp !== stamp) {
+    const { modules, ...rest } = JSON.parse(fs.readFileSync(COURSES_FILE, 'utf8'));
+    const catalog = {
+      ...rest,
+      modules: modules.map(m => ({
+        ...m,
+        lessons: m.lessons.map(({ id, title, goal, minutes, labs }) => ({ id, title, goal, minutes, labs }))
+      }))
+    };
+    coursesCache = { stamp, catalog, modules: new Map(modules.map(m => [m.id, m])) };
+  }
+  return coursesCache;
+}
+
+function sendCourses(res, pick) {
   try {
-    res.json(JSON.parse(fs.readFileSync(COURSES_FILE, 'utf8')));
+    const data = pick(loadCourses());
+    if (data) res.json(data);
+    else res.status(404).json({ error: 'Module introuvable.' });
   } catch (err) {
     console.error('[Courses] Lecture impossible :', err.message);
     res.status(500).json({ error: 'Cours indisponibles.' });
   }
-});
+}
+
+router.get('/api/courses', (req, res) => sendCourses(res, c => c.catalog));
+router.get('/api/courses/:module', (req, res) => sendCourses(res, c => c.modules.get(req.params.module)));
 
 // ==========================================================================
 // LABS « TAPE LA COMMANDE » — entraînement solo dans un terminal simulé.

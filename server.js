@@ -7,6 +7,7 @@ const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
 const cors = require('cors');
+const compression = require('compression');
 const path = require('path');
 const db = require('./db');
 const store = require('./store');
@@ -63,6 +64,7 @@ app.use((req, res, next) => {
   next();
 });
 app.use(cors({ origin: corsOrigin }));
+app.use(compression()); // pages, scripts et JSON (cours, labs, questions) : environ 4 fois plus légers
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
