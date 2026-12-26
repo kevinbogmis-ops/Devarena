@@ -3,14 +3,15 @@
 // Les questions arrivent sans la bonne réponse : chaque réponse est vérifiée
 // par le serveur (POST /api/revision/:id/check), qui renvoie l'explication.
 // Progression dans le navigateur (client.js : loadRevisionProgress...).
-// Règles : une erreur place la question « à revoir » ; elle revient dans la
-// session (2 fois max) et en tête des sessions suivantes ; deux bonnes
-// réponses d'affilée = question maîtrisée.
+// Répétition espacée : une question réussie revient 1, 3, 7 puis 21 jours plus
+// tard ; une erreur la fait repartir de zéro et revenir dans la session (2 fois
+// max). Maîtrisée = réussie au moins deux fois, à un jour d'écart ou plus.
 // ==========================================================================
 
 const DIFFICULTY_ORDER = ['Débutant', 'Intermédiaire', 'Avancé', 'Expert'];
 const SESSION_SIZES = [10, 20, 50];
-const MASTERY_STREAK = 2;
+const MASTERY_BOX = 2;
+const DUE_SESSION_SIZE = 20; // « À revoir aujourd'hui » se fait par séances courtes
 const MAX_REQUEUE = 2;      // nombre de retours d'une même question dans une session
 const REQUEUE_DISTANCE = 3; // elle revient 3 questions plus loin
 
@@ -30,6 +31,7 @@ let requeueCount = {};
 let sessionStats = null;    // { asked, firstTryCorrect, wrong: Set, masteredBefore }
 let answered = false;
 let resetArmTimer = null;
+let sessionMode = 'mix';    // 'mix' | 'errors' | 'due'
 
 // --- Statut d'une question ---
 
@@ -37,8 +39,21 @@ function statusOf(id) {
   const e = progress[id];
   if (!e) return 'new';
   if (e.lastResult === 'ko') return 'review';
-  if (e.streak >= MASTERY_STREAK) return 'mastered';
+  if (e.box >= MASTERY_BOX) return 'mastered';
   return 'learning';
+}
+
+// Questions à revoir aujourd'hui, toutes catégories : les ratées, puis les plus en retard
+function dueQuestions() {
+  const rank = q => (statusOf(q.id) === 'review' ? 0 : progress[q.id].due);
+  return questions.filter(q => isRevisionDue(progress[q.id])).sort((a, b) => rank(a) - rank(b));
+}
+
+// « demain », « dans 3 jours »
+function formatDue(due) {
+  const days = Math.round((revisionDueDate(due, 0) - revisionDueDate(Date.now(), 0)) / 86400000);
+  if (days <= 0) return 'aujourd\'hui';
+  return days === 1 ? 'demain' : `dans ${days} jours`;
 }
 
 function byId(id) {
@@ -86,7 +101,30 @@ function makeChip(label, countText, active, onClick) {
   return chip;
 }
 
+// Bloc « À revoir aujourd'hui » : la première chose à faire en arrivant
+function renderToday() {
+  const due = dueQuestions();
+  const n = due.length;
+  const upcoming = questions.map(q => progress[q.id]).filter(e => e && !isRevisionDue(e)).map(e => e.due);
+  const nextDue = upcoming.length ? Math.min(...upcoming) : null;
+  const nextCount = upcoming.filter(d => d === nextDue).length;
+
+  $('rev-today-count').className = `cap${n ? ' cap-ivory' : ''}`;
+  $('rev-today-count').textContent = n;
+  $('rev-today-title').textContent = n ? `question${n > 1 ? 's' : ''} à revoir aujourd'hui` : 'Rien à revoir aujourd\'hui';
+  const next = nextDue ? `${nextCount} question${nextCount > 1 ? 's' : ''} à revoir ${formatDue(nextDue)}.` : '';
+  if (n > 0) $('rev-today-text').textContent = n > DUE_SESSION_SIZE ? `Par séances de ${DUE_SESSION_SIZE}, en commençant par les ratées et les plus en retard.` : next;
+  else $('rev-today-text').textContent = next ? `Tu es à jour. Ensuite : ${next}` : 'Lance une première session : les questions vues reviendront ici au bon moment.';
+
+  $('rev-today-btn').style.display = n ? '' : 'none';
+  $('rev-today-btn').innerHTML = `${icon('play')} ${n > DUE_SESSION_SIZE ? `Réviser les ${DUE_SESSION_SIZE} premières` : 'Réviser maintenant'}`;
+  $('rev-start-btn').className = `btn ${n ? 'btn-secondary' : 'btn-primary'}`;
+  $('rev-today-list').style.display = n ? '' : 'none';
+  $('rev-today-items').innerHTML = due.map(q => `<li>${techLogoHtml(q.category)}<span>${formatInlineCode(q.question)}</span>${statusOf(q.id) === 'review' ? '<em>ratée</em>' : ''}</li>`).join('');
+}
+
 function renderSetup() {
+  renderToday();
   const mastered = questions.filter(q => statusOf(q.id) === 'mastered').length;
   $('rev-mastered-text').textContent = `${mastered} / ${questions.length} maîtrisées`;
   $('rev-stat-review').textContent = questions.filter(q => statusOf(q.id) === 'review').length;
@@ -123,7 +161,7 @@ function renderSetup() {
   $('rev-progress-fill').style.width = pool.length ? `${Math.round((poolMastered / pool.length) * 100)}%` : '0%';
   $('rev-filter-summary').textContent = pool.length === 0
     ? 'Aucune question ne correspond à ce filtre.'
-    : `${pool.length} question${pool.length > 1 ? 's' : ''} dans ce filtre : ${poolMastered} maîtrisée${poolMastered > 1 ? 's' : ''}, ${poolReview} à revoir.`;
+    : `${pool.length} question${pool.length > 1 ? 's' : ''} dans ce filtre : ${poolMastered} maîtrisée${poolMastered > 1 ? 's' : ''}, ${poolReview} ratée${poolReview > 1 ? 's' : ''}.`;
 
   $('rev-start-btn').disabled = pool.length === 0;
   $('rev-review-btn').disabled = poolReview === 0;
@@ -132,20 +170,23 @@ function renderSetup() {
 
 // --- Construction d'une session ---
 
-// Priorité : à revoir, puis jamais vues, puis en cours, puis maîtrisées
-function buildQueue(reviewOnly) {
-  const pool = filteredQuestions();
-  const groups = { review: [], new: [], learning: [], mastered: [] };
-  pool.forEach(q => groups[statusOf(q.id)].push(q.id));
-  const ordered = reviewOnly
-    ? shuffle(groups.review)
-    : [...shuffle(groups.review), ...shuffle(groups.new), ...shuffle(groups.learning), ...shuffle(groups.mastered)];
-  return ordered.slice(0, sessionSize);
+// Priorité : ratées, puis à échéance, puis jamais vues, puis en avance (en cours, maîtrisées)
+function buildQueue(mode) {
+  if (mode === 'due') return shuffle(dueQuestions().slice(0, DUE_SESSION_SIZE).map(q => q.id));
+  const groups = { review: [], due: [], new: [], learning: [], mastered: [] };
+  filteredQuestions().forEach(q => {
+    const status = statusOf(q.id);
+    groups[status !== 'review' && isRevisionDue(progress[q.id]) ? 'due' : status].push(q.id);
+  });
+  const order = mode === 'errors' ? ['review'] : ['review', 'due', 'new', 'learning', 'mastered'];
+  return order.flatMap(name => shuffle(groups[name])).slice(0, sessionSize);
 }
 
-function startSession(reviewOnly) {
-  queue = buildQueue(reviewOnly);
-  if (queue.length === 0) return;
+function startSession(mode) {
+  const ids = buildQueue(mode);
+  if (ids.length === 0) return;
+  queue = ids;
+  sessionMode = mode;
   queuePos = 0;
   requeueCount = {};
   sessionStats = {
@@ -176,7 +217,7 @@ function showQuestion() {
   const status = statusOf(q.id);
   const statusBadge = $('rev-status-badge');
   if (status === 'review') {
-    statusBadge.textContent = 'À revoir';
+    statusBadge.textContent = 'Ratée';
     statusBadge.className = 'badge badge-status-review';
     statusBadge.style.display = '';
   } else if (status === 'new') {
@@ -265,7 +306,9 @@ async function answer(index) {
     queue.splice(Math.min(queuePos + 1 + REQUEUE_DISTANCE, queue.length), 0, q.id);
     requeued = true;
   }
-  $('rev-feedback-requeue').style.display = requeued ? 'block' : 'none';
+  $('rev-feedback-requeue').innerHTML = requeued
+    ? `${icon('repeat')} Elle reviendra un peu plus loin dans cette session.`
+    : `${icon('calendar')} Prochaine révision ${formatDue(progress[q.id].due)}.`;
   $('rev-position').textContent = `${queuePos + 1} / ${queue.length}`;
 
   $('rev-feedback').style.display = 'block';
@@ -302,10 +345,17 @@ function endSession() {
   const parts = [];
   if (gained > 0) parts.push(`${gained} nouvelle${gained > 1 ? 's' : ''} question${gained > 1 ? 's' : ''} maîtrisée${gained > 1 ? 's' : ''}`);
   parts.push(stillWrong > 0
-    ? `${stillWrong} question${stillWrong > 1 ? 's' : ''} à revoir : elle${stillWrong > 1 ? 's' : ''} reviendr${stillWrong > 1 ? 'ont' : 'a'} en tête de la prochaine session`
+    ? `${stillWrong} question${stillWrong > 1 ? 's' : ''} encore ratée${stillWrong > 1 ? 's' : ''}`
     : 'aucune erreur en suspens');
+  const dueLeft = dueQuestions().length;
+  parts.push(dueLeft > 0 ? `reste ${dueLeft} à revoir aujourd'hui` : 'rien d\'autre à revoir aujourd\'hui');
   const summary = parts.join(' · ');
   $('rev-summary-text').textContent = `${summary.charAt(0).toUpperCase()}${summary.slice(1)}. Total : ${masteredNow} / ${questions.length} questions maîtrisées.`;
+
+  // Après une séance du jour, on propose de la finir avant d'ouvrir une session libre
+  sessionMode = sessionMode === 'due' && dueLeft > 0 ? 'due' : 'mix';
+  $('rev-summary-again-btn').innerHTML = `${icon('play')} ${sessionMode === 'due' ? 'Continuer les révisions du jour' : 'Nouvelle session'}`;
+  $('rev-summary-review-btn').style.display = stillWrong > 0 ? '' : 'none';
 
   renderSetup();
   showView('summary');
@@ -345,10 +395,11 @@ optionButtons.forEach(btn => {
 });
 $('rev-next-btn').addEventListener('click', next);
 $('rev-stop-btn').addEventListener('click', endSession);
-$('rev-start-btn').addEventListener('click', () => startSession(false));
-$('rev-review-btn').addEventListener('click', () => startSession(true));
-$('rev-summary-again-btn').addEventListener('click', () => startSession(false));
-$('rev-summary-review-btn').addEventListener('click', () => startSession(true));
+$('rev-today-btn').addEventListener('click', () => startSession('due'));
+$('rev-start-btn').addEventListener('click', () => startSession('mix'));
+$('rev-review-btn').addEventListener('click', () => startSession('errors'));
+$('rev-summary-again-btn').addEventListener('click', () => startSession(sessionMode));
+$('rev-summary-review-btn').addEventListener('click', () => startSession('errors'));
 $('rev-summary-setup-btn').addEventListener('click', () => { renderSetup(); showView('setup'); });
 
 document.addEventListener('keydown', (e) => {
@@ -378,6 +429,7 @@ async function init() {
     $('rev-filter-summary').textContent = 'Impossible de charger les questions. Vérifie que le serveur DevArena tourne.';
     $('rev-start-btn').disabled = true;
     $('rev-review-btn').disabled = true;
+    $('rev-today').style.display = 'none';
     return;
   }
   renderSetup();
@@ -385,7 +437,7 @@ async function init() {
   if (new URLSearchParams(location.search).get('mode') === 'erreurs'
       && questions.some(q => statusOf(q.id) === 'review')) {
     sessionSize = SESSION_SIZES[SESSION_SIZES.length - 1];
-    startSession(true);
+    startSession('errors');
   }
 }
 

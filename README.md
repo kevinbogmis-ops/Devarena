@@ -108,7 +108,7 @@ $$\text{Points} = \max\left(150,\ 1000 \times \left(1 - \frac{\text{Temps de ré
 - **Contrôle du Host** : arrêt de partie à tout moment, retour au lobby avec les mêmes joueurs pour relancer.
 - **Éditeur de questions** : interface d'administration protégée par token (voir plus bas).
 - **Manches « tape la commande » en partie** : l'hôte mélange des missions aux questions ; chaque joueur tape la commande sur son téléphone, plus vite = plus de points (voir [Manches commande](#️-manches-commande-en-partie)).
-- **Mode révision** : quiz solo sur les 242 questions, sans hôte ni chrono ; les questions ratées reviennent jusqu'à ce qu'elles soient réussies, y compris celles ratées en partie multijoueur (voir [Mode révision](#-mode-révision-quiz-solo)).
+- **Mode révision** : quiz solo sur les 242 questions, sans hôte ni chrono, en **répétition espacée** : une question réussie revient après 1, 3, 7 puis 21 jours, une question ratée repart de zéro, y compris celles ratées en partie multijoueur (voir [Mode révision](#-mode-révision-quiz-solo)).
 - **Labs commandes** : entraînement solo dans un terminal simulé, directement dans le navigateur et sur mobile : une mission, tu tapes la commande (voir [Labs commandes](#️-labs-commandes-dans-le-navigateur)).
 - **Labs pratiques** : terminal Docker reproductible avec DSOXLab pour pratiquer Terraform, Docker, Linux… sur de vrais systèmes (voir [Labs pratiques](#-labs-pratiques-dsoxlab)).
 - **Cours illustrés** : 11 modules de 26 à 34 leçons courtes (336 au total : Git, Docker, Linux, Terraform, Ansible, Kubernetes, Réseau, Cisco, AWS, Supabase, Monitoring ; 5 min max par leçon) avec, à côté des commandes à taper, une scène qui montre ce qui se passe vraiment (dossier/index/dépôt pour Git, conteneurs pour Docker, fichiers/état/ressources pour les autres), quiz de fin et lien vers les labs. Les sorties affichées sont de **vraies sorties** rejouées dans des bacs à sable jetables (générateur `tools/`), sauf le module Cisco (aucun équipement : sorties d'exemple), les appels API/Auth/Storage/CLI de Supabase (exemples) et AWS (émulateur moto : compte et identifiants fictifs) ; chaque module le dit dans son introduction. Cours originaux ; pour aller plus loin : [stephane-robert.info](https://www.stephane-robert.info/docs/).
@@ -133,7 +133,7 @@ devarena/
 ├── command-labs.js            # Vérification des commandes côté serveur
 ├── docker-compose.yml         # App + PostgreSQL + profils Cloudflare Tunnel et labs
 ├── Dockerfile                 # Image Alpine multi-stage, non-root, HEALTHCHECK
-├── package.json               # Dépendances (express, socket.io, pg, cors)
+├── package.json               # Dépendances (express, socket.io, pg, cors, compression)
 ├── test_*.js                  # Suites de tests (validation, e2e, reconnexion, jokers...)
 ├── lab/Dockerfile             # Terminal de labs DSOXLab (profils lab / lab-docker)
 ├── docs/screenshots/          # Captures d'écran du README
@@ -311,8 +311,9 @@ docker compose --profile tunnel down     # ou --profile tunnel-named
 Pour réviser seul les 242 questions, à son rythme : **`http://localhost:3300/revision.html`** (bouton « 📚 Révision » dans l'en-tête de l'accueil). Pas d'hôte, pas de chrono, et ça marche sur téléphone.
 
 - **Après chaque réponse** : la bonne réponse et l'explication (« 💡 Pourquoi ? »).
-- **Les erreurs reviennent** : une question ratée revient un peu plus loin dans la même session, puis en tête des sessions suivantes, jusqu'à ce qu'elle soit réussie. Elle est **maîtrisée** après deux bonnes réponses d'affilée.
-- **Lien avec le multijoueur** : les questions ratées en partie sont ajoutées « à revoir », et le récapitulatif de fin de partie propose de les réviser tout de suite.
+- **Répétition espacée** : une question réussie revient le lendemain, puis après 3, 7 et 21 jours. Une question ratée repart de zéro et revient un peu plus loin dans la même session. Elle est **maîtrisée** quand elle est réussie deux fois, à au moins un jour d'écart.
+- **À revoir aujourd'hui** : la page affiche en premier les questions arrivées à échéance (liste, séances de 20), et l'accueil en rappelle le nombre.
+- **Lien avec le multijoueur** : les questions ratées en partie sont à revoir le jour même, et le récapitulatif de fin de partie propose de les réviser tout de suite.
 - **Progression** par catégorie (maîtrisées / total), filtres par catégorie et niveau, sessions de 10, 20 ou 50 questions, bouton « Revoir mes erreurs ».
 - **Clavier** : touches A à D (ou 1 à 4) pour répondre, Entrée pour continuer.
 - **Sans compte** : la progression reste dans le navigateur (bouton de réinitialisation à double confirmation). Comme en partie, la bonne réponse n'est envoyée qu'après la réponse du joueur.

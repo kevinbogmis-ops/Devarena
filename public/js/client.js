@@ -42,12 +42,36 @@ function formatExplanationHtml(text) {
 // Par question : { attempts, correct, streak, lastResult: 'ok' | 'ko', lastSeen }.
 const REVISION_PROGRESS_KEY = 'devarena_revision_progress';
 
+// Répétition espacée : `box` = palier atteint (0 = ratée), `due` = date de la prochaine révision.
+// Réussir une question arrivée à échéance la fait monter d'un palier ; la rater la ramène à 0.
+const REVISION_INTERVALS = [0, 1, 3, 7, 21]; // jours d'attente, par palier
+
+// Minuit (heure locale) du jour de `from`, plus `days` jours : l'heure de la séance ne compte pas
+function revisionDueDate(from, days) {
+  const d = new Date(from);
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() + days);
+  return d.getTime();
+}
+
 function loadRevisionProgress() {
+  let progress;
   try {
-    return JSON.parse(localStorage.getItem(REVISION_PROGRESS_KEY)) || {};
+    progress = JSON.parse(localStorage.getItem(REVISION_PROGRESS_KEY)) || {};
   } catch (e) {
     return {};
   }
+  // Progression d'avant la répétition espacée : palier déduit de la série de réussites
+  Object.values(progress).forEach(entry => {
+    if (Number.isInteger(entry.box)) return;
+    entry.box = entry.lastResult === 'ko' ? 0 : Math.min(entry.streak || 0, 2);
+    entry.due = revisionDueDate(entry.lastSeen || 0, REVISION_INTERVALS[entry.box]);
+  });
+  return progress;
+}
+
+function isRevisionDue(entry, now = Date.now()) {
+  return !!entry && entry.due <= now;
 }
 
 function saveRevisionProgress(progress) {
@@ -58,18 +82,25 @@ function saveRevisionProgress(progress) {
   }
 }
 
-// Enregistre une réponse : une erreur remet la série à zéro et place la question « à revoir »
-function recordRevisionAnswer(progress, questionId, isCorrect) {
-  const entry = progress[questionId] || { attempts: 0, correct: 0, streak: 0, lastResult: null, lastSeen: 0 };
+// Enregistre une réponse et planifie la prochaine révision. Réussir en avance (avant
+// l'échéance) ne change rien au calendrier : seul l'espacement prouve que c'est retenu.
+function recordRevisionAnswer(progress, questionId, isCorrect, now = Date.now()) {
+  const entry = progress[questionId] || { attempts: 0, correct: 0, streak: 0, lastResult: null, lastSeen: 0, box: 0, due: 0 };
   entry.attempts += 1;
-  entry.lastSeen = Date.now();
+  entry.lastSeen = now;
   if (isCorrect) {
     entry.correct += 1;
     entry.streak += 1;
     entry.lastResult = 'ok';
+    if (isRevisionDue(entry, now)) {
+      entry.box = Math.min(entry.box + 1, REVISION_INTERVALS.length - 1);
+      entry.due = revisionDueDate(now, REVISION_INTERVALS[entry.box]);
+    }
   } else {
     entry.streak = 0;
     entry.lastResult = 'ko';
+    entry.box = 0;
+    entry.due = now;
   }
   progress[questionId] = entry;
   return entry;

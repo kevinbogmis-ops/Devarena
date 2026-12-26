@@ -81,8 +81,8 @@ async function run() {
   };
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(require('path').join(__dirname, 'public/js/client.js'), 'utf8')
-    + '\nthis.api = { recordRevisionAnswer, markQuestionsForReview, loadRevisionProgress };', ctx);
-  const { recordRevisionAnswer, markQuestionsForReview, loadRevisionProgress } = ctx.api;
+    + '\nthis.api = { recordRevisionAnswer, markQuestionsForReview, loadRevisionProgress, isRevisionDue };', ctx);
+  const { recordRevisionAnswer, markQuestionsForReview, loadRevisionProgress, isRevisionDue } = ctx.api;
 
   const p = {};
   recordRevisionAnswer(p, 7, true);
@@ -91,14 +91,65 @@ async function run() {
   assert(p[7].streak === 0 && p[7].lastResult === 'ko' && p[7].attempts === 2, 'Une erreur doit remettre la série à zéro et marquer « à revoir »');
   recordRevisionAnswer(p, 7, true);
   recordRevisionAnswer(p, 7, true);
-  assert(p[7].streak === 2 && p[7].correct === 3, 'Deux bonnes réponses d\'affilée = série de 2 (maîtrisée)');
+  assert(p[7].streak === 2 && p[7].correct === 3, 'Deux bonnes réponses d\'affilée = série de 2');
 
   markQuestionsForReview([3, 5]);
   const saved = loadRevisionProgress();
   assert(saved[3].lastResult === 'ko' && saved[5].lastResult === 'ko', 'Les erreurs de partie doivent arriver « à revoir » en révision');
-  console.log('5. ✓ Progression : erreur → à revoir, deux réussites d\'affilée → maîtrisée, erreurs de partie importées');
+  assert(isRevisionDue(saved[3]), 'Une erreur de partie doit être à revoir le jour même');
+  console.log('5. ✓ Progression : erreur → à revoir, série de réussites, erreurs de partie importées');
 
-  console.log('\n✅ MODE RÉVISION VALIDÉ : QUESTIONS SANS RÉPONSE, CORRECTION CÔTÉ SERVEUR, ERREURS GÉRÉES !');
+  // 6. Répétition espacée : 1, 3, 7, 21 jours, à partir du jour civil (pas de l'heure)
+  const at = (day, hour) => new Date(2026, 2, 20 + day, hour).getTime(); // traverse le changement d'heure du 29 mars
+  const midnight = day => new Date(2026, 2, 20 + day).getTime();
+  const s = {};
+  let day = 0;
+  [[1, 1], [2, 3], [3, 7], [4, 21], [4, 21]].forEach(([box, wait]) => {
+    recordRevisionAnswer(s, 9, true, at(day, 22));
+    assert(s[9].box === box && s[9].due === midnight(day + wait), `Palier ${box} : prochaine révision attendue ${wait} jour(s) plus tard`);
+    assert(!isRevisionDue(s[9], at(day + wait - 1, 23)) && isRevisionDue(s[9], at(day + wait, 7)), `Palier ${box} : due dès le matin du jour prévu, pas avant`);
+    day += wait;
+  });
+  const before = { ...s[9] };
+  recordRevisionAnswer(s, 9, true, at(day - 5, 12));
+  assert(s[9].box === before.box && s[9].due === before.due, 'Réussir en avance ne doit pas changer le calendrier');
+  recordRevisionAnswer(s, 9, false, at(day - 4, 12));
+  assert(s[9].box === 0 && isRevisionDue(s[9], at(day - 4, 12)), 'Une erreur ramène au départ, à revoir tout de suite');
+  recordRevisionAnswer(s, 9, true, at(day - 4, 13));
+  recordRevisionAnswer(s, 9, true, at(day - 4, 14));
+  assert(s[9].box === 1 && s[9].due === midnight(day - 3), 'Réussir plusieurs fois le même jour ne compte qu\'une fois');
+  console.log('6. ✓ Répétition espacée : 1, 3, 7 puis 21 jours ; erreur → départ ; bachoter le même jour ne compte pas');
+
+  // 7. Progression enregistrée avant la répétition espacée : reprise sans perte
+  store.devarena_revision_progress = JSON.stringify({
+    1: { attempts: 4, correct: 4, streak: 4, lastResult: 'ok', lastSeen: at(0, 15) },
+    2: { attempts: 1, correct: 1, streak: 1, lastResult: 'ok', lastSeen: at(0, 15) },
+    3: { attempts: 1, correct: 0, streak: 0, lastResult: 'ko', lastSeen: at(0, 15) }
+  });
+  const old = loadRevisionProgress();
+  assert(old[1].box === 2 && old[1].due === midnight(3) && old[1].correct === 4, 'Ancienne question maîtrisée : reste maîtrisée, à revoir après 3 jours');
+  assert(old[2].box === 1 && old[2].due === midnight(1), 'Ancienne question en cours : à revoir le lendemain');
+  assert(old[3].box === 0 && old[3].due === midnight(0), 'Ancienne question ratée : à revoir tout de suite');
+  console.log('7. ✓ Ancienne progression convertie sans rien perdre');
+
+  // 8. Cours : catalogue léger, module à la demande, réponses compressées
+  const courses = require('./courses.json');
+  const catRes = await fetch(`${BASE}/api/courses`);
+  const catalog = await catRes.json();
+  assert(catRes.headers.get('content-encoding'), 'Le catalogue doit être compressé');
+  assert(catalog.modules.map(m => m.id).join() === courses.modules.map(m => m.id).join(), 'Modules manquants dans le catalogue');
+  catalog.modules.forEach((m, i) => {
+    assert(m.lessons.length === courses.modules[i].lessons.length, `${m.id} : leçons manquantes dans le catalogue`);
+    m.lessons.forEach(l => assert(l.id && l.title && l.goal && !l.steps && !l.quiz && !l.recap, `${l.id} : le catalogue doit décrire la leçon sans son contenu`));
+  });
+  for (const m of courses.modules) {
+    const full = await (await fetch(`${BASE}/api/courses/${m.id}`)).json();
+    assert(JSON.stringify(full) === JSON.stringify(m), `Module ${m.id} incomplet`);
+  }
+  assert((await fetch(`${BASE}/api/courses/inconnu`)).status === 404, 'Module inconnu : 404 attendu');
+  console.log(`8. ✓ Cours : catalogue sans contenu, ${courses.modules.length} modules complets à la demande, compression, 404`);
+
+  console.log('\n✅ MODE RÉVISION VALIDÉ : QUESTIONS SANS RÉPONSE, CORRECTION CÔTÉ SERVEUR, ERREURS GÉRÉES, RÉPÉTITION ESPACÉE, COURS À LA DEMANDE !');
 }
 
 run()

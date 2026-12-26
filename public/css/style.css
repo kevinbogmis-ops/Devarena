@@ -1712,6 +1712,33 @@ body.infected {
    MODE RÉVISION (revision.html) - quiz solo, progression locale
    ========================================================================== */
 
+/* À revoir aujourd'hui (répétition espacée) : le compte sur une touche ivoire */
+.rev-today {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px 20px;
+  margin: 20px 0;
+  padding: 20px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+}
+.rev-today .cap { --cap-size: 72px; }
+.rev-today h2 { font-size: 1.1rem; font-weight: 500; }
+.rev-today-body p { margin-top: 4px; font-size: 0.9rem; color: var(--text-secondary); }
+.rev-today-list { grid-column: 1 / -1; font-size: 0.9rem; }
+.rev-today-list summary { cursor: pointer; color: var(--text-secondary); }
+.rev-today-list ul { list-style: none; margin: 12px 0 0; padding: 0; max-height: 280px; overflow-y: auto; padding-right: 12px; scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+.rev-today-list li { display: flex; align-items: baseline; gap: 8px; padding: 8px 0; border-top: 1px solid var(--border-color); }
+.rev-today-list li span:not(.tech-logo) { flex: 1; min-width: 0; }
+.rev-today-list em { font-style: normal; color: var(--color-a); }
+.home-due { margin-left: 8px; color: var(--accent); }
+@media (max-width: 600px) {
+  .rev-today { grid-template-columns: auto 1fr; padding: 16px; }
+  .rev-today .btn { grid-column: 1 / -1; }
+}
+
 .rev-stats {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
