@@ -6,6 +6,7 @@ const fs = require('fs');
 const crypto = require('crypto');
 const db = require('./db');
 const commandLabs = require('./command-labs');
+const { loadCourses } = require('./courses');
 const store = require('./store');
 
 const router = express.Router();
@@ -121,6 +122,9 @@ function validateQuestionPayload(body) {
   if (body.explanation != null && typeof body.explanation !== 'string') {
     errors.push('explanation doit être une chaîne.');
   }
+  if (body.lesson != null && body.lesson !== '' && !loadCourses().lessons.has(body.lesson)) {
+    errors.push(`Leçon inconnue : ${String(body.lesson).slice(0, 40)}.`);
+  }
   return errors;
 }
 
@@ -134,7 +138,8 @@ function buildQuestionFromPayload(body, id) {
     options: body.options.map(o => o.trim()),
     correctIndex: body.correctIndex,
     timeLimit: DIFFICULTY_TIME_LIMITS[body.difficulty],
-    explanation: (body.explanation || '').trim() || null
+    explanation: (body.explanation || '').trim() || null,
+    ...(body.lesson && { lesson: body.lesson })
   };
 }
 

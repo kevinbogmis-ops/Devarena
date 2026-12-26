@@ -280,6 +280,7 @@ async function answer(index) {
   $('rev-feedback-explanation').innerHTML = result.explanation
     ? `<span class="explanation-label">${icon('lightbulb')} Pourquoi ?</span> ${formatExplanationHtml(result.explanation)}`
     : '';
+  $('rev-feedback-lesson').innerHTML = result.correct ? '' : lessonLinkHtml(result.lesson, true);
 
   // Une erreur revient un peu plus loin dans la session (dans la limite de MAX_REQUEUE)
   let requeued = false;

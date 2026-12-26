@@ -13,7 +13,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 20,
-    "explanation": "La commande 'enable' (ou son raccourci 'en') permet d'accéder au mode d'exécution privilégié (Privileged EXEC Mode), reconnaissable au prompt '#'."
+    "explanation": "La commande 'enable' (ou son raccourci 'en') permet d'accéder au mode d'exécution privilégié (Privileged EXEC Mode), reconnaissable au prompt '#'.",
+    "lesson": "cisco-1"
   },
   {
     "id": 2,
@@ -29,7 +30,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 20,
-    "explanation": "'copy running-config startup-config' (ou 'copy run start' / 'write memory') copie la configuration en RAM dans la NVRAM afin qu'elle soit rechargée au démarrage."
+    "explanation": "'copy running-config startup-config' (ou 'copy run start' / 'write memory') copie la configuration en RAM dans la NVRAM afin qu'elle soit rechargée au démarrage.",
+    "lesson": "cisco-4"
   },
   {
     "id": 3,
@@ -45,7 +47,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 20,
-    "explanation": "32 - 26 = 6 bits pour la partie hôte. 2^6 = 64 adresses au total. On soustrait l'adresse réseau (.0) et de broadcast (.63), ce qui donne 64 - 2 = 62 hôtes utilisables."
+    "explanation": "32 - 26 = 6 bits pour la partie hôte. 2^6 = 64 adresses au total. On soustrait l'adresse réseau (.0) et de broadcast (.63), ce qui donne 64 - 2 = 62 hôtes utilisables.",
+    "lesson": "reseau-4"
   },
   {
     "id": 4,
@@ -61,7 +64,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 20,
-    "explanation": "SSH (Secure Shell) utilise par défaut le port TCP 22 avec chiffrement. Le port TCP 23 est réservé à Telnet (non sécurisé, en clair)."
+    "explanation": "SSH (Secure Shell) utilise par défaut le port TCP 22 avec chiffrement. Le port TCP 23 est réservé à Telnet (non sécurisé, en clair).",
+    "lesson": "reseau-12"
   },
   {
     "id": 5,
@@ -77,7 +81,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 20,
-    "explanation": "'show ip interface brief' (ou 'sh ip int br') est la commande incontournable pour vérifier rapidement l'adresse IP, le statut de la couche physique (Status) et liaison (Protocol)."
+    "explanation": "'show ip interface brief' (ou 'sh ip int br') est la commande incontournable pour vérifier rapidement l'adresse IP, le statut de la couche physique (Status) et liaison (Protocol).",
+    "lesson": "cisco-6"
   },
   {
     "id": 6,
@@ -93,7 +98,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 20,
-    "explanation": "On configure le port en mode accès avec 'switchport mode access' puis on lui associe le VLAN avec 'switchport access vlan 10'."
+    "explanation": "On configure le port en mode accès avec 'switchport mode access' puis on lui associe le VLAN avec 'switchport access vlan 10'.",
+    "lesson": "cisco-8"
   },
   {
     "id": 7,
@@ -109,7 +115,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 20,
-    "explanation": "Le cycle DHCP est DORA : DHCPDISCOVER (broadcast client), DHCPOFFER (proposition du serveur), DHCPREQUEST (demande du client) et DHCPACK (confirmation du serveur)."
+    "explanation": "Le cycle DHCP est DORA : DHCPDISCOVER (broadcast client), DHCPOFFER (proposition du serveur), DHCPREQUEST (demande du client) et DHCPACK (confirmation du serveur).",
+    "lesson": "reseau-16"
   },
   {
     "id": 8,
@@ -141,7 +148,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 20,
-    "explanation": "Un commutateur L2 apprend dynamiquement les adresses MAC sources des trames entrantes et les associe à ses ports physiques dans la table MAC (mémoire CAM)."
+    "explanation": "Un commutateur L2 apprend dynamiquement les adresses MAC sources des trames entrantes et les associe à ses ports physiques dans la table MAC (mémoire CAM).",
+    "lesson": "reseau-34"
   },
   {
     "id": 10,
@@ -157,7 +165,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 20,
-    "explanation": "Le mot-clé 'no' placé devant n'importe quelle commande Cisco IOS annule la directive ou la désactive (ex: 'no shutdown', 'no ip address')."
+    "explanation": "Le mot-clé 'no' placé devant n'importe quelle commande Cisco IOS annule la directive ou la désactive (ex: 'no shutdown', 'no ip address').",
+    "lesson": "cisco-5"
   },
   {
     "id": 11,
@@ -173,7 +182,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 25,
-    "explanation": "Le VLAN Natif transporte le trafic sans en-tête 802.1Q (non étiqueté / untagged). Si les deux extrémités d'un lien Trunk ont un VLAN Natif différent (Native VLAN Mismatch), le protocole CDP lève une alerte critique."
+    "explanation": "Le VLAN Natif transporte le trafic sans en-tête 802.1Q (non étiqueté / untagged). Si les deux extrémités d'un lien Trunk ont un VLAN Natif différent (Native VLAN Mismatch), le protocole CDP lève une alerte critique.",
+    "lesson": "cisco-9"
   },
   {
     "id": 12,
@@ -189,7 +199,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 25,
-    "explanation": "Une route statique par défaut s'écrit avec l'adresse réseau 0.0.0.0 et le masque 0.0.0.0 : 'ip route 0.0.0.0 0.0.0.0 <Next_Hop_IP>'."
+    "explanation": "Une route statique par défaut s'écrit avec l'adresse réseau 0.0.0.0 et le masque 0.0.0.0 : 'ip route 0.0.0.0 0.0.0.0 <Next_Hop_IP>'.",
+    "lesson": "cisco-15"
   },
   {
     "id": 13,
@@ -205,7 +216,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 25,
-    "explanation": "Le mode 'active' active LACP (norme IEEE 802.3ad / 802.1AX). Le mode 'desirable' active quant à lui PAgP (protocole propriétaire Cisco)."
+    "explanation": "Le mode 'active' active LACP (norme IEEE 802.3ad / 802.1AX). Le mode 'desirable' active quant à lui PAgP (protocole propriétaire Cisco).",
+    "lesson": "cisco-12"
   },
   {
     "id": 14,
@@ -221,7 +233,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 25,
-    "explanation": "Les distances administratives clés sont : Connecté (0), Statique (1), EIGRP interne (90), OSPF (110), RIP (120), eBGP (20)."
+    "explanation": "Les distances administratives clés sont : Connecté (0), Statique (1), EIGRP interne (90), OSPF (110), RIP (120), eBGP (20).",
+    "lesson": "cisco-16"
   },
   {
     "id": 15,
@@ -237,7 +250,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 25,
-    "explanation": "En STP, le commutateur qui possède le plus petit Bridge ID (Priorité la plus basse, ou en cas d'égalité l'adresse MAC la plus basse) est élu Pont Racine."
+    "explanation": "En STP, le commutateur qui possède le plus petit Bridge ID (Priorité la plus basse, ou en cas d'égalité l'adresse MAC la plus basse) est élu Pont Racine.",
+    "lesson": "cisco-11"
   },
   {
     "id": 16,
@@ -253,7 +267,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 25,
-    "explanation": "La commande 'encapsulation dot1Q <vlan_id>' permet au routeur de reconnaître et d'étiqueter les trames 802.1Q transitant sur la sous-interface correspondante."
+    "explanation": "La commande 'encapsulation dot1Q <vlan_id>' permet au routeur de reconnaître et d'étiqueter les trames 802.1Q transitant sur la sous-interface correspondante.",
+    "lesson": "cisco-10"
   },
   {
     "id": 17,
@@ -269,7 +284,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 25,
-    "explanation": "Les ACLs Standard (qui ne filtrent que sur l'IP source) utilisent les numéros 1 à 99 et 1300 à 1999. Les ACLs Étendues (source, destination, protocoles, ports) utilisent les numéros 100 à 199 et 2000 à 2699."
+    "explanation": "Les ACLs Standard (qui ne filtrent que sur l'IP source) utilisent les numéros 1 à 99 et 1300 à 1999. Les ACLs Étendues (source, destination, protocoles, ports) utilisent les numéros 100 à 199 et 2000 à 2699.",
+    "lesson": "cisco-22"
   },
   {
     "id": 18,
@@ -285,7 +301,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 25,
-    "explanation": "'overload' configure le PAT (Port Address Translation / NAT Overload), permettant à des centaines de machines privées de sortir sur Internet en partageant une unique adresse IP publique via des ports source uniques."
+    "explanation": "'overload' configure le PAT (Port Address Translation / NAT Overload), permettant à des centaines de machines privées de sortir sur Internet en partageant une unique adresse IP publique via des ports source uniques.",
+    "lesson": "cisco-21"
   },
   {
     "id": 19,
@@ -301,7 +318,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 25,
-    "explanation": "Le mode 'shutdown' (mode par défaut de port-security) passe l'interface à l'état 'err-disabled', incrémente le compteur de violation et envoie une trap SNMP. Pour réactiver le port, il faut taper 'shutdown' puis 'no shutdown'."
+    "explanation": "Le mode 'shutdown' (mode par défaut de port-security) passe l'interface à l'état 'err-disabled', incrémente le compteur de violation et envoie une trap SNMP. Pour réactiver le port, il faut taper 'shutdown' puis 'no shutdown'.",
+    "lesson": "cisco-25"
   },
   {
     "id": 20,
@@ -317,7 +335,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 25,
-    "explanation": "Le Wildcard Mask se calcule en soustrayant chaque octet du masque à 255 : (255-255).(255-255).(255-240).(255-0) = 0.0.15.255."
+    "explanation": "Le Wildcard Mask se calcule en soustrayant chaque octet du masque à 255 : (255-255).(255-255).(255-240).(255-0) = 0.0.15.255.",
+    "lesson": "cisco-22"
   },
   {
     "id": 21,
@@ -365,7 +384,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 30,
-    "explanation": "En HSRP v1, l'adresse MAC virtuelle est de la forme 0000.0c07.acXX, où XX est le numéro du groupe HSRP en hexadécimal (10 en décimal = 0A en hexadécimal -> 0000.0c07.ac0a). VRRP utilise 0000.5e00.01XX."
+    "explanation": "En HSRP v1, l'adresse MAC virtuelle est de la forme 0000.0c07.acXX, où XX est le numéro du groupe HSRP en hexadécimal (10 en décimal = 0A en hexadécimal -> 0000.0c07.ac0a). VRRP utilise 0000.5e00.01XX.",
+    "lesson": "cisco-28"
   },
   {
     "id": 24,
@@ -413,7 +433,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 30,
-    "explanation": "En binaire, le 3e octet varie de 0 (00000000) à 3 (00000011). Les 6 premiers bits du 3e octet sont identiques (000000xx). 8 + 8 + 6 = 22 bits communs. Le résumé optimal est donc 10.1.0.0/22 (couvrant 10.1.0.0 à 10.1.3.255)."
+    "explanation": "En binaire, le 3e octet varie de 0 (00000000) à 3 (00000011). Les 6 premiers bits du 3e octet sont identiques (000000xx). 8 + 8 + 6 = 22 bits communs. Le résumé optimal est donc 10.1.0.0/22 (couvrant 10.1.0.0 à 10.1.3.255).",
+    "lesson": "reseau-5"
   },
   {
     "id": 27,
@@ -429,7 +450,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 30,
-    "explanation": "En EUI-64, on insère FF:FE au milieu (001A:2BFF:FE3C:4D5E) et on inverse le 7e bit (bit U/L) du premier octet : 00 (00000000 en binaire) devient 02 (00000010 en binaire). Le résultat est 021A:2BFF:FE3C:4D5E."
+    "explanation": "En EUI-64, on insère FF:FE au milieu (001A:2BFF:FE3C:4D5E) et on inverse le 7e bit (bit U/L) du premier octet : 00 (00000000 en binaire) devient 02 (00000010 en binaire). Le résultat est 021A:2BFF:FE3C:4D5E.",
+    "lesson": "reseau-26"
   },
   {
     "id": 28,
@@ -445,7 +467,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 30,
-    "explanation": "Type 0 = clair, Type 7 = réversible (obsolète), Type 5 = hash MD5, Type 8 = SHA-256 et Type 9 = Scrypt (hautement résistant aux attaques par force brute GPU)."
+    "explanation": "Type 0 = clair, Type 7 = réversible (obsolète), Type 5 = hash MD5, Type 8 = SHA-256 et Type 9 = Scrypt (hautement résistant aux attaques par force brute GPU).",
+    "lesson": "cisco-3"
   },
   {
     "id": 29,
@@ -477,7 +500,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 30,
-    "explanation": "RSTP (IEEE 802.1w) simplifie les 5 états 802.1D en seulement 3 états opérationnels : Discarding (fusion de Disabled, Blocking et Listening), Learning (apprentissage des MACs) et Forwarding (acheminement normal)."
+    "explanation": "RSTP (IEEE 802.1w) simplifie les 5 états 802.1D en seulement 3 états opérationnels : Discarding (fusion de Disabled, Blocking et Listening), Learning (apprentissage des MACs) et Forwarding (acheminement normal).",
+    "lesson": "cisco-11"
   },
   {
     "id": 31,
@@ -493,7 +517,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 20,
-    "explanation": "'docker ps' affiche les conteneurs en cours d'exécution. Ajoutez '-a' pour voir aussi les conteneurs arrêtés."
+    "explanation": "'docker ps' affiche les conteneurs en cours d'exécution. Ajoutez '-a' pour voir aussi les conteneurs arrêtés.",
+    "lesson": "docker-3"
   },
   {
     "id": 32,
@@ -509,7 +534,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 20,
-    "explanation": "Le Dockerfile décrit étape par étape (FROM, COPY, RUN, CMD...) comment construire une image."
+    "explanation": "Le Dockerfile décrit étape par étape (FROM, COPY, RUN, CMD...) comment construire une image.",
+    "lesson": "docker-10"
   },
   {
     "id": 33,
@@ -525,7 +551,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 20,
-    "explanation": "'docker pull' télécharge une image depuis un registre (Docker Hub par défaut). 'docker run' la télécharge aussi, mais la lance ensuite."
+    "explanation": "'docker pull' télécharge une image depuis un registre (Docker Hub par défaut). 'docker run' la télécharge aussi, mais la lance ensuite.",
+    "lesson": "docker-2"
   },
   {
     "id": 34,
@@ -541,7 +568,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 20,
-    "explanation": "Tout Dockerfile commence par 'FROM' qui définit l'image de base (ex: FROM node:20-alpine)."
+    "explanation": "Tout Dockerfile commence par 'FROM' qui définit l'image de base (ex: FROM node:20-alpine).",
+    "lesson": "docker-10"
   },
   {
     "id": 35,
@@ -557,7 +585,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 25,
-    "explanation": "EXPOSE ne fait que documenter le port utilisé par le conteneur. Seul '-p hôte:conteneur' (ou 'ports:' dans compose) crée la redirection réseau réelle."
+    "explanation": "EXPOSE ne fait que documenter le port utilisé par le conteneur. Seul '-p hôte:conteneur' (ou 'ports:' dans compose) crée la redirection réseau réelle.",
+    "lesson": "docker-4"
   },
   {
     "id": 36,
@@ -573,7 +602,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 25,
-    "explanation": "'-v mydata:/app/data' monte le volume nommé 'mydata' sur /app/data : les données survivent à la suppression du conteneur."
+    "explanation": "'-v mydata:/app/data' monte le volume nommé 'mydata' sur /app/data : les données survivent à la suppression du conteneur.",
+    "lesson": "docker-8"
   },
   {
     "id": 37,
@@ -589,7 +619,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 25,
-    "explanation": "'docker compose restart' redémarre les conteneurs SANS reconstruire l'image. Il faut '--build' pour prendre en compte les modifications du Dockerfile."
+    "explanation": "'docker compose restart' redémarre les conteneurs SANS reconstruire l'image. Il faut '--build' pour prendre en compte les modifications du Dockerfile.",
+    "lesson": "docker-14"
   },
   {
     "id": 38,
@@ -605,7 +636,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 25,
-    "explanation": "Le multi-stage permet de compiler dans une première étape puis de ne copier que les artefacts nécessaires dans l'image finale, qui reste légère."
+    "explanation": "Le multi-stage permet de compiler dans une première étape puis de ne copier que les artefacts nécessaires dans l'image finale, qui reste légère.",
+    "lesson": "docker-17"
   },
   {
     "id": 39,
@@ -621,7 +653,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 30,
-    "explanation": "Avec les deux combinés, ENTRYPOINT définit le programme lancé et CMD ses arguments par défaut, remplaçables via 'docker run image autres_args'."
+    "explanation": "Avec les deux combinés, ENTRYPOINT définit le programme lancé et CMD ses arguments par défaut, remplaçables via 'docker run image autres_args'.",
+    "lesson": "docker-11"
   },
   {
     "id": 40,
@@ -637,7 +670,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 30,
-    "explanation": "Sans orchestrateur, Docker se contente de marquer le conteneur 'unhealthy'. C'est un orchestrateur (Swarm, Kubernetes) ou une politique externe qui décide de le remplacer."
+    "explanation": "Sans orchestrateur, Docker se contente de marquer le conteneur 'unhealthy'. C'est un orchestrateur (Swarm, Kubernetes) ou une politique externe qui décide de le remplacer.",
+    "lesson": "docker-22"
   },
   {
     "id": 41,
@@ -653,7 +687,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 35,
-    "explanation": "Chaque instruction crée un layer mis en cache. En copiant d'abord les manifestes, une modification du code source n'invalide pas le layer coûteux du npm install."
+    "explanation": "Chaque instruction crée un layer mis en cache. En copiant d'abord les manifestes, une modification du code source n'invalide pas le layer coûteux du npm install.",
+    "lesson": "docker-12"
   },
   {
     "id": 42,
@@ -669,7 +704,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 35,
-    "explanation": "Contrairement aux VM, les conteneurs partagent le kernel de l'hôte : l'isolation repose sur les namespaces et cgroups, pas sur une virtualisation matérielle."
+    "explanation": "Contrairement aux VM, les conteneurs partagent le kernel de l'hôte : l'isolation repose sur les namespaces et cgroups, pas sur une virtualisation matérielle.",
+    "lesson": "docker-1"
   },
   {
     "id": 43,
@@ -685,7 +721,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 20,
-    "explanation": "'terraform init' est toujours la première commande : elle télécharge les providers et prépare le backend d'état."
+    "explanation": "'terraform init' est toujours la première commande : elle télécharge les providers et prépare le backend d'état.",
+    "lesson": "terraform-2"
   },
   {
     "id": 44,
@@ -701,7 +738,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 20,
-    "explanation": "'terraform plan' compare la configuration avec l'état réel et affiche les créations/modifications/suppressions prévues."
+    "explanation": "'terraform plan' compare la configuration avec l'état réel et affiche les créations/modifications/suppressions prévues.",
+    "lesson": "terraform-2"
   },
   {
     "id": 45,
@@ -717,7 +755,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 20,
-    "explanation": "Terraform utilise le HCL, un langage déclaratif lisible. Une syntaxe JSON alternative existe mais HCL est le standard."
+    "explanation": "Terraform utilise le HCL, un langage déclaratif lisible. Une syntaxe JSON alternative existe mais HCL est le standard.",
+    "lesson": "terraform-3"
   },
   {
     "id": 46,
@@ -733,7 +772,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 20,
-    "explanation": "'terraform apply' exécute le plan et applique les changements sur l'infrastructure réelle, après confirmation."
+    "explanation": "'terraform apply' exécute le plan et applique les changements sur l'infrastructure réelle, après confirmation.",
+    "lesson": "terraform-2"
   },
   {
     "id": 47,
@@ -749,7 +789,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 25,
-    "explanation": "Le fichier terraform.tfstate fait le lien entre la configuration et les ressources réelles. Il est critique et peut contenir des secrets."
+    "explanation": "Le fichier terraform.tfstate fait le lien entre la configuration et les ressources réelles. Il est critique et peut contenir des secrets.",
+    "lesson": "terraform-5"
   },
   {
     "id": 48,
@@ -765,7 +806,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 25,
-    "explanation": "'terraform destroy' détruit l'ensemble des ressources présentes dans le state. À manier avec une extrême prudence en production."
+    "explanation": "'terraform destroy' détruit l'ensemble des ressources présentes dans le state. À manier avec une extrême prudence en production.",
+    "lesson": "terraform-4"
   },
   {
     "id": 49,
@@ -781,7 +823,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 25,
-    "explanation": "Un backend distant centralise le state pour toute l'équipe et permet le locking, évitant que deux apply simultanés ne corrompent l'état."
+    "explanation": "Un backend distant centralise le state pour toute l'équipe et permet le locking, évitant que deux apply simultanés ne corrompent l'état.",
+    "lesson": "terraform-18"
   },
   {
     "id": 50,
@@ -797,7 +840,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 25,
-    "explanation": "Le bloc 'variable' déclare une entrée (type, défaut, description), fournie ensuite via -var, un fichier .tfvars ou l'environnement."
+    "explanation": "Le bloc 'variable' déclare une entrée (type, défaut, description), fournie ensuite via -var, un fichier .tfvars ou l'environnement.",
+    "lesson": "terraform-7"
   },
   {
     "id": 51,
@@ -813,7 +857,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 30,
-    "explanation": "'terraform import' associe une ressource déjà existante dans le cloud à une ressource déclarée dans la configuration, sans la recréer."
+    "explanation": "'terraform import' associe une ressource déjà existante dans le cloud à une ressource déclarée dans la configuration, sans la recréer.",
+    "lesson": "terraform-21"
   },
   {
     "id": 52,
@@ -829,7 +874,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 30,
-    "explanation": "Avec count, supprimer un élément au milieu de la liste décale les index et force la recréation des ressources suivantes. for_each utilise des clés stables."
+    "explanation": "Avec count, supprimer un élément au milieu de la liste décale les index et force la recréation des ressources suivantes. for_each utilise des clés stables.",
+    "lesson": "terraform-11"
   },
   {
     "id": 53,
@@ -845,7 +891,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 35,
-    "explanation": "C'est le drift de configuration. Au 'terraform plan', le refresh compare l'état réel aux attentes et propose de réaligner l'infrastructure."
+    "explanation": "C'est le drift de configuration. Au 'terraform plan', le refresh compare l'état réel aux attentes et propose de réaligner l'infrastructure.",
+    "lesson": "terraform-22"
   },
   {
     "id": 54,
@@ -861,7 +908,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 35,
-    "explanation": "La table DynamoDB sert de mécanisme de state locking : un apply en cours pose un verrou, empêchant un collègue de corrompre le state en parallèle."
+    "explanation": "La table DynamoDB sert de mécanisme de state locking : un apply en cours pose un verrou, empêchant un collègue de corrompre le state en parallèle.",
+    "lesson": "terraform-18"
   },
   {
     "id": 55,
@@ -877,7 +925,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 20,
-    "explanation": "Les playbooks sont écrits en YAML : lisibles, indentés, déclaratifs. (Les inventaires simples peuvent être en INI.)"
+    "explanation": "Les playbooks sont écrits en YAML : lisibles, indentés, déclaratifs. (Les inventaires simples peuvent être en INI.)",
+    "lesson": "ansible-4"
   },
   {
     "id": 56,
@@ -893,7 +942,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 20,
-    "explanation": "L'inventaire (ex: hosts.ini ou inventory.yml) liste les hôtes et leurs groupes (ex: [webservers], [dbservers])."
+    "explanation": "L'inventaire (ex: hosts.ini ou inventory.yml) liste les hôtes et leurs groupes (ex: [webservers], [dbservers]).",
+    "lesson": "ansible-2"
   },
   {
     "id": 57,
@@ -909,7 +959,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 20,
-    "explanation": "Ansible se connecte en SSH standard, sans agent à installer sur les machines cibles : un accès SSH et Python côté serveur suffisent. FTP ne sert qu'à transférer des fichiers, Telnet n'est pas chiffré, et HTTP n'est pas un protocole d'administration. Pour les serveurs Windows, Ansible passe plutôt par WinRM."
+    "explanation": "Ansible se connecte en SSH standard, sans agent à installer sur les machines cibles : un accès SSH et Python côté serveur suffisent. FTP ne sert qu'à transférer des fichiers, Telnet n'est pas chiffré, et HTTP n'est pas un protocole d'administration. Pour les serveurs Windows, Ansible passe plutôt par WinRM.",
+    "lesson": "ansible-1"
   },
   {
     "id": 58,
@@ -925,7 +976,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 20,
-    "explanation": "Ansible est agentless : il ne nécessite que SSH et Python sur la cible, contrairement à Puppet ou Chef historiquement."
+    "explanation": "Ansible est agentless : il ne nécessite que SSH et Python sur la cible, contrairement à Puppet ou Chef historiquement.",
+    "lesson": "ansible-1"
   },
   {
     "id": 59,
@@ -941,7 +993,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 25,
-    "explanation": "'ansible-playbook <fichier.yml>' exécute le playbook sur les hôtes de l'inventaire (option -i pour préciser l'inventaire)."
+    "explanation": "'ansible-playbook <fichier.yml>' exécute le playbook sur les hôtes de l'inventaire (option -i pour préciser l'inventaire).",
+    "lesson": "ansible-4"
   },
   {
     "id": 60,
@@ -957,7 +1010,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 25,
-    "explanation": "Une tâche idempotente vérifie l'état avant d'agir : si le paquet est déjà installé, elle ne fait rien et remonte 'ok' au lieu de 'changed'."
+    "explanation": "Une tâche idempotente vérifie l'état avant d'agir : si le paquet est déjà installé, elle ne fait rien et remonte 'ok' au lieu de 'changed'.",
+    "lesson": "ansible-5"
   },
   {
     "id": 61,
@@ -973,7 +1027,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 25,
-    "explanation": "Les modules dédiés (apt, yum, dnf) vérifient l'état du paquet et ne changent rien s'il est déjà conforme. 'command' relance bêtement la commande à chaque exécution."
+    "explanation": "Les modules dédiés (apt, yum, dnf) vérifient l'état du paquet et ne changent rien s'il est déjà conforme. 'command' relance bêtement la commande à chaque exécution.",
+    "lesson": "ansible-29"
   },
   {
     "id": 62,
@@ -989,7 +1044,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 25,
-    "explanation": "Un handler (ex: redémarrer nginx) n'est exécuté qu'une fois en fin de play, et seulement si une tâche l'a notifié suite à un changement réel."
+    "explanation": "Un handler (ex: redémarrer nginx) n'est exécuté qu'une fois en fin de play, et seulement si une tâche l'a notifié suite à un changement réel.",
+    "lesson": "ansible-11"
   },
   {
     "id": 63,
@@ -1005,7 +1061,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 30,
-    "explanation": "ansible-vault chiffre les secrets (AES256) pour pouvoir les versionner dans Git sans les exposer. Déchiffrement à l'exécution via mot de passe ou fichier de clé."
+    "explanation": "ansible-vault chiffre les secrets (AES256) pour pouvoir les versionner dans Git sans les exposer. Déchiffrement à l'exécution via mot de passe ou fichier de clé.",
+    "lesson": "ansible-17"
   },
   {
     "id": 64,
@@ -1021,7 +1078,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 30,
-    "explanation": "Un rôle organise le code en dossiers conventionnels (tasks/, handlers/, templates/, defaults/...) pour le réutiliser entre projets, notamment via Ansible Galaxy."
+    "explanation": "Un rôle organise le code en dossiers conventionnels (tasks/, handlers/, templates/, defaults/...) pour le réutiliser entre projets, notamment via Ansible Galaxy.",
+    "lesson": "ansible-15"
   },
   {
     "id": 65,
@@ -1037,7 +1095,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 35,
-    "explanation": "Les extra vars (-e) écrasent toutes les autres sources. À l'inverse, les role defaults ont la précédence la plus faible."
+    "explanation": "Les extra vars (-e) écrasent toutes les autres sources. À l'inverse, les role defaults ont la précédence la plus faible.",
+    "lesson": "ansible-7"
   },
   {
     "id": 66,
@@ -1053,7 +1112,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 35,
-    "explanation": "'serial: 1' fait passer le play sur un hôte à la fois : idéal pour un rolling update sans interruption de service derrière un load balancer."
+    "explanation": "'serial: 1' fait passer le play sur un hôte à la fois : idéal pour un rolling update sans interruption de service derrière un load balancer.",
+    "lesson": "ansible-21"
   },
   {
     "id": 67,
@@ -1069,7 +1129,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 20,
-    "explanation": "EC2 (Elastic Compute Cloud) fournit des serveurs virtuels à la demande, appelés instances : on choisit le type (CPU, RAM) et l'image système (AMI), et on paie à l'usage. Les autres : S3 stocke des fichiers (objets), CloudFront est le CDN et Route 53 le DNS d'AWS."
+    "explanation": "EC2 (Elastic Compute Cloud) fournit des serveurs virtuels à la demande, appelés instances : on choisit le type (CPU, RAM) et l'image système (AMI), et on paie à l'usage. Les autres : S3 stocke des fichiers (objets), CloudFront est le CDN et Route 53 le DNS d'AWS.",
+    "lesson": "aws-14"
   },
   {
     "id": 68,
@@ -1085,7 +1146,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 20,
-    "explanation": "S3 (Simple Storage Service) stocke des objets dans des buckets. EBS est du stockage bloc, EFS du stockage fichier, RDS une base de données."
+    "explanation": "S3 (Simple Storage Service) stocke des objets dans des buckets. EBS est du stockage bloc, EFS du stockage fichier, RDS une base de données.",
+    "lesson": "aws-6"
   },
   {
     "id": 69,
@@ -1101,7 +1163,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 20,
-    "explanation": "IAM gère les identités (utilisateurs, rôles) et leurs permissions via des politiques JSON."
+    "explanation": "IAM gère les identités (utilisateurs, rôles) et leurs permissions via des politiques JSON.",
+    "lesson": "aws-2"
   },
   {
     "id": 70,
@@ -1117,7 +1180,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 20,
-    "explanation": "Route 53 gère les zones DNS, l'enregistrement de domaines et le routage intelligent (latence, failover, géolocalisation)."
+    "explanation": "Route 53 gère les zones DNS, l'enregistrement de domaines et le routage intelligent (latence, failover, géolocalisation).",
+    "lesson": "aws-25"
   },
   {
     "id": 71,
@@ -1133,7 +1197,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 25,
-    "explanation": "Un Security Group est stateful (la réponse à un trafic autorisé est automatiquement admise) et s'applique à l'instance. Un NACL est stateless et filtre au niveau du subnet, règles aller ET retour requises."
+    "explanation": "Un Security Group est stateful (la réponse à un trafic autorisé est automatiquement admise) et s'applique à l'instance. Un NACL est stateless et filtre au niveau du subnet, règles aller ET retour requises.",
+    "lesson": "aws-13"
   },
   {
     "id": 72,
@@ -1149,7 +1214,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 25,
-    "explanation": "Le VPC (Virtual Private Cloud) est votre réseau isolé : vous y définissez plages IP, sous-réseaux publics/privés, tables de routage et gateways."
+    "explanation": "Le VPC (Virtual Private Cloud) est votre réseau isolé : vous y définissez plages IP, sous-réseaux publics/privés, tables de routage et gateways.",
+    "lesson": "aws-11"
   },
   {
     "id": 73,
@@ -1181,7 +1247,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 25,
-    "explanation": "RDS héberge des moteurs relationnels (PostgreSQL, MySQL...). DynamoDB est une base NoSQL clé-valeur entièrement managée à latence constante."
+    "explanation": "RDS héberge des moteurs relationnels (PostgreSQL, MySQL...). DynamoDB est une base NoSQL clé-valeur entièrement managée à latence constante.",
+    "lesson": "aws-17"
   },
   {
     "id": 75,
@@ -1197,7 +1264,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 30,
-    "explanation": "Un rôle IAM attaché à l'instance délivre des credentials temporaires via le metadata service : rien à stocker en dur, rotation automatique, révocation simple."
+    "explanation": "Un rôle IAM attaché à l'instance délivre des credentials temporaires via le metadata service : rien à stocker en dur, rotation automatique, révocation simple.",
+    "lesson": "aws-4"
   },
   {
     "id": 76,
@@ -1213,7 +1281,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 30,
-    "explanation": "Glacier Deep Archive est la classe la moins coûteuse, avec un délai de restauration de plusieurs heures : parfaite pour l'archivage réglementaire."
+    "explanation": "Glacier Deep Archive est la classe la moins coûteuse, avec un délai de restauration de plusieurs heures : parfaite pour l'archivage réglementaire.",
+    "lesson": "aws-10"
   },
   {
     "id": 77,
@@ -1229,7 +1298,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 35,
-    "explanation": "Tout est refusé par défaut (implicit deny). Un Allow explicite est nécessaire, et un Deny explicite l'emporte toujours sur tout Allow."
+    "explanation": "Tout est refusé par défaut (implicit deny). Un Allow explicite est nécessaire, et un Deny explicite l'emporte toujours sur tout Allow.",
+    "lesson": "aws-3"
   },
   {
     "id": 78,
@@ -1245,7 +1315,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 35,
-    "explanation": "Une région contient plusieurs AZ, chacune étant un groupe de datacenters à l'alimentation et au réseau indépendants. Déployer multi-AZ protège des pannes locales."
+    "explanation": "Une région contient plusieurs AZ, chacune étant un groupe de datacenters à l'alimentation et au réseau indépendants. Déployer multi-AZ protège des pannes locales.",
+    "lesson": "aws-12"
   },
   {
     "id": 79,
@@ -1261,7 +1332,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 20,
-    "explanation": "Supabase est construit autour de PostgreSQL : chaque projet est une vraie base Postgres avec ses extensions."
+    "explanation": "Supabase est construit autour de PostgreSQL : chaque projet est une vraie base Postgres avec ses extensions.",
+    "lesson": "supabase-1"
   },
   {
     "id": 80,
@@ -1277,7 +1349,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 20,
-    "explanation": "Supabase reprend l'offre de Firebase (base temps réel, auth, storage, functions) mais en open-source et basé sur SQL."
+    "explanation": "Supabase reprend l'offre de Firebase (base temps réel, auth, storage, functions) mais en open-source et basé sur SQL.",
+    "lesson": "supabase-1"
   },
   {
     "id": 81,
@@ -1293,7 +1366,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 20,
-    "explanation": "Supabase étant du PostgreSQL, tout le SQL standard est disponible (l'éditeur SQL est intégré au dashboard)."
+    "explanation": "Supabase étant du PostgreSQL, tout le SQL standard est disponible (l'éditeur SQL est intégré au dashboard).",
+    "lesson": "supabase-4"
   },
   {
     "id": 82,
@@ -1309,7 +1383,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 20,
-    "explanation": "createClient(url, anonKey) : l'URL du projet et la clé publique 'anon', conçue pour être exposée côté client (les accès restant contrôlés par RLS)."
+    "explanation": "createClient(url, anonKey) : l'URL du projet et la clé publique 'anon', conçue pour être exposée côté client (les accès restant contrôlés par RLS).",
+    "lesson": "supabase-2"
   },
   {
     "id": 83,
@@ -1325,7 +1400,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 25,
-    "explanation": "La RLS est une fonctionnalité PostgreSQL : des policies déterminent quelles lignes chaque utilisateur peut lire ou modifier. C'est le cœur de la sécurité Supabase."
+    "explanation": "La RLS est une fonctionnalité PostgreSQL : des policies déterminent quelles lignes chaque utilisateur peut lire ou modifier. C'est le cœur de la sécurité Supabase.",
+    "lesson": "supabase-17"
   },
   {
     "id": 84,
@@ -1341,7 +1417,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 25,
-    "explanation": "Realtime diffuse les INSERT/UPDATE/DELETE aux clients abonnés via WebSocket — idéal pour du chat, des tableaux de bord ou du multijoueur."
+    "explanation": "Realtime diffuse les INSERT/UPDATE/DELETE aux clients abonnés via WebSocket — idéal pour du chat, des tableaux de bord ou du multijoueur.",
+    "lesson": "supabase-23"
   },
   {
     "id": 85,
@@ -1357,7 +1434,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 25,
-    "explanation": "supabase.auth gère tout le cycle des utilisateurs (email/mot de passe, magic link, OAuth Google/GitHub...) et délivre les JWT utilisés par la RLS."
+    "explanation": "supabase.auth gère tout le cycle des utilisateurs (email/mot de passe, magic link, OAuth Google/GitHub...) et délivre les JWT utilisés par la RLS.",
+    "lesson": "supabase-15"
   },
   {
     "id": 86,
@@ -1373,7 +1451,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 25,
-    "explanation": "Storage stocke des fichiers dans des buckets, avec des policies d'accès du même esprit que la RLS (public, privé, par utilisateur)."
+    "explanation": "Storage stocke des fichiers dans des buckets, avec des policies d'accès du même esprit que la RLS (public, privé, par utilisateur).",
+    "lesson": "supabase-21"
   },
   {
     "id": 87,
@@ -1389,7 +1468,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 30,
-    "explanation": "La clé service_role bypasse toutes les politiques RLS. Elle est réservée au backend. L'exposer dans le navigateur revient à ouvrir toute la base."
+    "explanation": "La clé service_role bypasse toutes les politiques RLS. Elle est réservée au backend. L'exposer dans le navigateur revient à ouvrir toute la base.",
+    "lesson": "supabase-20"
   },
   {
     "id": 88,
@@ -1405,7 +1485,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 30,
-    "explanation": "Les Edge Functions (runtime Deno) exécutent du code backend serverless distribué géographiquement : webhooks, logique métier sensible, intégrations."
+    "explanation": "Les Edge Functions (runtime Deno) exécutent du code backend serverless distribué géographiquement : webhooks, logique métier sensible, intégrations.",
+    "lesson": "supabase-24"
   },
   {
     "id": 89,
@@ -1421,7 +1502,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 35,
-    "explanation": "RLS activée = deny par défaut. Ce sont les policies qui OUVRENT des accès. Sans policy, la table est inaccessible via l'API (sauf service_role)."
+    "explanation": "RLS activée = deny par défaut. Ce sont les policies qui OUVRENT des accès. Sans policy, la table est inaccessible via l'API (sauf service_role).",
+    "lesson": "supabase-17"
   },
   {
     "id": 90,
@@ -1437,7 +1519,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 35,
-    "explanation": "PostgREST introspecte le schéma PostgreSQL et expose automatiquement tables et vues en API REST, sécurisée par les JWT et la RLS."
+    "explanation": "PostgREST introspecte le schéma PostgreSQL et expose automatiquement tables et vues en API REST, sécurisée par les JWT et la RLS.",
+    "lesson": "supabase-11"
   },
   {
     "id": 91,
@@ -1453,7 +1536,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 20,
-    "explanation": "'ls -a' (all) affiche aussi les fichiers cachés, dont le nom commence par un point (ex: .bashrc)."
+    "explanation": "'ls -a' (all) affiche aussi les fichiers cachés, dont le nom commence par un point (ex: .bashrc).",
+    "lesson": "linux-2"
   },
   {
     "id": 92,
@@ -1469,7 +1553,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 20,
-    "explanation": "'pwd' (print working directory) affiche le chemin absolu du dossier où vous vous trouvez, par exemple /home/kevin/projets. 'cwd' n'est que l'abréviation de « current working directory », pas une commande, et 'where' ou 'path' n'existent pas dans bash. Un réflexe utile avant un 'rm' ou un 'cp'."
+    "explanation": "'pwd' (print working directory) affiche le chemin absolu du dossier où vous vous trouvez, par exemple /home/kevin/projets. 'cwd' n'est que l'abréviation de « current working directory », pas une commande, et 'where' ou 'path' n'existent pas dans bash. Un réflexe utile avant un 'rm' ou un 'cp'.",
+    "lesson": "linux-2"
   },
   {
     "id": 93,
@@ -1485,7 +1570,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 20,
-    "explanation": "'cat' concatène et affiche le contenu. Pour les gros fichiers, 'less' permet de naviguer page par page."
+    "explanation": "'cat' concatène et affiche le contenu. Pour les gros fichiers, 'less' permet de naviguer page par page.",
+    "lesson": "linux-7"
   },
   {
     "id": 94,
@@ -1501,7 +1587,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 20,
-    "explanation": "'chmod' (change mode) modifie les droits de lecture/écriture/exécution. 'chown' change le propriétaire, pas les permissions."
+    "explanation": "'chmod' (change mode) modifie les droits de lecture/écriture/exécution. 'chown' change le propriétaire, pas les permissions.",
+    "lesson": "linux-12"
   },
   {
     "id": 95,
@@ -1517,7 +1604,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 25,
-    "explanation": "7 = rwx (4+2+1), 5 = r-x (4+1). Donc 755 : le propriétaire a tous les droits, groupe et autres peuvent lire et exécuter."
+    "explanation": "7 = rwx (4+2+1), 5 = r-x (4+1). Donc 755 : le propriétaire a tous les droits, groupe et autres peuvent lire et exécuter.",
+    "lesson": "linux-13"
   },
   {
     "id": 96,
@@ -1533,7 +1621,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 25,
-    "explanation": "'df -h' (disk free, human-readable) montre l'occupation des partitions. 'du' mesure la taille de dossiers, 'free' la mémoire RAM."
+    "explanation": "'df -h' (disk free, human-readable) montre l'occupation des partitions. 'du' mesure la taille de dossiers, 'free' la mémoire RAM.",
+    "lesson": "linux-23"
   },
   {
     "id": 97,
@@ -1549,7 +1638,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 25,
-    "explanation": "Par défaut kill envoie SIGTERM, que le processus peut intercepter pour s'arrêter proprement. SIGKILL (-9) est immédiat et non interceptable — dernier recours."
+    "explanation": "Par défaut kill envoie SIGTERM, que le processus peut intercepter pour s'arrêter proprement. SIGKILL (-9) est immédiat et non interceptable — dernier recours.",
+    "lesson": "linux-18"
   },
   {
     "id": 98,
@@ -1565,7 +1655,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 25,
-    "explanation": "systemd est l'init système standard : 'systemctl status/start/stop/restart/enable nginx' gère le cycle de vie des services."
+    "explanation": "systemd est l'init système standard : 'systemctl status/start/stop/restart/enable nginx' gère le cycle de vie des services.",
+    "lesson": "linux-21"
   },
   {
     "id": 99,
@@ -1581,7 +1672,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 30,
-    "explanation": "'chown user:group' définit propriétaire et groupe ; '-R' applique récursivement à tous les fichiers et sous-dossiers."
+    "explanation": "'chown user:group' définit propriétaire et groupe ; '-R' applique récursivement à tous les fichiers et sous-dossiers.",
+    "lesson": "linux-14"
   },
   {
     "id": 100,
@@ -1597,7 +1689,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 30,
-    "explanation": "'journalctl' interroge le journal de systemd : par service (-u nginx), en continu (-f), depuis le dernier boot (-b)..."
+    "explanation": "'journalctl' interroge le journal de systemd : par service (-u nginx), en continu (-f), depuis le dernier boot (-b)...",
+    "lesson": "linux-21"
   },
   {
     "id": 101,
@@ -1613,7 +1706,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 35,
-    "explanation": "/etc/shadow stocke les empreintes (hash) des mots de passe. /etc/passwd, lui, est lisible par tous mais ne contient plus les mots de passe depuis longtemps."
+    "explanation": "/etc/shadow stocke les empreintes (hash) des mots de passe. /etc/passwd, lui, est lisible par tous mais ne contient plus les mots de passe depuis longtemps.",
+    "lesson": "linux-16"
   },
   {
     "id": 102,
@@ -1645,7 +1739,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 35,
-    "explanation": "PortFast fait gagner ~30 secondes à la connexion d'un poste de travail. À ne JAMAIS activer vers un autre switch : risque de boucle (d'où l'intérêt de BPDU Guard en complément)."
+    "explanation": "PortFast fait gagner ~30 secondes à la connexion d'un poste de travail. À ne JAMAIS activer vers un autre switch : risque de boucle (d'où l'intérêt de BPDU Guard en complément).",
+    "lesson": "cisco-30"
   },
   {
     "id": 104,
@@ -1661,7 +1756,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 35,
-    "explanation": "Sans DR, n routeurs formeraient n(n-1)/2 adjacences. Le DR (et le BDR en secours) réduit cela : chaque routeur ne synchronise sa base LSA qu'avec eux (multicast 224.0.0.6)."
+    "explanation": "Sans DR, n routeurs formeraient n(n-1)/2 adjacences. Le DR (et le BDR en secours) réduit cela : chaque routeur ne synchronise sa base LSA qu'avec eux (multicast 224.0.0.6).",
+    "lesson": "cisco-19"
   },
   {
     "id": 105,
@@ -1677,7 +1773,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 35,
-    "explanation": "'S' = statique, '*' = candidate par défaut (gateway of last resort). [1/0] = distance administrative 1 (statique), métrique 0. Elle attrape tout trafic sans route plus spécifique."
+    "explanation": "'S' = statique, '*' = candidate par défaut (gateway of last resort). [1/0] = distance administrative 1 (statique), métrique 0. Elle attrape tout trafic sans route plus spécifique.",
+    "lesson": "cisco-15"
   },
   {
     "id": 106,
@@ -1693,7 +1790,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 20,
-    "explanation": "HTTPS, c'est HTTP chiffré par TLS, et il écoute par défaut sur le port 443. Les autres : 80 est le port de HTTP en clair, 22 celui de SSH, et 8080 un port alternatif souvent utilisé par les serveurs web de développement ou les proxys."
+    "explanation": "HTTPS, c'est HTTP chiffré par TLS, et il écoute par défaut sur le port 443. Les autres : 80 est le port de HTTP en clair, 22 celui de SSH, et 8080 un port alternatif souvent utilisé par les serveurs web de développement ou les proxys.",
+    "lesson": "reseau-12"
   },
   {
     "id": 107,
@@ -1709,7 +1807,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 20,
-    "explanation": "'ping' envoie des paquets ICMP Echo Request et mesure le temps d'aller-retour. C'est le premier réflexe de diagnostic réseau."
+    "explanation": "'ping' envoie des paquets ICMP Echo Request et mesure le temps d'aller-retour. C'est le premier réflexe de diagnostic réseau.",
+    "lesson": "reseau-7"
   },
   {
     "id": 108,
@@ -1725,7 +1824,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 20,
-    "explanation": "Le LAN est le réseau local d'un site. Par opposition, le WAN (Wide Area Network) interconnecte des sites distants."
+    "explanation": "Le LAN est le réseau local d'un site. Par opposition, le WAN (Wide Area Network) interconnecte des sites distants.",
+    "lesson": "reseau-1"
   },
   {
     "id": 109,
@@ -1741,7 +1841,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 25,
-    "explanation": "DHCP (Dynamic Host Configuration Protocol) distribue automatiquement la configuration réseau via le processus DORA : Discover, Offer, Request, Acknowledge."
+    "explanation": "DHCP (Dynamic Host Configuration Protocol) distribue automatiquement la configuration réseau via le processus DORA : Discover, Offer, Request, Acknowledge.",
+    "lesson": "reseau-16"
   },
   {
     "id": 110,
@@ -1757,7 +1858,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 25,
-    "explanation": "Le DNS (Domain Name System) est l'annuaire d'Internet : il résout par exemple devarena.fr en 203.0.113.42. Sans lui, il faudrait mémoriser les adresses IP."
+    "explanation": "Le DNS (Domain Name System) est l'annuaire d'Internet : il résout par exemple devarena.fr en 203.0.113.42. Sans lui, il faudrait mémoriser les adresses IP.",
+    "lesson": "reseau-14"
   },
   {
     "id": 111,
@@ -1773,7 +1875,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 25,
-    "explanation": "TCP établit une connexion (SYN, SYN-ACK, ACK), numérote les segments, acquitte et retransmet. UDP envoie sans garantie — d'où sa rapidité pour le streaming, le DNS ou les jeux."
+    "explanation": "TCP établit une connexion (SYN, SYN-ACK, ACK), numérote les segments, acquitte et retransmet. UDP envoie sans garantie — d'où sa rapidité pour le streaming, le DNS ou les jeux.",
+    "lesson": "reseau-13"
   },
   {
     "id": 112,
@@ -1789,7 +1892,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 30,
-    "explanation": "Pour envoyer une trame sur le LAN, il faut la MAC du destinataire. ARP diffuse « qui a l'IP 192.168.1.10 ? » et la machine concernée répond avec sa MAC."
+    "explanation": "Pour envoyer une trame sur le LAN, il faut la MAC du destinataire. ARP diffuse « qui a l'IP 192.168.1.10 ? » et la machine concernée répond avec sa MAC.",
+    "lesson": "reseau-9"
   },
   {
     "id": 113,
@@ -1805,7 +1909,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 30,
-    "explanation": "Le NAT (Network Address Translation) permet à tout un réseau privé (192.168.x.x) de partager une seule IP publique, en suivant les connexions dans une table de traduction."
+    "explanation": "Le NAT (Network Address Translation) permet à tout un réseau privé (192.168.x.x) de partager une seule IP publique, en suivant les connexions dans une table de traduction.",
+    "lesson": "reseau-20"
   },
   {
     "id": 114,
@@ -1821,7 +1926,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 35,
-    "explanation": "C'est la base du Path MTU Discovery : l'émetteur reçoit l'ICMP type 3 code 4 (avec la MTU du lien) et réduit la taille de ses paquets. Si un pare-feu bloque ces ICMP, les connexions « gèlent » mystérieusement."
+    "explanation": "C'est la base du Path MTU Discovery : l'émetteur reçoit l'ICMP type 3 code 4 (avec la MTU du lien) et réduit la taille de ses paquets. Si un pare-feu bloque ces ICMP, les connexions « gèlent » mystérieusement.",
+    "lesson": "reseau-29"
   },
   {
     "id": 115,
@@ -1837,7 +1943,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 35,
-    "explanation": "4 réseaux /24 contigus = 2² blocs, donc on retire 2 bits au masque : /24 → /22. 192.168.0.0/22 couvre exactement 192.168.0.0 à 192.168.3.255. C'est l'agrégation de routes (supernetting)."
+    "explanation": "4 réseaux /24 contigus = 2² blocs, donc on retire 2 bits au masque : /24 → /22. 192.168.0.0/22 couvre exactement 192.168.0.0 à 192.168.3.255. C'est l'agrégation de routes (supernetting).",
+    "lesson": "reseau-5"
   },
   {
     "id": 116,
@@ -1853,7 +1960,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 35,
-    "explanation": "Votre résolveur (box, 8.8.8.8) travaille en récursif pour vous : il interroge lui-même racine → TLD → serveur autoritaire (échanges itératifs) et vous rend la réponse finale."
+    "explanation": "Votre résolveur (box, 8.8.8.8) travaille en récursif pour vous : il interroge lui-même racine → TLD → serveur autoritaire (échanges itératifs) et vous rend la réponse finale.",
+    "lesson": "reseau-14"
   },
   {
     "id": 117,
@@ -1869,7 +1977,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 20,
-    "explanation": "'docker stop' envoie SIGTERM puis SIGKILL après un délai de grâce (10 s par défaut). 'docker kill' tue immédiatement, 'docker pause' gèle sans arrêter."
+    "explanation": "'docker stop' envoie SIGTERM puis SIGKILL après un délai de grâce (10 s par défaut). 'docker kill' tue immédiatement, 'docker pause' gèle sans arrêter.",
+    "lesson": "docker-7"
   },
   {
     "id": 118,
@@ -1885,7 +1994,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 20,
-    "explanation": "'docker logs' affiche la sortie standard du conteneur. Avec '-f' pour suivre en continu, '--tail 50' pour les 50 dernières lignes."
+    "explanation": "'docker logs' affiche la sortie standard du conteneur. Avec '-f' pour suivre en continu, '--tail 50' pour les 50 dernières lignes.",
+    "lesson": "docker-3"
   },
   {
     "id": 119,
@@ -1901,7 +2011,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 20,
-    "explanation": "'docker images' (ou 'docker image ls') liste les images locales avec leur tag, leur ID et leur taille."
+    "explanation": "'docker images' (ou 'docker image ls') liste les images locales avec leur tag, leur ID et leur taille.",
+    "lesson": "docker-2"
   },
   {
     "id": 120,
@@ -1917,7 +2028,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 25,
-    "explanation": "'docker exec' lance une commande dans un conteneur déjà démarré. '-it' (interactif + pseudo-TTY) permet d'obtenir un shell pour déboguer de l'intérieur."
+    "explanation": "'docker exec' lance une commande dans un conteneur déjà démarré. '-it' (interactif + pseudo-TTY) permet d'obtenir un shell pour déboguer de l'intérieur.",
+    "lesson": "docker-5"
   },
   {
     "id": 121,
@@ -1933,7 +2045,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 25,
-    "explanation": "L'image est un modèle immuable en couches ; le conteneur y ajoute une couche d'écriture et un processus vivant. Une même image peut lancer des dizaines de conteneurs."
+    "explanation": "L'image est un modèle immuable en couches ; le conteneur y ajoute une couche d'écriture et un processus vivant. Une même image peut lancer des dizaines de conteneurs.",
+    "lesson": "docker-1"
   },
   {
     "id": 122,
@@ -1949,7 +2062,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 25,
-    "explanation": "Comme .gitignore pour Git : il évite d'envoyer au démon Docker des fichiers inutiles ou sensibles, ce qui accélère le build et allège l'image."
+    "explanation": "Comme .gitignore pour Git : il évite d'envoyer au démon Docker des fichiers inutiles ou sensibles, ce qui accélère le build et allège l'image.",
+    "lesson": "docker-10"
   },
   {
     "id": 123,
@@ -1965,7 +2079,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 30,
-    "explanation": "'docker system prune' fait le ménage des ressources orphelines. Attention : '-a' supprime aussi toutes les images non utilisées par un conteneur, et '--volumes' inclut les volumes."
+    "explanation": "'docker system prune' fait le ménage des ressources orphelines. Attention : '-a' supprime aussi toutes les images non utilisées par un conteneur, et '--volumes' inclut les volumes.",
+    "lesson": "docker-7"
   },
   {
     "id": 124,
@@ -1981,7 +2096,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 30,
-    "explanation": "Compose crée un réseau où chaque service est joignable par son nom : postgresql://db:5432 fonctionne directement. C'est exactement ainsi que DevArena joint son PostgreSQL."
+    "explanation": "Compose crée un réseau où chaque service est joignable par son nom : postgresql://db:5432 fonctionne directement. C'est exactement ainsi que DevArena joint son PostgreSQL.",
+    "lesson": "docker-14"
   },
   {
     "id": 125,
@@ -1997,7 +2113,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 30,
-    "explanation": "'latest' est un tag mouvant : deux déploiements à des dates différentes peuvent tirer des images différentes. Un tag versionné (node:20.11-alpine) rend les déploiements prévisibles."
+    "explanation": "'latest' est un tag mouvant : deux déploiements à des dates différentes peuvent tirer des images différentes. Un tag versionné (node:20.11-alpine) rend les déploiements prévisibles.",
+    "lesson": "docker-2"
   },
   {
     "id": 126,
@@ -2013,7 +2130,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 35,
-    "explanation": "Volume nommé (-v data:/app/data) : géré par Docker, portable, idéal en production. Bind mount (-v ./src:/app/src) : miroir d'un dossier hôte, idéal en développement pour le hot reload."
+    "explanation": "Volume nommé (-v data:/app/data) : géré par Docker, portable, idéal en production. Bind mount (-v ./src:/app/src) : miroir d'un dossier hôte, idéal en développement pour le hot reload.",
+    "lesson": "docker-9"
   },
   {
     "id": 127,
@@ -2029,7 +2147,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 35,
-    "explanation": "Le noyau traite PID 1 spécialement : SIGTERM sans handler est ignoré (d'où des conteneurs qui ne s'arrêtent qu'au SIGKILL) et les zombies s'accumulent. Solutions : 'docker run --init', tini, ou un vrai gestionnaire de signaux."
+    "explanation": "Le noyau traite PID 1 spécialement : SIGTERM sans handler est ignoré (d'où des conteneurs qui ne s'arrêtent qu'au SIGKILL) et les zombies s'accumulent. Solutions : 'docker run --init', tini, ou un vrai gestionnaire de signaux.",
+    "lesson": "docker-11"
   },
   {
     "id": 128,
@@ -2045,7 +2164,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 35,
-    "explanation": "Rebuilder un tag existant détache l'ancienne image, qui devient <none>:<none>. Elles s'accumulent et occupent du disque : 'docker image prune' les supprime."
+    "explanation": "Rebuilder un tag existant détache l'ancienne image, qui devient <none>:<none>. Elles s'accumulent et occupent du disque : 'docker image prune' les supprime.",
+    "lesson": "docker-12"
   },
   {
     "id": 129,
@@ -2061,7 +2181,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 20,
-    "explanation": "'terraform validate' contrôle la syntaxe HCL et les références internes, sans contacter le cloud. Utile en pré-commit ou CI avant même un plan."
+    "explanation": "'terraform validate' contrôle la syntaxe HCL et les références internes, sans contacter le cloud. Utile en pré-commit ou CI avant même un plan.",
+    "lesson": "terraform-3"
   },
   {
     "id": 130,
@@ -2077,7 +2198,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 20,
-    "explanation": "Les fichiers portent l'extension .tf (main.tf, variables.tf, outputs.tf...). Terraform charge tous les .tf du dossier comme une seule configuration."
+    "explanation": "Les fichiers portent l'extension .tf (main.tf, variables.tf, outputs.tf...). Terraform charge tous les .tf du dossier comme une seule configuration.",
+    "lesson": "terraform-2"
   },
   {
     "id": 131,
@@ -2093,7 +2215,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 25,
-    "explanation": "Les outputs affichent des informations utiles en fin d'apply et permettent à un module parent (ou à terraform_remote_state) de consommer les valeurs d'un module enfant."
+    "explanation": "Les outputs affichent des informations utiles en fin d'apply et permettent à un module parent (ou à terraform_remote_state) de consommer les valeurs d'un module enfant.",
+    "lesson": "terraform-9"
   },
   {
     "id": 132,
@@ -2109,7 +2232,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 25,
-    "explanation": "Le provider traduit les ressources HCL en appels d'API : aws_instance via le provider AWS, docker_container via le provider Docker... Ils sont téléchargés par terraform init."
+    "explanation": "Le provider traduit les ressources HCL en appels d'API : aws_instance via le provider AWS, docker_container via le provider Docker... Ils sont téléchargés par terraform init.",
+    "lesson": "terraform-6"
   },
   {
     "id": 133,
@@ -2125,7 +2249,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 30,
-    "explanation": "Un module regroupe des ressources en un composant réutilisable (ex : module \"vpc\"). Le Terraform Registry en propose des centaines de prêts à l'emploi."
+    "explanation": "Un module regroupe des ressources en un composant réutilisable (ex : module \"vpc\"). Le Terraform Registry en propose des centaines de prêts à l'emploi.",
+    "lesson": "terraform-15"
   },
   {
     "id": 134,
@@ -2141,7 +2266,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 30,
-    "explanation": "'terraform state list' énumère les adresses des ressources du state (aws_instance.web, module.vpc.aws_subnet.main...). Point de départ des opérations chirurgicales (state mv, rm, show)."
+    "explanation": "'terraform state list' énumère les adresses des ressources du state (aws_instance.web, module.vpc.aws_subnet.main...). Point de départ des opérations chirurgicales (state mv, rm, show).",
+    "lesson": "terraform-5"
   },
   {
     "id": 135,
@@ -2157,7 +2283,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 35,
-    "explanation": "L'option -replace (qui remplace l'ancien 'terraform taint') marque la ressource pour destruction/recréation : utile pour une VM corrompue que le code déclare pourtant correctement."
+    "explanation": "L'option -replace (qui remplace l'ancien 'terraform taint') marque la ressource pour destruction/recréation : utile pour une VM corrompue que le code déclare pourtant correctement.",
+    "lesson": "terraform-22"
   },
   {
     "id": 136,
@@ -2173,7 +2300,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 35,
-    "explanation": "prevent_destroy = true protège les ressources critiques (base de données de prod !) : tout plan qui les détruirait échoue, y compris un destroy global. Garde-fou indispensable."
+    "explanation": "prevent_destroy = true protège les ressources critiques (base de données de prod !) : tout plan qui les détruirait échoue, y compris un destroy global. Garde-fou indispensable.",
+    "lesson": "terraform-27"
   },
   {
     "id": 137,
@@ -2189,7 +2317,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 20,
-    "explanation": "Le module 'ping' d'Ansible (rien à voir avec ICMP) vérifie la connexion SSH et la présence de Python : chaque hôte doit répondre 'pong'."
+    "explanation": "Le module 'ping' d'Ansible (rien à voir avec ICMP) vérifie la connexion SSH et la présence de Python : chaque hôte doit répondre 'pong'.",
+    "lesson": "ansible-3"
   },
   {
     "id": 138,
@@ -2205,7 +2334,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 20,
-    "explanation": "La section 'tasks' liste les tâches, chacune appelant un module (apt, copy, service...) avec ses paramètres."
+    "explanation": "La section 'tasks' liste les tâches, chacune appelant un module (apt, copy, service...) avec ses paramètres.",
+    "lesson": "ansible-4"
   },
   {
     "id": 139,
@@ -2221,7 +2351,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 25,
-    "explanation": "'become: yes' (avec become_method sudo par défaut) exécute la tâche avec élévation de privilèges — indispensable pour installer des paquets ou modifier /etc."
+    "explanation": "'become: yes' (avec become_method sudo par défaut) exécute la tâche avec élévation de privilèges — indispensable pour installer des paquets ou modifier /etc.",
+    "lesson": "ansible-24"
   },
   {
     "id": 140,
@@ -2237,7 +2368,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 25,
-    "explanation": "Au début d'un play, le module 'setup' collecte les facts : ansible_distribution, ansible_default_ipv4... Utilisables dans les conditions et templates (ex : when: ansible_os_family == 'Debian')."
+    "explanation": "Au début d'un play, le module 'setup' collecte les facts : ansible_distribution, ansible_default_ipv4... Utilisables dans les conditions et templates (ex : when: ansible_os_family == 'Debian').",
+    "lesson": "ansible-8"
   },
   {
     "id": 141,
@@ -2253,7 +2385,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 30,
-    "explanation": "Le module 'template' rend un fichier Jinja2 ({{ variable }}, boucles, conditions) avant de le déposer sur l'hôte. C'est LA méthode pour les fichiers de conf dynamiques."
+    "explanation": "Le module 'template' rend un fichier Jinja2 ({{ variable }}, boucles, conditions) avant de le déposer sur l'hôte. C'est LA méthode pour les fichiers de conf dynamiques.",
+    "lesson": "ansible-12"
   },
   {
     "id": 142,
@@ -2269,7 +2402,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 30,
-    "explanation": "'when:' conditionne l'exécution : when: ansible_os_family == 'RedHat' permet d'utiliser yum sur CentOS et apt sur Debian dans le même playbook."
+    "explanation": "'when:' conditionne l'exécution : when: ansible_os_family == 'RedHat' permet d'utiliser yum sur CentOS et apt sur Debian dans le même playbook.",
+    "lesson": "ansible-9"
   },
   {
     "id": 143,
@@ -2301,7 +2435,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 35,
-    "explanation": "'delegate_to: localhost' exécute la tâche depuis le contrôleur (ex : appeler l'API du load balancer pour retirer l'hôte du pool avant sa mise à jour), tout en gardant le contexte de l'hôte courant."
+    "explanation": "'delegate_to: localhost' exécute la tâche depuis le contrôleur (ex : appeler l'API du load balancer pour retirer l'hôte du pool avant sa mise à jour), tout en gardant le contexte de l'hôte courant.",
+    "lesson": "ansible-21"
   },
   {
     "id": 145,
@@ -2317,7 +2452,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 20,
-    "explanation": "CloudWatch centralise métriques (CPU, latence...), logs applicatifs et alarmes. CloudTrail, lui, audite les appels d'API du compte."
+    "explanation": "CloudWatch centralise métriques (CPU, latence...), logs applicatifs et alarmes. CloudTrail, lui, audite les appels d'API du compte.",
+    "lesson": "aws-30"
   },
   {
     "id": 146,
@@ -2333,7 +2469,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 20,
-    "explanation": "L'AWS CLI s'utilise avec la commande 'aws' : aws s3 ls, aws ec2 describe-instances... configurée via 'aws configure'."
+    "explanation": "L'AWS CLI s'utilise avec la commande 'aws' : aws s3 ls, aws ec2 describe-instances... configurée via 'aws configure'.",
+    "lesson": "aws-1"
   },
   {
     "id": 147,
@@ -2349,7 +2486,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 20,
-    "explanation": "eu-west-3 est la région de Paris (3 AZ). eu-west-1 est l'Irlande, eu-west-2 Londres. Le choix de la région impacte latence, prix et conformité RGPD."
+    "explanation": "eu-west-3 est la région de Paris (3 AZ). eu-west-1 est l'Irlande, eu-west-2 Londres. Le choix de la région impacte latence, prix et conformité RGPD.",
+    "lesson": "aws-1"
   },
   {
     "id": 148,
@@ -2381,7 +2519,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 25,
-    "explanation": "L'ELB distribue les requêtes sur les cibles saines de plusieurs AZ. L'ALB travaille en couche 7 (HTTP, routage par chemin/hôte), le NLB en couche 4 (TCP, très haut débit)."
+    "explanation": "L'ELB distribue les requêtes sur les cibles saines de plusieurs AZ. L'ALB travaille en couche 7 (HTTP, routage par chemin/hôte), le NLB en couche 4 (TCP, très haut débit).",
+    "lesson": "aws-31"
   },
   {
     "id": 150,
@@ -2397,7 +2536,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 25,
-    "explanation": "EBS (Elastic Block Store) est le « disque dur » réseau d'une instance EC2 : persistant indépendamment de l'instance, snapshotable, redimensionnable. EFS est le stockage fichier partagé."
+    "explanation": "EBS (Elastic Block Store) est le « disque dur » réseau d'une instance EC2 : persistant indépendamment de l'instance, snapshotable, redimensionnable. EFS est le stockage fichier partagé.",
+    "lesson": "aws-16"
   },
   {
     "id": 151,
@@ -2413,7 +2553,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 30,
-    "explanation": "Avec le versioning, un DELETE ne fait que poser un « delete marker » et un PUT crée une nouvelle version : protection efficace contre les erreurs et certains ransomwares."
+    "explanation": "Avec le versioning, un DELETE ne fait que poser un « delete marker » et un PUT crée une nouvelle version : protection efficace contre les erreurs et certains ransomwares.",
+    "lesson": "aws-8"
   },
   {
     "id": 152,
@@ -2429,7 +2570,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 30,
-    "explanation": "CloudFormation décrit l'infrastructure en templates et gère les déploiements en « stacks » avec rollback automatique. C'est l'équivalent AWS-natif de Terraform."
+    "explanation": "CloudFormation décrit l'infrastructure en templates et gère les déploiements en « stacks » avec rollback automatique. C'est l'équivalent AWS-natif de Terraform.",
+    "lesson": "aws-24"
   },
   {
     "id": 153,
@@ -2477,7 +2619,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 35,
-    "explanation": "La bucket policy est « resource-based » : attachée au bucket, elle peut accorder l'accès cross-account ou public. Les politiques IAM sont « identity-based ». L'accès résulte de l'évaluation des deux."
+    "explanation": "La bucket policy est « resource-based » : attachée au bucket, elle peut accorder l'accès cross-account ou public. Les politiques IAM sont « identity-based ». L'accès résulte de l'évaluation des deux.",
+    "lesson": "aws-27"
   },
   {
     "id": 156,
@@ -2509,7 +2652,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 20,
-    "explanation": "Le Dashboard (aussi appelé Supabase Studio) permet de gérer tables, auth, storage, SQL editor et logs. Studio est open-source et peut tourner en auto-hébergé."
+    "explanation": "Le Dashboard (aussi appelé Supabase Studio) permet de gérer tables, auth, storage, SQL editor et logs. Studio est open-source et peut tourner en auto-hébergé.",
+    "lesson": "supabase-1"
   },
   {
     "id": 158,
@@ -2525,7 +2669,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 20,
-    "explanation": "supabase.from('users').select() interroge la table via l'API REST (PostgREST). « Accessibles » car la RLS filtre ce que l'utilisateur a le droit de voir."
+    "explanation": "supabase.from('users').select() interroge la table via l'API REST (PostgREST). « Accessibles » car la RLS filtre ce que l'utilisateur a le droit de voir.",
+    "lesson": "supabase-13"
   },
   {
     "id": 159,
@@ -2541,7 +2686,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 25,
-    "explanation": "Après connexion, supabase.auth délivre un JWT signé contenant l'identité (sub = id utilisateur). Ce jeton accompagne chaque requête et alimente les politiques RLS."
+    "explanation": "Après connexion, supabase.auth délivre un JWT signé contenant l'identité (sub = id utilisateur). Ce jeton accompagne chaque requête et alimente les politiques RLS.",
+    "lesson": "supabase-16"
   },
   {
     "id": 160,
@@ -2557,7 +2703,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 25,
-    "explanation": "npm install @supabase/supabase-js : c'est le client officiel (createClient, from, auth, storage, realtime). Des clients existent aussi pour Python, Dart/Flutter, Swift..."
+    "explanation": "npm install @supabase/supabase-js : c'est le client officiel (createClient, from, auth, storage, realtime). Des clients existent aussi pour Python, Dart/Flutter, Swift...",
+    "lesson": "supabase-13"
   },
   {
     "id": 161,
@@ -2573,7 +2720,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 30,
-    "explanation": "Supabase est du vrai Postgres : CREATE FUNCTION / TRIGGER fonctionnent (ex : profil créé automatiquement à l'inscription). Les Database Webhooks appellent une URL sur INSERT/UPDATE/DELETE."
+    "explanation": "Supabase est du vrai Postgres : CREATE FUNCTION / TRIGGER fonctionnent (ex : profil créé automatiquement à l'inscription). Les Database Webhooks appellent une URL sur INSERT/UPDATE/DELETE.",
+    "lesson": "supabase-10"
   },
   {
     "id": 162,
@@ -2589,7 +2737,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 30,
-    "explanation": "La CLI génère des fichiers de migration SQL horodatés, versionnables dans Git et rejouables sur chaque environnement (local, staging, prod) : le workflow propre pour travailler en équipe."
+    "explanation": "La CLI génère des fichiers de migration SQL horodatés, versionnables dans Git et rejouables sur chaque environnement (local, staging, prod) : le workflow propre pour travailler en équipe.",
+    "lesson": "supabase-25"
   },
   {
     "id": 163,
@@ -2605,7 +2754,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 35,
-    "explanation": "auth.uid() lit le claim 'sub' du JWT de la requête. La policy classique : USING (auth.uid() = user_id) — chacun ne voit que ses propres lignes."
+    "explanation": "auth.uid() lit le claim 'sub' du JWT de la requête. La policy classique : USING (auth.uid() = user_id) — chacun ne voit que ses propres lignes.",
+    "lesson": "supabase-18"
   },
   {
     "id": 164,
@@ -2637,7 +2787,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 20,
-    "explanation": "'mkdir' (make directory) crée un dossier. Avec '-p', elle crée toute l'arborescence : mkdir -p projets/app/src."
+    "explanation": "'mkdir' (make directory) crée un dossier. Avec '-p', elle crée toute l'arborescence : mkdir -p projets/app/src.",
+    "lesson": "linux-4"
   },
   {
     "id": 166,
@@ -2653,7 +2804,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 20,
-    "explanation": "'cp' copie fichiers et dossiers ('-r' pour récursif). 'copy' est la commande Windows, pas Linux."
+    "explanation": "'cp' copie fichiers et dossiers ('-r' pour récursif). 'copy' est la commande Windows, pas Linux.",
+    "lesson": "linux-5"
   },
   {
     "id": 167,
@@ -2669,7 +2821,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 20,
-    "explanation": "'mv' fait les deux : mv fichier.txt /tmp/ le déplace, mv ancien.txt nouveau.txt le renomme."
+    "explanation": "'mv' fait les deux : mv fichier.txt /tmp/ le déplace, mv ancien.txt nouveau.txt le renomme.",
+    "lesson": "linux-5"
   },
   {
     "id": 168,
@@ -2685,7 +2838,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 25,
-    "explanation": "'grep' filtre les lignes qui matchent un motif (regex) : grep -r \"error\" /var/log/ cherche récursivement. Options utiles : -i (insensible à la casse), -n (numéros de ligne), -v (inverse)."
+    "explanation": "'grep' filtre les lignes qui matchent un motif (regex) : grep -r \"error\" /var/log/ cherche récursivement. Options utiles : -i (insensible à la casse), -n (numéros de ligne), -v (inverse).",
+    "lesson": "linux-8"
   },
   {
     "id": 169,
@@ -2701,7 +2855,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 25,
-    "explanation": "Le pipe enchaîne les commandes : ps aux | grep nginx | wc -l compte les processus nginx. C'est la philosophie Unix : de petits outils composables."
+    "explanation": "Le pipe enchaîne les commandes : ps aux | grep nginx | wc -l compte les processus nginx. C'est la philosophie Unix : de petits outils composables.",
+    "lesson": "linux-10"
   },
   {
     "id": 170,
@@ -2717,7 +2872,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 25,
-    "explanation": "echo \"ligne\" > fichier.txt remplace tout le contenu ; >> ajoute à la suite. Confondre les deux sur un fichier de conf peut coûter cher !"
+    "explanation": "echo \"ligne\" > fichier.txt remplace tout le contenu ; >> ajoute à la suite. Confondre les deux sur un fichier de conf peut coûter cher !",
+    "lesson": "linux-10"
   },
   {
     "id": 171,
@@ -2733,7 +2889,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 30,
-    "explanation": "'crontab -e' ouvre l'éditeur des tâches cron. Syntaxe : minute heure jour mois jour_semaine commande. Ex : 0 3 * * * /backup.sh lance une sauvegarde à 3h chaque nuit."
+    "explanation": "'crontab -e' ouvre l'éditeur des tâches cron. Syntaxe : minute heure jour mois jour_semaine commande. Ex : 0 3 * * * /backup.sh lance une sauvegarde à 3h chaque nuit.",
+    "lesson": "linux-20"
   },
   {
     "id": 172,
@@ -2749,7 +2906,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 30,
-    "explanation": "Quand vous tapez 'node', le shell parcourt les dossiers de $PATH dans l'ordre jusqu'à trouver l'exécutable. D'où le classique « command not found » quand un outil n'y est pas."
+    "explanation": "Quand vous tapez 'node', le shell parcourt les dossiers de $PATH dans l'ordre jusqu'à trouver l'exécutable. D'où le classique « command not found » quand un outil n'y est pas.",
+    "lesson": "linux-19"
   },
   {
     "id": 173,
@@ -2765,7 +2923,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 30,
-    "explanation": "'find' parcourt l'arborescence en temps réel avec de nombreux filtres (-name, -type, -size, -mtime) et peut agir sur les résultats (-exec, -delete)."
+    "explanation": "'find' parcourt l'arborescence en temps réel avec de nombreux filtres (-name, -type, -size, -mtime) et peut agir sur les résultats (-exec, -delete).",
+    "lesson": "linux-9"
   },
   {
     "id": 174,
@@ -2829,7 +2988,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 20,
-    "explanation": "'git clone' télécharge tout l'historique du dépôt et configure automatiquement le remote 'origin'."
+    "explanation": "'git clone' télécharge tout l'historique du dépôt et configure automatiquement le remote 'origin'.",
+    "lesson": "git-11"
   },
   {
     "id": 178,
@@ -2845,7 +3005,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 20,
-    "explanation": "'git add' prépare (stage) les changements. Le commit n'enregistrera que ce qui a été ajouté à cette zone d'index — ce qui permet de committer une partie seulement de son travail."
+    "explanation": "'git add' prépare (stage) les changements. Le commit n'enregistrera que ce qui a été ajouté à cette zone d'index — ce qui permet de committer une partie seulement de son travail.",
+    "lesson": "git-2"
   },
   {
     "id": 179,
@@ -2861,7 +3022,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 20,
-    "explanation": "'git commit' crée un instantané local avec un message. Il reste local tant qu'un 'git push' ne l'a pas envoyé au dépôt distant."
+    "explanation": "'git commit' crée un instantané local avec un message. Il reste local tant qu'un 'git push' ne l'a pas envoyé au dépôt distant.",
+    "lesson": "git-2"
   },
   {
     "id": 180,
@@ -2877,7 +3039,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 20,
-    "explanation": "'git push' publie vos commits locaux sur le remote (origin). L'inverse est 'git pull' qui rapatrie les commits des autres."
+    "explanation": "'git push' publie vos commits locaux sur le remote (origin). L'inverse est 'git pull' qui rapatrie les commits des autres.",
+    "lesson": "git-7"
   },
   {
     "id": 181,
@@ -2893,7 +3056,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 25,
-    "explanation": "'git checkout -b' (ou le plus récent 'git switch -c') crée la branche et s'y positionne en une seule commande."
+    "explanation": "'git checkout -b' (ou le plus récent 'git switch -c') crée la branche et s'y positionne en une seule commande.",
+    "lesson": "git-5"
   },
   {
     "id": 182,
@@ -2909,7 +3073,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 25,
-    "explanation": "'git pull' = fetch (télécharger les nouveautés) + merge (les fusionner dans la branche courante). Avec --rebase, la fusion est remplacée par un rebase."
+    "explanation": "'git pull' = fetch (télécharger les nouveautés) + merge (les fusionner dans la branche courante). Avec --rebase, la fusion est remplacée par un rebase.",
+    "lesson": "git-14"
   },
   {
     "id": 183,
@@ -2925,7 +3090,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 25,
-    "explanation": "'.gitignore' liste les motifs de fichiers à ne pas versionner : dépendances réinstallables, secrets, artefacts de build. Un fichier déjà suivi doit d'abord être retiré avec git rm --cached."
+    "explanation": "'.gitignore' liste les motifs de fichiers à ne pas versionner : dépendances réinstallables, secrets, artefacts de build. Un fichier déjà suivi doit d'abord être retiré avec git rm --cached.",
+    "lesson": "git-10"
   },
   {
     "id": 184,
@@ -2941,7 +3107,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 25,
-    "explanation": "'git status' est le tableau de bord : branche courante, avance/retard sur origin, fichiers modifiés, stagés ou non suivis. À consulter avant chaque commit."
+    "explanation": "'git status' est le tableau de bord : branche courante, avance/retard sur origin, fichiers modifiés, stagés ou non suivis. À consulter avant chaque commit.",
+    "lesson": "git-1"
   },
   {
     "id": 185,
@@ -2957,7 +3124,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 30,
-    "explanation": "Le merge préserve l'historique réel (avec un commit de fusion) ; le rebase réécrit les commits un par un sur la pointe de l'autre branche. Règle d'or : ne jamais rebaser des commits déjà poussés et partagés."
+    "explanation": "Le merge préserve l'historique réel (avec un commit de fusion) ; le rebase réécrit les commits un par un sur la pointe de l'autre branche. Règle d'or : ne jamais rebaser des commits déjà poussés et partagés.",
+    "lesson": "git-24"
   },
   {
     "id": 186,
@@ -2973,7 +3141,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 30,
-    "explanation": "'git stash' empile vos changements en cours (récupérables avec stash pop) : parfait pour changer de branche en urgence sans committer du travail inachevé."
+    "explanation": "'git stash' empile vos changements en cours (récupérables avec stash pop) : parfait pour changer de branche en urgence sans committer du travail inachevé.",
+    "lesson": "git-21"
   },
   {
     "id": 187,
@@ -2989,7 +3158,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 35,
-    "explanation": "'cherry-pick' rejoue un commit précis (nouveau SHA, même contenu) : typiquement pour reporter un correctif de main vers une branche de release sans tout fusionner."
+    "explanation": "'cherry-pick' rejoue un commit précis (nouveau SHA, même contenu) : typiquement pour reporter un correctif de main vers une branche de release sans tout fusionner.",
+    "lesson": "git-35"
   },
   {
     "id": 188,
@@ -3005,7 +3175,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 35,
-    "explanation": "Le reflog garde la trace de chaque position de HEAD pendant ~90 jours. On y retrouve le SHA « perdu » puis git reset --hard <sha> ou git branch rescue <sha>. Le filet de sécurité ultime de Git."
+    "explanation": "Le reflog garde la trace de chaque position de HEAD pendant ~90 jours. On y retrouve le SHA « perdu » puis git reset --hard <sha> ou git branch rescue <sha>. Le filet de sécurité ultime de Git.",
+    "lesson": "git-26"
   },
   {
     "id": 189,
@@ -3021,7 +3192,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 20,
-    "explanation": "Le Pod encapsule un ou plusieurs conteneurs qui partagent réseau et stockage. Kubernetes ne manipule jamais un conteneur directement, toujours des Pods."
+    "explanation": "Le Pod encapsule un ou plusieurs conteneurs qui partagent réseau et stockage. Kubernetes ne manipule jamais un conteneur directement, toujours des Pods.",
+    "lesson": "kubernetes-2"
   },
   {
     "id": 190,
@@ -3037,7 +3209,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 20,
-    "explanation": "'kubectl' est le CLI principal : kubectl get, apply, describe, logs, exec... kubeadm sert à installer un cluster, Helm à packager des applications."
+    "explanation": "'kubectl' est le CLI principal : kubectl get, apply, describe, logs, exec... kubeadm sert à installer un cluster, Helm à packager des applications.",
+    "lesson": "kubernetes-1"
   },
   {
     "id": 191,
@@ -3053,7 +3226,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 20,
-    "explanation": "Le Deployment déclare l'état désiré (image, replicas...) : Kubernetes maintient ce nombre de pods, les remplace s'ils tombent, et orchestre les rolling updates."
+    "explanation": "Le Deployment déclare l'état désiré (image, replicas...) : Kubernetes maintient ce nombre de pods, les remplace s'ils tombent, et orchestre les rolling updates.",
+    "lesson": "kubernetes-6"
   },
   {
     "id": 192,
@@ -3069,7 +3243,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 25,
-    "explanation": "Les pods sont éphémères et changent d'IP : le Service ClusterIP offre un point d'accès stable (IP + nom DNS interne) qui répartit le trafic vers les pods sélectionnés par labels."
+    "explanation": "Les pods sont éphémères et changent d'IP : le Service ClusterIP offre un point d'accès stable (IP + nom DNS interne) qui répartit le trafic vers les pods sélectionnés par labels.",
+    "lesson": "kubernetes-9"
   },
   {
     "id": 193,
@@ -3085,7 +3260,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 25,
-    "explanation": "Les namespaces partitionnent le cluster : dev/staging/prod ou par équipe, avec quotas et droits RBAC distincts. Les ressources par défaut vont dans le namespace 'default'."
+    "explanation": "Les namespaces partitionnent le cluster : dev/staging/prod ou par équipe, avec quotas et droits RBAC distincts. Les ressources par défaut vont dans le namespace 'default'.",
+    "lesson": "kubernetes-4"
   },
   {
     "id": 194,
@@ -3101,7 +3277,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 25,
-    "explanation": "'kubectl get pods' affiche les pods (statut, redémarrages, âge). Avec '-n monns' pour un autre namespace, '-A' pour tous, '-o wide' pour plus de détails."
+    "explanation": "'kubectl get pods' affiche les pods (statut, redémarrages, âge). Avec '-n monns' pour un autre namespace, '-A' pour tous, '-o wide' pour plus de détails.",
+    "lesson": "kubernetes-2"
   },
   {
     "id": 195,
@@ -3117,7 +3294,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 25,
-    "explanation": "Les deux injectent de la configuration (variables d'env, fichiers). Les Secrets sont encodés base64, soumis à un RBAC plus strict et chiffrables au repos dans etcd — mais pas chiffrés par défaut !"
+    "explanation": "Les deux injectent de la configuration (variables d'env, fichiers). Les Secrets sont encodés base64, soumis à un RBAC plus strict et chiffrables au repos dans etcd — mais pas chiffrés par défaut !",
+    "lesson": "kubernetes-14"
   },
   {
     "id": 196,
@@ -3133,7 +3311,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 30,
-    "explanation": "La liveness détecte un conteneur bloqué (→ restart). La readiness indique s'il peut recevoir du trafic (→ retrait temporaire du load balancing, sans redémarrage). Les confondre cause des boucles de restart."
+    "explanation": "La liveness détecte un conteneur bloqué (→ restart). La readiness indique s'il peut recevoir du trafic (→ retrait temporaire du load balancing, sans redémarrage). Les confondre cause des boucles de restart.",
+    "lesson": "kubernetes-16"
   },
   {
     "id": 197,
@@ -3149,7 +3328,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 30,
-    "explanation": "L'Ingress définit des règles L7 (app.exemple.com/api → service-api) appliquées par un Ingress Controller (nginx, traefik...). Il centralise aussi la terminaison TLS."
+    "explanation": "L'Ingress définit des règles L7 (app.exemple.com/api → service-api) appliquées par un Ingress Controller (nginx, traefik...). Il centralise aussi la terminaison TLS.",
+    "lesson": "kubernetes-27"
   },
   {
     "id": 198,
@@ -3165,7 +3345,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 30,
-    "explanation": "L'HPA scale le NOMBRE de pods (horizontal). Le VPA ajuste leurs ressources (vertical) et le Cluster Autoscaler ajoute des nœuds : trois niveaux complémentaires."
+    "explanation": "L'HPA scale le NOMBRE de pods (horizontal). Le VPA ajuste leurs ressources (vertical) et le Cluster Autoscaler ajoute des nœuds : trois niveaux complémentaires.",
+    "lesson": "kubernetes-28"
   },
   {
     "id": 199,
@@ -3181,7 +3362,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 35,
-    "explanation": "Kubernetes ne migre pas les pods « à chaud » : après le toleration timeout, les pods sont évincés et le Deployment en recrée de nouveaux ailleurs. D'où l'importance des réplicas multiples."
+    "explanation": "Kubernetes ne migre pas les pods « à chaud » : après le toleration timeout, les pods sont évincés et le Deployment en recrée de nouveaux ailleurs. D'où l'importance des réplicas multiples.",
+    "lesson": "kubernetes-8"
   },
   {
     "id": 200,
@@ -3197,7 +3379,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 35,
-    "explanation": "Le scheduler place le pod selon ses requests. Les limits plafonnent : CPU au-delà → throttling ; mémoire au-delà → OOMKill. Leur bon réglage définit aussi la classe QoS du pod."
+    "explanation": "Le scheduler place le pod selon ses requests. Les limits plafonnent : CPU au-delà → throttling ; mémoire au-delà → OOMKill. Leur bon réglage définit aussi la classe QoS du pod.",
+    "lesson": "kubernetes-17"
   },
   {
     "id": 201,
@@ -3213,7 +3396,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 20,
-    "explanation": "'git log' liste les commits du plus récent au plus ancien, avec l'auteur, la date et le message ; 'git log --oneline' en donne une version compacte. 'git history' n'existe pas, 'git status' montre l'état des fichiers et non l'historique, et 'git show' détaille un seul commit."
+    "explanation": "'git log' liste les commits du plus récent au plus ancien, avec l'auteur, la date et le message ; 'git log --oneline' en donne une version compacte. 'git history' n'existe pas, 'git status' montre l'état des fichiers et non l'historique, et 'git show' détaille un seul commit.",
+    "lesson": "git-4"
   },
   {
     "id": 202,
@@ -3229,7 +3413,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 20,
-    "explanation": "Sans argument, 'git diff' compare le répertoire de travail à l'index : ce qui a changé mais n'est pas encore passé par 'git add'. Pour voir ce qui est déjà indexé, donc ce qui partira au prochain commit, c'est 'git diff --staged'."
+    "explanation": "Sans argument, 'git diff' compare le répertoire de travail à l'index : ce qui a changé mais n'est pas encore passé par 'git add'. Pour voir ce qui est déjà indexé, donc ce qui partira au prochain commit, c'est 'git diff --staged'.",
+    "lesson": "git-3"
   },
   {
     "id": 203,
@@ -3245,7 +3430,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 25,
-    "explanation": "'git fetch' met à jour les références distantes ('origin/main'...) sans toucher à ta branche ni à tes fichiers : tu peux ensuite comparer avec 'git log main..origin/main' avant de fusionner. 'git pull' enchaîne fetch et fusion, il modifie donc ta branche ; 'git sync' n'existe pas dans Git."
+    "explanation": "'git fetch' met à jour les références distantes ('origin/main'...) sans toucher à ta branche ni à tes fichiers : tu peux ensuite comparer avec 'git log main..origin/main' avant de fusionner. 'git pull' enchaîne fetch et fusion, il modifie donc ta branche ; 'git sync' n'existe pas dans Git.",
+    "lesson": "git-14"
   },
   {
     "id": 204,
@@ -3261,7 +3447,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 25,
-    "explanation": "'git commit --amend' remplace le dernier commit (message et contenu indexé) par un nouveau. C'est sans risque tant que le commit n'a pas été poussé ; après un push, il faudrait forcer, ce qui réécrit l'historique partagé. 'git revert' ajouterait un commit d'annulation, et 'git reset --hard HEAD~1' supprimerait le commit avec tes modifications."
+    "explanation": "'git commit --amend' remplace le dernier commit (message et contenu indexé) par un nouveau. C'est sans risque tant que le commit n'a pas été poussé ; après un push, il faudrait forcer, ce qui réécrit l'historique partagé. 'git revert' ajouterait un commit d'annulation, et 'git reset --hard HEAD~1' supprimerait le commit avec tes modifications.",
+    "lesson": "git-20"
   },
   {
     "id": 205,
@@ -3277,7 +3464,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 30,
-    "explanation": "Les deux reculent la branche d'un commit. '--soft' garde les changements dans l'index, prêts à être recommités ; '--mixed' (le mode par défaut) les garde dans les fichiers mais les retire de l'index ; '--hard' efface aussi les fichiers. Avec '--hard', les modifications non commitées sont perdues pour de bon, seul le commit reste récupérable via 'git reflog'."
+    "explanation": "Les deux reculent la branche d'un commit. '--soft' garde les changements dans l'index, prêts à être recommités ; '--mixed' (le mode par défaut) les garde dans les fichiers mais les retire de l'index ; '--hard' efface aussi les fichiers. Avec '--hard', les modifications non commitées sont perdues pour de bon, seul le commit reste récupérable via 'git reflog'.",
+    "lesson": "git-26"
   },
   {
     "id": 206,
@@ -3293,7 +3481,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 30,
-    "explanation": "On indique un commit sans le bug ('git bisect good') et un commit avec ('git bisect bad') : Git se place au milieu de l'intervalle, tu testes, et la moitié des candidats est éliminée à chaque étape. Sur 1 000 commits, une dizaine d'étapes suffit. 'git bisect run <script>' automatise même les tests."
+    "explanation": "On indique un commit sans le bug ('git bisect good') et un commit avec ('git bisect bad') : Git se place au milieu de l'intervalle, tu testes, et la moitié des candidats est éliminée à chaque étape. Sur 1 000 commits, une dizaine d'étapes suffit. 'git bisect run <script>' automatise même les tests.",
+    "lesson": "git-27"
   },
   {
     "id": 207,
@@ -3309,7 +3498,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 35,
-    "explanation": "'--force' écrase la branche distante quoi qu'il arrive, au risque d'effacer le travail d'un collègue. '--force-with-lease' vérifie d'abord que la branche distante est restée là où tu l'avais vue à ton dernier fetch, et refuse sinon. Piège : un 'git fetch' juste avant le push met à jour cette référence et annule la protection."
+    "explanation": "'--force' écrase la branche distante quoi qu'il arrive, au risque d'effacer le travail d'un collègue. '--force-with-lease' vérifie d'abord que la branche distante est restée là où tu l'avais vue à ton dernier fetch, et refuse sinon. Piège : un 'git fetch' juste avant le push met à jour cette référence et annule la protection.",
+    "lesson": "git-24"
   },
   {
     "id": 208,
@@ -3325,7 +3515,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 35,
-    "explanation": "Un commit pointe vers un objet 'tree' qui décrit l'état complet du projet à cet instant, plus ses parents, l'auteur, le committer et le message. Les fichiers inchangés ne sont pas dupliqués : ils réutilisent les mêmes objets 'blob', identifiés par leur empreinte. Les diffs, eux, sont calculés à l'affichage."
+    "explanation": "Un commit pointe vers un objet 'tree' qui décrit l'état complet du projet à cet instant, plus ses parents, l'auteur, le committer et le message. Les fichiers inchangés ne sont pas dupliqués : ils réutilisent les mêmes objets 'blob', identifiés par leur empreinte. Les diffs, eux, sont calculés à l'affichage.",
+    "lesson": "git-28"
   },
   {
     "id": 209,
@@ -3341,7 +3532,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 20,
-    "explanation": "Les manifestes décrivent l'état souhaité (apiVersion, kind, metadata, spec) en YAML, puis s'appliquent avec 'kubectl apply -f'. L'API accepte aussi le JSON, dont le YAML est un sur-ensemble ; XML, INI et TOML ne sont pas utilisés."
+    "explanation": "Les manifestes décrivent l'état souhaité (apiVersion, kind, metadata, spec) en YAML, puis s'appliquent avec 'kubectl apply -f'. L'API accepte aussi le JSON, dont le YAML est un sur-ensemble ; XML, INI et TOML ne sont pas utilisés.",
+    "lesson": "kubernetes-3"
   },
   {
     "id": 210,
@@ -3357,7 +3549,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 20,
-    "explanation": "Le 'kubelet' est l'agent de chaque nœud : il reçoit les pods qui lui sont attribués et les fait tourner via le runtime de conteneurs (containerd, CRI-O...). Le 'kube-scheduler' choisit le nœud, 'etcd' stocke l'état du cluster, et 'kube-proxy' gère les règles réseau des Services."
+    "explanation": "Le 'kubelet' est l'agent de chaque nœud : il reçoit les pods qui lui sont attribués et les fait tourner via le runtime de conteneurs (containerd, CRI-O...). Le 'kube-scheduler' choisit le nœud, 'etcd' stocke l'état du cluster, et 'kube-proxy' gère les règles réseau des Services.",
+    "lesson": "kubernetes-2"
   },
   {
     "id": 211,
@@ -3373,7 +3566,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 20,
-    "explanation": "'kubectl logs <pod>' affiche la sortie du conteneur ; '-f' suit le flux en direct et '-c' choisit le conteneur si le pod en contient plusieurs. 'kubectl describe pod <pod>' montre plutôt l'état du pod et ses événements."
+    "explanation": "'kubectl logs <pod>' affiche la sortie du conteneur ; '-f' suit le flux en direct et '-c' choisit le conteneur si le pod en contient plusieurs. 'kubectl describe pod <pod>' montre plutôt l'état du pod et ses événements.",
+    "lesson": "kubernetes-18"
   },
   {
     "id": 212,
@@ -3389,7 +3583,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 25,
-    "explanation": "Un pod est éphémère : ses fichiers disparaissent avec lui. Le PVC est une demande (« 10 Gi en lecture-écriture ») que Kubernetes associe à un PersistentVolume, souvent créé à la volée par une StorageClass. Le pod monte le PVC sans savoir s'il s'agit d'un disque cloud, d'un partage NFS ou d'un disque local."
+    "explanation": "Un pod est éphémère : ses fichiers disparaissent avec lui. Le PVC est une demande (« 10 Gi en lecture-écriture ») que Kubernetes associe à un PersistentVolume, souvent créé à la volée par une StorageClass. Le pod monte le PVC sans savoir s'il s'agit d'un disque cloud, d'un partage NFS ou d'un disque local.",
+    "lesson": "kubernetes-15"
   },
   {
     "id": 213,
@@ -3405,7 +3600,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 25,
-    "explanation": "Un Service 'NodePort' ouvre le même port (entre 30000 et 32767 par défaut) sur tous les nœuds et redirige vers les pods. 'ClusterIP' reste interne au cluster, 'LoadBalancer' demande en plus un équilibreur au fournisseur cloud, et 'ExternalName' n'est qu'un alias DNS vers un nom externe."
+    "explanation": "Un Service 'NodePort' ouvre le même port (entre 30000 et 32767 par défaut) sur tous les nœuds et redirige vers les pods. 'ClusterIP' reste interne au cluster, 'LoadBalancer' demande en plus un équilibreur au fournisseur cloud, et 'ExternalName' n'est qu'un alias DNS vers un nom externe.",
+    "lesson": "kubernetes-11"
   },
   {
     "id": 214,
@@ -3421,7 +3617,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 30,
-    "explanation": "Un 'DaemonSet' place un exemplaire du pod sur chaque nœud (ou sur une sélection de nœuds) et l'ajoute automatiquement aux nouveaux nœuds : idéal pour Fluent Bit, node-exporter ou un agent de sécurité. Un Deployment fixe un nombre de réplicas sans se soucier de leur répartition, et un StatefulSet donne une identité stable à chaque pod."
+    "explanation": "Un 'DaemonSet' place un exemplaire du pod sur chaque nœud (ou sur une sélection de nœuds) et l'ajoute automatiquement aux nouveaux nœuds : idéal pour Fluent Bit, node-exporter ou un agent de sécurité. Un Deployment fixe un nombre de réplicas sans se soucier de leur répartition, et un StatefulSet donne une identité stable à chaque pod.",
+    "lesson": "kubernetes-25"
   },
   {
     "id": 215,
@@ -3437,7 +3634,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 35,
-    "explanation": "Un StatefulSet donne à chaque pod une identité durable : un nom ordonné ('db-0', 'db-1'), une entrée DNS stable via un Service headless et un PVC dédié qui le suit s'il est recréé. Les pods sont créés et arrêtés dans l'ordre. Un Deployment traite ses pods comme interchangeables, ce qui ne convient pas à une réplication primaire / secondaire."
+    "explanation": "Un StatefulSet donne à chaque pod une identité durable : un nom ordonné ('db-0', 'db-1'), une entrée DNS stable via un Service headless et un PVC dédié qui le suit s'il est recréé. Les pods sont créés et arrêtés dans l'ordre. Un Deployment traite ses pods comme interchangeables, ce qui ne convient pas à une réplication primaire / secondaire.",
+    "lesson": "kubernetes-24"
   },
   {
     "id": 216,
@@ -3453,7 +3651,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 35,
-    "explanation": "Le modèle réseau de Kubernetes est ouvert par défaut : tout pod peut joindre tout autre pod, quel que soit le namespace. Dès qu'une NetworkPolicy sélectionne un pod, seul le trafic qu'elle autorise lui parvient. Il faut un plugin réseau (CNI) qui les applique, comme Calico ou Cilium ; sinon, elles sont ignorées."
+    "explanation": "Le modèle réseau de Kubernetes est ouvert par défaut : tout pod peut joindre tout autre pod, quel que soit le namespace. Dès qu'une NetworkPolicy sélectionne un pod, seul le trafic qu'elle autorise lui parvient. Il faut un plugin réseau (CNI) qui les applique, comme Calico ou Cilium ; sinon, elles sont ignorées.",
+    "lesson": "kubernetes-23"
   },
   {
     "id": 217,
@@ -3469,7 +3668,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 35,
-    "explanation": "'switchport port-security' limite le nombre d'adresses MAC apprises sur le port ; en mode 'violation shutdown' (le mode par défaut), une adresse en trop fait passer le port en err-disabled. BPDU Guard réagit à la réception de BPDU (un switch branché), DHCP Snooping filtre les faux serveurs DHCP, et Storm Control limite les tempêtes de broadcast."
+    "explanation": "'switchport port-security' limite le nombre d'adresses MAC apprises sur le port ; en mode 'violation shutdown' (le mode par défaut), une adresse en trop fait passer le port en err-disabled. BPDU Guard réagit à la réception de BPDU (un switch branché), DHCP Snooping filtre les faux serveurs DHCP, et Storm Control limite les tempêtes de broadcast.",
+    "lesson": "cisco-25"
   },
   {
     "id": 218,
@@ -3485,7 +3685,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 35,
-    "explanation": "Un /26 découpe le dernier octet en blocs de 64 adresses (0, 64, 128, 192). Le réseau 10.20.30.64 couvre donc .64 à .127 : .64 est l'adresse réseau, .127 le broadcast, et les hôtes vont de .65 à .126, soit 62 adresses utilisables."
+    "explanation": "Un /26 découpe le dernier octet en blocs de 64 adresses (0, 64, 128, 192). Le réseau 10.20.30.64 couvre donc .64 à .127 : .64 est l'adresse réseau, .127 le broadcast, et les hôtes vont de .65 à .126, soit 62 adresses utilisables.",
+    "lesson": "reseau-4"
   },
   {
     "id": 219,
@@ -3501,7 +3702,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 20,
-    "explanation": "Prometheus fonctionne en « pull » : il interroge chaque cible à intervalle régulier. Les autres réponses décrivent un modèle « push », la lecture de journaux ou la capture réseau, que Prometheus ne fait pas."
+    "explanation": "Prometheus fonctionne en « pull » : il interroge chaque cible à intervalle régulier. Les autres réponses décrivent un modèle « push », la lecture de journaux ou la capture réseau, que Prometheus ne fait pas.",
+    "lesson": "monitoring-1"
   },
   {
     "id": 220,
@@ -3517,7 +3719,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 20,
-    "explanation": "node_exporter lit /proc et /sys. blackbox_exporter sonde des services de l'extérieur (HTTP, TCP), cAdvisor décrit les conteneurs et le pushgateway reçoit les métriques de tâches éphémères."
+    "explanation": "node_exporter lit /proc et /sys. blackbox_exporter sonde des services de l'extérieur (HTTP, TCP), cAdvisor décrit les conteneurs et le pushgateway reçoit les métriques de tâches éphémères.",
+    "lesson": "monitoring-5"
   },
   {
     "id": 221,
@@ -3533,7 +3736,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 20,
-    "explanation": "Prometheus enregistre 1 si le scrape a réussi et 0 sinon : `up == 0` est la base de l'alerte « cible injoignable »."
+    "explanation": "Prometheus enregistre 1 si le scrape a réussi et 0 sinon : `up == 0` est la base de l'alerte « cible injoignable ».",
+    "lesson": "monitoring-6"
   },
   {
     "id": 222,
@@ -3549,7 +3753,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 20,
-    "explanation": "Grafana interroge des sources de données comme Prometheus. Le stockage et la collecte sont faits par Prometheus, les notifications par Alertmanager."
+    "explanation": "Grafana interroge des sources de données comme Prometheus. Le stockage et la collecte sont faits par Prometheus, les notifications par Alertmanager.",
+    "lesson": "monitoring-22"
   },
   {
     "id": 223,
@@ -3565,7 +3770,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 20,
-    "explanation": "9100 est celui de node_exporter, 3000 celui de Grafana et 9093 celui d'Alertmanager."
+    "explanation": "9100 est celui de node_exporter, 3000 celui de Grafana et 9093 celui d'Alertmanager.",
+    "lesson": "monitoring-3"
   },
   {
     "id": 224,
@@ -3581,7 +3787,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 20,
-    "explanation": "Un counter cumule (requêtes, erreurs, octets) ; on le lit avec rate(). Une gauge monte et descend (mémoire, température). Un label n'est pas un type de métrique."
+    "explanation": "Un counter cumule (requêtes, erreurs, octets) ; on le lit avec rate(). Une gauge monte et descend (mémoire, température). Un label n'est pas un type de métrique.",
+    "lesson": "monitoring-2"
   },
   {
     "id": 225,
@@ -3597,7 +3804,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 25,
-    "explanation": "rate() divise l'augmentation sur la fenêtre par sa durée et corrige les remises à zéro. delta() sert aux jauges, sum() agrège des séries et avg_over_time() moyenne une jauge."
+    "explanation": "rate() divise l'augmentation sur la fenêtre par sa durée et corrige les remises à zéro. delta() sert aux jauges, sum() agrège des séries et avg_over_time() moyenne une jauge.",
+    "lesson": "monitoring-8"
   },
   {
     "id": 226,
@@ -3613,7 +3821,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 25,
-    "explanation": "rate() donne une vitesse par série, puis sum by (mode) additionne les cœurs en gardant le label mode : une valeur par mode (user, system, idle…)."
+    "explanation": "rate() donne une vitesse par série, puis sum by (mode) additionne les cœurs en gardant le label mode : une valeur par mode (user, system, idle…).",
+    "lesson": "monitoring-10"
   },
   {
     "id": 227,
@@ -3629,7 +3838,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 25,
-    "explanation": "Pendant ce délai l'alerte est « pending ». Cela évite les alertes sur de brèves fluctuations. La fréquence d'évaluation vient de evaluation_interval, la répétition de repeat_interval d'Alertmanager."
+    "explanation": "Pendant ce délai l'alerte est « pending ». Cela évite les alertes sur de brèves fluctuations. La fréquence d'évaluation vient de evaluation_interval, la répétition de repeat_interval d'Alertmanager.",
+    "lesson": "monitoring-19"
   },
   {
     "id": 228,
@@ -3645,7 +3855,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 25,
-    "explanation": "Prometheus évalue les règles et envoie les alertes à Alertmanager, qui les regroupe, les route vers le bon destinataire et gère silences et inhibitions."
+    "explanation": "Prometheus évalue les règles et envoie les alertes à Alertmanager, qui les regroupe, les route vers le bon destinataire et gère silences et inhibitions.",
+    "lesson": "monitoring-20"
   },
   {
     "id": 229,
@@ -3661,7 +3872,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 25,
-    "explanation": "Le rechargement se fait aussi en envoyant le signal SIGHUP. Sans l'une de ces actions, Prometheus garde l'ancienne configuration en mémoire."
+    "explanation": "Le rechargement se fait aussi en envoyant le signal SIGHUP. Sans l'une de ces actions, Prometheus garde l'ancienne configuration en mémoire.",
+    "lesson": "monitoring-15"
   },
   {
     "id": 230,
@@ -3677,7 +3889,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 25,
-    "explanation": "amtool check-config vérifie le fichier d'Alertmanager, pas celui de Prometheus. /-/healthy indique seulement que le processus répond."
+    "explanation": "amtool check-config vérifie le fichier d'Alertmanager, pas celui de Prometheus. /-/healthy indique seulement que le processus répond.",
+    "lesson": "monitoring-3"
   },
   {
     "id": 231,
@@ -3693,7 +3906,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 30,
-    "explanation": "Quelques requêtes très lentes pèsent peu dans la moyenne mais beaucoup dans le p99. Le percentile d'un histogramme n'est qu'une estimation, qui dépend des limites de buckets."
+    "explanation": "Quelques requêtes très lentes pèsent peu dans la moyenne mais beaucoup dans le p99. Le percentile d'un histogramme n'est qu'une estimation, qui dépend des limites de buckets.",
+    "lesson": "monitoring-12"
   },
   {
     "id": 232,
@@ -3709,7 +3923,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 30,
-    "explanation": "Chaque combinaison de labels est une série en mémoire et sur disque. L'identité fine se met dans les journaux, pas dans les labels de métriques."
+    "explanation": "Chaque combinaison de labels est une série en mémoire et sur disque. L'identité fine se met dans les journaux, pas dans les labels de métriques.",
+    "lesson": "monitoring-16"
   },
   {
     "id": 233,
@@ -3725,7 +3940,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 30,
-    "explanation": "relabel_configs agit avant le scrape sur les cibles ; metric_relabel_configs agit après sur les séries reçues, utile pour réduire la cardinalité."
+    "explanation": "relabel_configs agit avant le scrape sur les cibles ; metric_relabel_configs agit après sur les séries reçues, utile pour réduire la cardinalité.",
+    "lesson": "monitoring-17"
   },
   {
     "id": 234,
@@ -3741,7 +3957,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 30,
-    "explanation": "Si on additionne d'abord, la remise à zéro d'un seul compteur crée une baisse que rate() ne sait plus attribuer à un redémarrage."
+    "explanation": "Si on additionne d'abord, la remise à zéro d'un seul compteur crée une baisse que rate() ne sait plus attribuer à un redémarrage.",
+    "lesson": "monitoring-10"
   },
   {
     "id": 235,
@@ -3757,7 +3974,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 30,
-    "explanation": "Le fichier .prom reste en place si le script plante : la métrique garde sa dernière valeur. On surveille donc l'ancienneté de la date publiée."
+    "explanation": "Le fichier .prom reste en place si le script plante : la métrique garde sa dernière valeur. On surveille donc l'ancienneté de la date publiée.",
+    "lesson": "monitoring-14"
   },
   {
     "id": 236,
@@ -3773,7 +3991,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 30,
-    "explanation": "Les alertes identiques ont les mêmes labels : Alertmanager les fusionne. Chaque Prometheus a sa propre copie des données, sans réplication entre eux."
+    "explanation": "Les alertes identiques ont les mêmes labels : Alertmanager les fusionne. Chaque Prometheus a sa propre copie des données, sans réplication entre eux.",
+    "lesson": "monitoring-20"
   },
   {
     "id": 237,
@@ -3789,7 +4008,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 35,
-    "explanation": "predict_linear ajuste une droite sur la fenêtre et la prolonge de 4 heures (14400 s). Une fenêtre longue rend la tendance stable ; trop courte, elle est instable."
+    "explanation": "predict_linear ajuste une droite sur la fenêtre et la prolonge de 4 heures (14400 s). Une fenêtre longue rend la tendance stable ; trop courte, elle est instable.",
+    "lesson": "monitoring-9"
   },
   {
     "id": 238,
@@ -3805,7 +4025,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 35,
-    "explanation": "snake_case, préfixe d'application et unité de base au pluriel en suffixe (seconds, bytes). Les conversions se font à l'affichage. promtool check metrics repère les écarts."
+    "explanation": "snake_case, préfixe d'application et unité de base au pluriel en suffixe (seconds, bytes). Les conversions se font à l'affichage. promtool check metrics repère les écarts.",
+    "lesson": "monitoring-16"
   },
   {
     "id": 239,
@@ -3821,7 +4042,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 35,
-    "explanation": "Les labels internes comme __address__ ou __meta_* servent à construire les labels définitifs. On les copie dans un label normal pour les conserver."
+    "explanation": "Les labels internes comme __address__ ou __meta_* servent à construire les labels définitifs. On les copie dans un label normal pour les conserver.",
+    "lesson": "monitoring-17"
   },
   {
     "id": 240,
@@ -3837,7 +4059,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 35,
-    "explanation": "and est une intersection : le résultat contient les séries de gauche (avec leurs valeurs) dont l'instance existe aussi à droite."
+    "explanation": "and est une intersection : le résultat contient les séries de gauche (avec leurs valeurs) dont l'instance existe aussi à droite.",
+    "lesson": "monitoring-11"
   },
   {
     "id": 241,
@@ -3853,7 +4076,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 35,
-    "explanation": "Exemple : critical avec equal: [instance] masque les warning de la même instance, qui n'apportent rien de plus."
+    "explanation": "Exemple : critical avec equal: [instance] masque les warning de la même instance, qui n'apportent rien de plus.",
+    "lesson": "monitoring-21"
   },
   {
     "id": 242,
@@ -3869,6 +4093,7 @@
     ],
     "correctIndex": 3,
     "timeLimit": 35,
-    "explanation": "Si Alertmanager ou le réseau tombe, plus aucune alerte n'arrive et personne ne le sait. Un contrôle externe prévient quand le Watchdog cesse d'arriver."
+    "explanation": "Si Alertmanager ou le réseau tombe, plus aucune alerte n'arrive et personne ne le sait. Un contrôle externe prévient quand le Watchdog cesse d'arriver.",
+    "lesson": "monitoring-20"
   }
 ]

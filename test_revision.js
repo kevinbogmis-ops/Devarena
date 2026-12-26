@@ -50,6 +50,7 @@ async function run() {
     assert(status === 200 && json.correct === true, `Question ${q.id} : la bonne réponse est refusée`);
     assert(json.correctIndex === q.correctIndex && json.correctAnswerText === q.options[q.correctIndex], `Question ${q.id} : bonne réponse mal renvoyée`);
     assert(json.explanation === q.explanation, `Question ${q.id} : explication manquante`);
+    assert(json.lesson && (q.lesson ? json.lesson.link === q.lesson : json.lesson.link.startsWith('m/')), `Question ${q.id} : lien vers la leçon incorrect (${JSON.stringify(json.lesson)})`);
   }
   console.log(`2. ✓ Les ${bank.length} bonnes réponses sont acceptées, avec explication`);
 

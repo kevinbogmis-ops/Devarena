@@ -21,6 +21,13 @@ function formatInlineCode(text) {
     : part.replace(/« /g, '«\u00a0').replace(/ (?=[»:;?!](\s|[.,)]|$))/g, '\u00a0')).join('');
 }
 
+// Lien « revoir la leçon » d'une question ratée. `lesson` = { title, link } calculé par le serveur.
+function lessonLinkHtml(lesson, newTab) {
+  if (!lesson || !/^[\w/-]+$/.test(lesson.link)) return '';
+  const label = lesson.id ? 'Revoir la leçon' : 'Revoir le cours';
+  return `<a class="recap-lab-link" href="cours.html#${lesson.link}"${newTab ? ' target="_blank" rel="noopener"' : ''}>${icon('book-open')} ${label} : ${formatInlineCode(lesson.title)}</a>`;
+}
+
 // Explication d'une question en HTML sûr : les commandes citées entre apostrophes
 // ('docker ps') sont rendues en <code>. L'apostrophe ouvrante doit suivre un espace
 // ou un début de texte, pour ne pas confondre avec les élisions (« l'image », « C'est »).

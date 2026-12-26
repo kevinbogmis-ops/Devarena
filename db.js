@@ -26,8 +26,11 @@ async function initSchema() {
       options       JSONB NOT NULL,
       correct_index INTEGER NOT NULL CHECK (correct_index BETWEEN 0 AND 3),
       time_limit    INTEGER NOT NULL DEFAULT 20,
-      explanation   TEXT
+      explanation   TEXT,
+      lesson        TEXT
     );
+    -- Base créée avant l'ajout du lien vers les cours
+    ALTER TABLE questions ADD COLUMN IF NOT EXISTS lesson TEXT;
 
     CREATE TABLE IF NOT EXISTS games (
       id              SERIAL PRIMARY KEY,
@@ -61,8 +64,8 @@ async function seedQuestions(questions) {
     for (const q of questions) {
       await client.query(
         `INSERT INTO questions
-           (id, category, difficulty, question, code_snippet, options, correct_index, time_limit, explanation)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+           (id, category, difficulty, question, code_snippet, options, correct_index, time_limit, explanation, lesson)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
          ON CONFLICT (id) DO UPDATE SET
            category      = EXCLUDED.category,
            difficulty    = EXCLUDED.difficulty,
@@ -71,7 +74,8 @@ async function seedQuestions(questions) {
            options       = EXCLUDED.options,
            correct_index = EXCLUDED.correct_index,
            time_limit    = EXCLUDED.time_limit,
-           explanation   = EXCLUDED.explanation`,
+           explanation   = EXCLUDED.explanation,
+           lesson        = EXCLUDED.lesson`,
         [
           q.id,
           q.category,
@@ -81,7 +85,8 @@ async function seedQuestions(questions) {
           JSON.stringify(q.options),
           q.correctIndex,
           q.timeLimit || 20,
-          q.explanation || null
+          q.explanation || null,
+          q.lesson || null
         ]
       );
     }
@@ -100,7 +105,7 @@ async function seedQuestions(questions) {
 async function loadQuestions() {
   const res = await pool.query(
     `SELECT id, category, difficulty, question, code_snippet, options,
-            correct_index, time_limit, explanation
+            correct_index, time_limit, explanation, lesson
      FROM questions
      ORDER BY id`
   );
@@ -113,7 +118,8 @@ async function loadQuestions() {
     options: row.options,
     correctIndex: row.correct_index,
     timeLimit: row.time_limit,
-    explanation: row.explanation
+    explanation: row.explanation,
+    ...(row.lesson && { lesson: row.lesson })
   }));
 }
 

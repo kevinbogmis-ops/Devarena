@@ -107,6 +107,7 @@ async function run() {
     assert(m.yourAnswer === q.options[wrong(q)], `Erreur ${i + 1} : « ta réponse » incorrecte`);
     assert(m.correctAnswer === q.options[q.correctIndex], `Erreur ${i + 1} : bonne réponse incorrecte`);
     assert(m.explanation === q.explanation, `Erreur ${i + 1} : explication manquante`);
+    assert(m.lesson && m.lesson.title && (!q.lesson || m.lesson.link === q.lesson), `Erreur ${i + 1} : lien vers la leçon manquant`);
     assert(m.category === q.category && m.difficulty === q.difficulty, `Erreur ${i + 1} : catégorie/niveau manquants`);
   });
   console.log('4. ✓ Récapitulatif de Bob : 2 erreurs, avec sa réponse, la bonne réponse et l\'explication');

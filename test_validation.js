@@ -124,6 +124,11 @@ try {
 console.log('\n1ter. Vérification de courses.json...');
 try {
   const courses = JSON.parse(fs.readFileSync(path.join(__dirname, 'courses.json'), 'utf8'));
+  // Champ `lesson` d'une question : une leçon qui existe (lien « Revoir la leçon » après une erreur)
+  const knownLessons = new Set((courses.modules || []).flatMap(m => (m.lessons || []).map(l => l.id)));
+  JSON.parse(fs.readFileSync(path.join(__dirname, 'questions.json'), 'utf8')).forEach(q => {
+    if (q.lesson !== undefined && !knownLessons.has(q.lesson)) errors.push(`Question #${q.id} : leçon « ${q.lesson} » introuvable dans courses.json.`);
+  });
   const labIds = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, 'commands.json'), 'utf8')).map(l => l.id));
   const lessonIds = new Set();
   let nLessons = 0;

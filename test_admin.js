@@ -109,6 +109,8 @@ async function run() {
   const bad1 = await call('POST', '/api/admin/questions', { body: { ...validPayload, options: ['a', 'b', 'c'] } });
   const bad2 = await call('POST', '/api/admin/questions', { body: { ...validPayload, correctIndex: 7 } });
   const bad3 = await call('POST', '/api/admin/questions', { body: { ...validPayload, difficulty: 'Impossible' } });
+  const bad4 = await call('POST', '/api/admin/questions', { body: { ...validPayload, lesson: 'docker-999' } });
+  if (bad4.status !== 400) throw new Error('Leçon inconnue acceptée.');
   if (bad1.status !== 400 || bad2.status !== 400 || bad3.status !== 400) {
     throw new Error(`Payload invalide accepté (${bad1.status} / ${bad2.status} / ${bad3.status}).`);
   }

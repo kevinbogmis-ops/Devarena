@@ -4,6 +4,7 @@ const crypto = require('crypto');
 const db = require('./db');
 const store = require('./store');
 const commandLabs = require('./command-labs');
+const { lessonFor } = require('./courses');
 
 const allQuestions = store.questions;
 const allLabs = store.labs;
@@ -1249,7 +1250,8 @@ function endQuestionRound(pin) {
           ? player.lastWrongCommand
           : (playerAnswer ? currentQ.options[playerAnswer.answerIndex] : null),
         correctAnswer: isCommand ? currentQ.solution : currentQ.options[currentQ.correctIndex],
-        explanation: currentQ.explanation || null
+        explanation: currentQ.explanation || null,
+        lesson: lessonFor(currentQ)
       });
     }
 

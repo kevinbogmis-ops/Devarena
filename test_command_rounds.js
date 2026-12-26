@@ -148,7 +148,7 @@ async function run() {
   const cmdMistakes = recapBob.mistakes.filter(m => m.type === 'command');
   if (cmdMistakes.length !== 3) throw new Error(`Bob a raté 3 manches commande, le récap en contient ${cmdMistakes.length}.`);
   const m2 = recapBob.mistakes.find(m => m.question === q2.question);
-  if (!m2 || m2.yourAnswer !== `${wrongCommand} 7` || m2.correctAnswer !== lab2.solution || m2.questionId !== null || m2.labId !== lab2.id) {
+  if (!m2 || m2.yourAnswer !== `${wrongCommand} 7` || m2.correctAnswer !== lab2.solution || m2.questionId !== null || m2.labId !== lab2.id || !m2.lesson || !m2.lesson.id) {
     throw new Error(`Récap de la manche 2 incorrect : ${JSON.stringify(m2)}`);
   }
   const m3 = recapBob.mistakes.find(m => m.question !== q1.question && m.question !== q2.question);

@@ -2063,6 +2063,7 @@ body.infected {
   text-decoration: none;
 }
 .recap-lab-link:hover { text-decoration: underline; }
+.recap-links { display: flex; flex-wrap: wrap; gap: 0 20px; }
 
 /* Terminal et code : toujours en police mono */
 .lab-log, .lab-prompt, .lab-input, .lab-context, .recap-code, .command-input-row,
