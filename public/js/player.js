@@ -410,7 +410,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-// 1. Rejoindre la salle
+// 1. Rejoindre la salle (le formulaire ne recharge jamais la page ; la CSP interdit onsubmit="")
+document.getElementById('join-form')?.addEventListener('submit', e => e.preventDefault());
 if (btnJoin) {
   btnJoin.addEventListener('click', (e) => {
     e.preventDefault();
@@ -518,6 +519,7 @@ socket.on('game:question_started', (q) => {
 
   // Réinitialisation de l'état des jokers pour la nouvelle question
   hasAnsweredThisQuestion = false;
+  showAnsweredKey(null);
   const answeredTimer = document.getElementById('answered-timer');
   if (answeredTimer) answeredTimer.style.display = 'none';
   jokersUsedLocal = { defensive: false, offensive: false };
@@ -542,9 +544,9 @@ socket.on('game:question_started', (q) => {
   // Affichage de la question et des métadonnées (machine à écrire, sauf reconnexion)
   if (playerQuestionText) {
     if (window.fx && typeof q.remainingSec !== 'number' && !playerIsCommand) {
-      window.fx.typewriter(playerQuestionText, q.question, 550);
+      window.fx.typewriter(playerQuestionText, q.question.replace(/`/g, ''), 550, () => { playerQuestionText.innerHTML = formatInlineCode(q.question); });
     } else {
-      playerQuestionText.textContent = q.question;
+      playerQuestionText.innerHTML = formatInlineCode(q.question);
     }
   }
   if (playerCategoryBadge) {
@@ -691,6 +693,15 @@ socket.on('player:command_result', ({ correct, near, attemptsLeft, invalid }) =>
   }
 });
 
+// Écran « réponse envoyée » : rappelle la touche choisie (sinon une icône d'envoi)
+function showAnsweredKey(btn) {
+  const holder = document.getElementById('answered-key');
+  if (!holder) return;
+  if (!btn) { holder.innerHTML = icon('send', 32); return; }
+  const letter = btn.querySelector('.key-badge').textContent;
+  holder.innerHTML = `<span class="answered-cap key-${letter.toLowerCase()}"><span class="key-badge">${letter}</span></span>`;
+}
+
 // Clics sur les touches A, B, C, D
 playerButtons.forEach((btn, index) => {
   btn.addEventListener('click', () => {
@@ -707,7 +718,8 @@ playerButtons.forEach((btn, index) => {
       answerIndex: index
     });
 
-    // Passer à l'écran d'attente de validation
+    // Passer à l'écran d'attente, avec la touche choisie enfoncée
+    showAnsweredKey(btn);
     switchView('answered');
   });
 });
@@ -797,7 +809,10 @@ socket.on('game:game_over', ({ fullRanking }) => {
 
   const me = fullRanking.find(p => p.id === socket.id);
   if (me) {
-    if (finalRankBadge) finalRankBadge.textContent = `#${me.rank}`;
+    if (finalRankBadge) {
+      finalRankBadge.className = `podium-cap final-cap podium-cap-${Math.min(me.rank, 4)}`;
+      finalRankBadge.innerHTML = `<span class="podium-face">${me.rank}</span>`;
+    }
     if (finalScoreBadge) finalScoreBadge.textContent = `${me.score} pts (${me.accuracy}% de réussite)`;
     // Pluie de confettis pour le champion de l'arène
     if (me.rank === 1 && window.fx) {
@@ -835,7 +850,7 @@ socket.on('player:game_recap', ({ totalQuestions, mistakes }) => {
           <span class="badge badge-${escapeHtmlCommon((m.category || '').toLowerCase())}">${escapeHtmlCommon(m.category)}</span>
           ${m.difficulty ? `<span class="badge badge-devops">${escapeHtmlCommon(m.difficulty)}</span>` : ''}
         </div>
-        <div class="recap-question">${escapeHtmlCommon(m.question)}</div>
+        <div class="recap-question">${formatInlineCode(m.question)}</div>
         ${m.codeSnippet ? `<pre class="recap-code">${escapeHtmlCommon(m.codeSnippet)}</pre>` : ''}
         <div class="recap-answer recap-wrong">${m.yourAnswer !== null ? `${icon('x')} ${m.type === 'command' ? 'Ta commande' : 'Ta réponse'} : ${escapeHtmlCommon(m.yourAnswer)}` : (m.type === 'command' ? 'Pas de commande validée' : 'Pas de réponse à temps')}</div>
         <div class="recap-answer recap-right">${icon('check')} ${m.type === 'command' ? 'Commande attendue' : 'Bonne réponse'} : ${escapeHtmlCommon(m.correctAnswer)}</div>

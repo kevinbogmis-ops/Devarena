@@ -17,8 +17,9 @@ const pinDisplay = document.getElementById('room-pin-display');
 const playerCountBadge = document.getElementById('player-count-badge');
 const playerGrid = document.getElementById('player-lobby-grid');
 const startBtn = document.getElementById('btn-start-game');
-const questionCountSelect = document.getElementById('select-question-count');
-const commandCountSelect = document.getElementById('select-command-count');
+const inviteUrlText = document.getElementById('invite-url');
+const lobbyEmpty = document.getElementById('lobby-empty');
+const answerDeck = document.getElementById('answer-deck');
 const hostAnswerGrid = document.getElementById('host-answer-grid');
 const hostCommandBanner = document.getElementById('host-command-banner');
 const hostCommandHint = document.getElementById('host-command-hint');
@@ -42,6 +43,8 @@ const timerCircle = document.getElementById('host-timer-progress');
 const circumference = 2 * Math.PI * 28; // r=28 => ~175.92
 
 // Result View elements
+const resQuestion = document.getElementById('result-question');
+const resVotes = document.getElementById('result-votes');
 const resExplanation = document.getElementById('result-explanation');
 const resLeaderboardList = document.getElementById('result-leaderboard-list');
 const btnNextQuestion = document.getElementById('btn-next-question');
@@ -53,6 +56,89 @@ const btnRestart = document.getElementById('btn-restart-game');
 
 let currentRoomPin = null;
 let currentMaxTime = 20;
+
+// --- Animations ---
+// Le grand écran anime par défaut (mouvements courts qui montrent qui arrive, répond,
+// monte ou descend). Bouton « Animations » dans l'en-tête pour tout couper.
+const MOTION_KEY = 'devarena_host_motion';
+const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
+let motionOn = true;
+try { motionOn = localStorage.getItem(MOTION_KEY) !== 'off'; } catch (e) { /* stockage indisponible */ }
+
+function applyMotion() {
+  window.fx.setMotion(motionOn);
+  const btn = document.getElementById('motion-toggle-btn');
+  if (!btn) return;
+  btn.innerHTML = `${icon('activity')} Animations ${motionOn ? 'activées' : 'coupées'}`;
+  btn.setAttribute('aria-pressed', String(motionOn));
+}
+applyMotion();
+document.getElementById('motion-toggle-btn')?.addEventListener('click', () => {
+  motionOn = !motionOn;
+  try { localStorage.setItem(MOTION_KEY, motionOn ? 'on' : 'off'); } catch (e) { /* ignore */ }
+  applyMotion();
+});
+
+function animate(el, keyframes, options) {
+  if (!motionOn || !el || !el.animate) return;
+  el.animate(keyframes, { duration: 400, easing: EASE_OUT, fill: 'backwards', ...options });
+}
+
+// --- Touches des joueurs (salle d'attente et question en cours) ---
+let roomPlayers = [];
+let answeredNicknames = new Set();
+
+function playerCapHtml(p) {
+  const letter = (p.nickname.trim().charAt(0) || '?').toUpperCase();
+  return `<span class="cap" style="--h: ${avatarHue(p.avatarIndex)}">${escapeHtml(letter)}</span><span class="cap-name">${escapeHtml(p.nickname)}</span>`;
+}
+
+// Met à jour une rangée sans la redessiner : seules les touches qui changent bougent
+function renderCaps(container, players, onNew) {
+  if (!container) return;
+  const existing = new Map([...container.children].map(el => [el.dataset.nick, el]));
+  players.forEach(p => {
+    let el = existing.get(p.nickname);
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'cap-slot';
+      el.dataset.nick = p.nickname;
+      el.innerHTML = playerCapHtml(p);
+      container.appendChild(el);
+      if (onNew) onNew(el);
+    }
+    existing.delete(p.nickname);
+    el.classList.toggle('is-offline', p.connected === false);
+  });
+  existing.forEach(el => el.remove());
+  container.classList.toggle('is-dense', players.length > 18);
+}
+
+function renderAnswerDeck() {
+  renderCaps(answerDeck, roomPlayers);
+  if (!answerDeck) return;
+  [...answerDeck.children].forEach(el => {
+    el.classList.toggle('is-answered', answeredNicknames.has(el.dataset.nick));
+  });
+}
+
+const ARRIVE = [
+  { transform: 'translateY(-28px)', opacity: 0 },
+  { transform: 'translateY(6px)', opacity: 1, offset: 0.7 },
+  { transform: 'none', opacity: 1 }
+];
+
+function renderPin(pin) {
+  if (!pinDisplay) return;
+  pinDisplay.innerHTML = String(pin).split('').map(d => `<span class="cap cap-ivory">${escapeHtml(d)}</span>`).join('');
+  pinDisplay.setAttribute('aria-label', `Code PIN : ${String(pin).split('').join(' ')}`);
+  [...pinDisplay.children].forEach((el, i) => animate(el, ARRIVE, { delay: i * 60, duration: 360 }));
+}
+
+function selectedRadio(name, fallback) {
+  const checked = document.querySelector(`input[name="${name}"]:checked`);
+  return checked ? checked.value : fallback;
+}
 
 // --- Filtres catégories & niveaux ---
 const DIFFICULTY_ORDER = ['Débutant', 'Intermédiaire', 'Avancé', 'Expert'];
@@ -82,21 +168,29 @@ function countMatchingQuestions() { return countMatching(questionCatalog); }
 function updateFilterCount() {
   const total = countMatchingQuestions();
   if (filterCountDisplay) {
-    filterCountDisplay.textContent = `questions disponibles avec ce filtre : ${total} · labs commande : ${countMatching(labCatalog)}`;
-    filterCountDisplay.style.color = total === 0 ? 'var(--color-a)' : 'var(--text-secondary)';
+    filterCountDisplay.textContent = total === 0
+      ? 'Aucune question avec ce filtre'
+      : `${total} questions et ${countMatching(labCatalog)} labs disponibles`;
+    filterCountDisplay.classList.toggle('is-empty', total === 0);
   }
   if (startBtn) {
     startBtn.disabled = total === 0;
   }
 }
 
+function setChip(chip, on) {
+  chip.classList.toggle('active', on);
+  chip.setAttribute('aria-pressed', String(on));
+}
+
 // Crée une puce cliquable. selectionSet vide = « Tout » actif.
 function makeChip(label, count, selectionSet, allChipRef) {
-  const chip = document.createElement('span');
+  const chip = document.createElement('button');
+  chip.type = 'button';
   chip.className = 'filter-chip';
-  chip.innerHTML = techLogoHtml(label) + (count !== null
-    ? `${escapeHtml(label)}<span class="chip-count">(${count})</span>`
-    : escapeHtml(label));
+  chip.setAttribute('aria-pressed', 'false');
+  chip.innerHTML = techLogoHtml(label) + escapeHtml(label);
+  if (count !== null) chip.title = `${count} questions`;
 
   chip.addEventListener('click', () => {
     window.soundManager.playClick();
@@ -106,8 +200,8 @@ function makeChip(label, count, selectionSet, allChipRef) {
       selectionSet.add(label);
     }
     // Si tout est décoché, on revient au mode « Tout »
-    chip.classList.toggle('active', selectionSet.has(label));
-    if (allChipRef) allChipRef.classList.toggle('active', selectionSet.size === 0);
+    setChip(chip, selectionSet.has(label));
+    if (allChipRef) setChip(allChipRef, selectionSet.size === 0);
     updateFilterCount();
   });
 
@@ -119,16 +213,15 @@ function renderFilterChips() {
 
   // --- Catégories ---
   categoryChipsContainer.innerHTML = '';
-  const allCatChip = document.createElement('span');
-  allCatChip.className = 'filter-chip active';
+  const allCatChip = document.createElement('button');
+  allCatChip.type = 'button';
+  allCatChip.className = 'filter-chip';
+  setChip(allCatChip, true);
   allCatChip.textContent = 'Toutes';
   allCatChip.addEventListener('click', () => {
     window.soundManager.playClick();
     selectedCategories.clear();
-    allCatChip.classList.add('active');
-    categoryChipsContainer.querySelectorAll('.filter-chip').forEach(c => {
-      if (c !== allCatChip) c.classList.remove('active');
-    });
+    categoryChipsContainer.querySelectorAll('.filter-chip').forEach(c => setChip(c, c === allCatChip));
     updateFilterCount();
   });
   categoryChipsContainer.appendChild(allCatChip);
@@ -140,16 +233,15 @@ function renderFilterChips() {
 
   // --- Niveaux ---
   difficultyChipsContainer.innerHTML = '';
-  const allDiffChip = document.createElement('span');
-  allDiffChip.className = 'filter-chip active';
+  const allDiffChip = document.createElement('button');
+  allDiffChip.type = 'button';
+  allDiffChip.className = 'filter-chip';
+  setChip(allDiffChip, true);
   allDiffChip.textContent = 'Tous';
   allDiffChip.addEventListener('click', () => {
     window.soundManager.playClick();
     selectedDifficulties.clear();
-    allDiffChip.classList.add('active');
-    difficultyChipsContainer.querySelectorAll('.filter-chip').forEach(c => {
-      if (c !== allDiffChip) c.classList.remove('active');
-    });
+    difficultyChipsContainer.querySelectorAll('.filter-chip').forEach(c => setChip(c, c === allDiffChip));
     updateFilterCount();
   });
   difficultyChipsContainer.appendChild(allDiffChip);
@@ -166,9 +258,10 @@ function renderFilterChips() {
 }
 
 function switchView(viewName) {
+  document.body.dataset.view = viewName;
   Object.keys(views).forEach(k => {
     if (views[k]) {
-      views[k].style.display = (k === viewName) ? 'block' : 'none';
+      views[k].style.display = (k === viewName) ? '' : 'none';
     }
   });
 }
@@ -208,10 +301,11 @@ function renderLobbyQrCode(pin) {
       qrContainer.innerHTML = '';
       const baseUrl = getBaseInviteUrl();
       const inviteUrl = `${baseUrl}/player.html?pin=${pin}`;
+      if (inviteUrlText) inviteUrlText.textContent = `${baseUrl.replace(/^https?:\/\//, '')}/player.html`;
       new window.QRCode(qrContainer, {
         text: inviteUrl,
-        width: 150,
-        height: 150,
+        width: 176,
+        height: 176,
         colorDark: '#090d13',
         colorLight: '#ffffff'
       });
@@ -278,7 +372,7 @@ socket.on('host:room_created', ({ pin, hostToken, totalQuestionsAvailable, catal
   currentRoomPin = pin;
   currentHostToken = hostToken;
   saveHostSession(pin, hostToken);
-  if (pinDisplay) pinDisplay.textContent = pin;
+  renderPin(pin);
   console.log(`[Host] Salle prête avec le PIN ${pin} (${totalQuestionsAvailable} questions dispo)`);
 
   questionCatalog = catalog || {};
@@ -295,7 +389,7 @@ socket.on('host:room_created', ({ pin, hostToken, totalQuestionsAvailable, catal
 // est ensuite fixée par l'événement de jeu resynchronisé qui suit.
 socket.on('host:reconnected', ({ pin, catalog, labCatalog: labCat, state }) => {
   currentRoomPin = pin;
-  if (pinDisplay) pinDisplay.textContent = pin;
+  renderPin(pin);
   questionCatalog = catalog || {};
   labCatalog = labCat || {};
   renderFilterChips();
@@ -321,7 +415,7 @@ if (btnCopyInvite) {
       btnCopyInvite.innerHTML = `${icon('check')} Lien copié`;
       window.soundManager.playClick();
       setTimeout(() => {
-        btnCopyInvite.innerHTML = `${icon('copy')} Copier le lien direct avec PIN`;
+        btnCopyInvite.innerHTML = `${icon('copy')} Copier le lien d'invitation`;
       }, 2500);
     }).catch(() => {
       prompt('Copiez ce lien à partager aux joueurs :', inviteUrl);
@@ -341,29 +435,10 @@ socket.on('room:player_list_updated', ({ players, count, connectedCount }) => {
   connectedPlayersCount = nbConnected;
   if (playerCountBadge) playerCountBadge.textContent = `${nbConnected} joueur${nbConnected > 1 ? 's' : ''}`;
 
-  if (playerGrid) {
-    if (players.length === 0) {
-      playerGrid.innerHTML = `
-        <div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 40px;">
-          En attente de connexion des joueurs...<br>
-          <span style="font-size: 0.9rem;">Rendez-vous sur <strong>/player.html</strong> et entrez le code PIN ci-dessus.</span>
-        </div>
-      `;
-    } else {
-      playerGrid.innerHTML = players.map(p => {
-        const isOnline = p.connected !== false;
-        return `
-        <div class="leaderboard-item" style="animation: fadeIn 0.3s ease;${isOnline ? '' : ' opacity: 0.45;'}">
-          <div class="player-info">
-            ${avatarMarkup(p.avatarIndex, p.nickname)}
-            <span class="player-name">${escapeHtml(p.nickname)}</span>
-          </div>
-          <span class="badge ${isOnline ? 'badge-cisco' : 'badge-ansible'}">${isOnline ? 'Prêt' : 'Hors ligne'}</span>
-        </div>
-      `;
-      }).join('');
-    }
-  }
+  roomPlayers = players;
+  renderCaps(playerGrid, players, el => animate(el, ARRIVE));
+  if (lobbyEmpty) lobbyEmpty.style.display = players.length === 0 ? '' : 'none';
+  renderAnswerDeck();
 });
 
 // Gestion des messages d'erreurs du serveur
@@ -388,13 +463,12 @@ if (startBtn) {
     }
 
     startBtn.disabled = true;
-    startBtn.textContent = 'Initialisation de la session...';
+    startBtn.textContent = 'Lancement...';
 
-    const count = questionCountSelect ? questionCountSelect.value : 30;
     socket.emit('host:start_game', {
       pin: currentRoomPin,
-      questionCount: count,
-      commandCount: commandCountSelect ? commandCountSelect.value : 0,
+      questionCount: selectedRadio('question-count', 30),
+      commandCount: selectedRadio('command-count', 0),
       shuffle: true,
       categories: [...selectedCategories],
       difficulties: [...selectedDifficulties]
@@ -407,12 +481,15 @@ socket.on('game:starting', ({ totalQuestions, countdown }) => {
   switchView('countdown');
   const countDisplay = document.getElementById('starting-countdown-number');
   let currentSec = countdown;
+  const PRESS = [{ transform: 'none' }, { transform: 'translateY(14px)', offset: 0.3 }, { transform: 'none' }];
   if (countDisplay) countDisplay.textContent = currentSec;
+  animate(countDisplay, PRESS);
 
   const interval = setInterval(() => {
     currentSec--;
     if (currentSec > 0) {
       if (countDisplay) countDisplay.textContent = currentSec;
+      animate(countDisplay, PRESS);
       window.soundManager.playTick();
     } else {
       clearInterval(interval);
@@ -431,10 +508,9 @@ socket.on('game:question_started', (q) => {
     jokerEventFeed.style.display = 'none';
   }
 
-  // Réinitialiser les styles des boutons
-  hostAnswerButtons.forEach(btn => {
-    btn.classList.remove('correct-reveal', 'dimmed');
-  });
+  // Toutes les touches des joueurs se relèvent
+  answeredNicknames = new Set();
+  renderAnswerDeck();
 
   // Metas
   if (qProgressText) qProgressText.textContent = `Question ${q.questionNumber} / ${q.totalQuestions}`;
@@ -446,9 +522,9 @@ socket.on('game:question_started', (q) => {
   // Effet machine à écrire sur l'énoncé (sauté en cas de reconnexion en cours de question)
   if (qText) {
     if (window.fx && typeof q.remainingSec !== 'number') {
-      window.fx.typewriter(qText, q.question);
+      window.fx.typewriter(qText, q.question.replace(/`/g, ''), 700, () => { qText.innerHTML = formatInlineCode(q.question); });
     } else {
-      qText.textContent = q.question;
+      qText.innerHTML = formatInlineCode(q.question);
     }
   }
 
@@ -465,7 +541,7 @@ socket.on('game:question_started', (q) => {
   // Manche commande : pas d'options, la mission se joue au téléphone
   const isCommand = q.type === 'command';
   if (hostAnswerGrid) hostAnswerGrid.style.display = isCommand ? 'none' : '';
-  if (hostCommandBanner) hostCommandBanner.style.display = isCommand ? 'block' : 'none';
+  if (hostCommandBanner) hostCommandBanner.style.display = isCommand ? '' : 'none';
   if (hostCommandHint) hostCommandHint.textContent = '';
   hostCommandHintText = isCommand ? (q.hint || '') : '';
 
@@ -515,9 +591,14 @@ socket.on('game:timer_tick', ({ remainingSec }) => {
 });
 
 // Compteur de réponses reçues
-socket.on('host:player_answered_count', ({ answeredCount, totalPlayers }) => {
+socket.on('host:player_answered_count', ({ answeredCount, totalPlayers, answeredNicknames: nicknames }) => {
   if (answeredCounter) {
     answeredCounter.textContent = `${answeredCount} / ${totalPlayers} réponses`;
+  }
+  if (Array.isArray(nicknames)) {
+    if (nicknames.length > answeredNicknames.size) window.soundManager.playClick();
+    answeredNicknames = new Set(nicknames);
+    renderAnswerDeck();
   }
 });
 
@@ -528,57 +609,92 @@ socket.on('host:joker_event', ({ from, icon: jokerIcon, jokerName, target, refle
   if (!jokerEventFeed) return;
   jokerEventFeed.style.display = 'flex';
   const line = document.createElement('div');
-  line.style.animation = 'fadeIn 0.3s ease';
   line.innerHTML = `${icon(jokerIcon || 'swords')} <span>${escapeHtml(from)} lance ${escapeHtml(jokerName)}${target ? ` sur ${escapeHtml(target)}` : ''}${reflected ? ' (renvoyé par git revert)' : ''}</span>`;
   jokerEventFeed.appendChild(line);
+  // Les 2 derniers événements suffisent : le fil ne doit pas pousser les réponses
+  while (jokerEventFeed.children.length > 2) jokerEventFeed.firstChild.remove();
+  animate(line, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 250 });
   window.soundManager.playTick();
 });
 
 // 5. Fin du round & Révélation
-socket.on('game:round_ended', ({ type, correctIndex, correctAnswerText, solvedCount, explanation, leaderboard, isLastQuestion }) => {
+const LETTERS = ['A', 'B', 'C', 'D'];
+
+// Répartition des votes : la bonne réponse garde sa touche en couleur et prend une
+// barre verte, les autres s'éteignent
+function renderVotes({ options, optionStats, correctIndex, fullLeaderboard }) {
+  const votes = optionStats || [0, 0, 0, 0];
+  const total = Math.max(1, votes.reduce((a, b) => a + b, 0));
+  const silent = Math.max(0, (fullLeaderboard || []).length - votes.reduce((a, b) => a + b, 0));
+  resVotes.innerHTML = (options || []).map((text, i) => `
+    <div class="vote key-${LETTERS[i].toLowerCase()}${i === correctIndex ? ' is-correct' : ''}">
+      <span class="key-badge">${LETTERS[i]}</span>
+      <div class="vote-body">
+        <div class="vote-text">${escapeHtml(text)}${i === correctIndex ? `&nbsp;<span class="vote-check">${icon('check', 20)}<span class="sr-only">Bonne réponse</span></span>` : ''}</div>
+        <div class="vote-track"><div class="vote-bar" style="transform: scaleX(${votes[i] / total})"></div></div>
+      </div>
+      <span class="vote-count" title="${votes[i]} vote${votes[i] > 1 ? 's' : ''}">${votes[i]}</span>
+    </div>`).join('') + (silent > 0 ? `<p class="votes-silent">${silent} joueur${silent > 1 ? 's' : ''} sans réponse</p>` : '');
+  resVotes.querySelectorAll('.vote-bar').forEach((bar, i) => {
+    animate(bar, [{ transform: 'scaleX(0)' }, { transform: `scaleX(${votes[i] / total})` }], { duration: 700, delay: 150 });
+  });
+}
+
+function renderCommandResult({ correctAnswerText, solvedCount, fullLeaderboard }) {
+  const total = (fullLeaderboard || []).length;
+  resVotes.innerHTML = `
+    <div class="command-answer">
+      <span class="command-answer-label">Commande attendue</span>
+      <code><span class="command-prompt">$</span> ${escapeHtml(correctAnswerText || '')}</code>
+      <span class="command-answer-count">${solvedCount ? `${solvedCount} joueur${solvedCount > 1 ? 's' : ''} sur ${total} l'${solvedCount > 1 ? 'ont' : 'a'} trouvée` : "Personne ne l'a trouvée"}</span>
+    </div>`;
+}
+
+function rankMoveHtml(p) {
+  const delta = p.previousRank ? p.previousRank - p.rank : 0;
+  if (delta === 0) return '<span class="rank-move"></span>';
+  const up = delta > 0;
+  return `<span class="rank-move ${up ? 'is-up' : 'is-down'}">${icon(up ? 'chevron-up' : 'chevron-down', 18)}${Math.abs(delta)}<span class="sr-only"> place${Math.abs(delta) > 1 ? 's' : ''} ${up ? 'gagnée' : 'perdue'}${Math.abs(delta) > 1 ? 's' : ''}</span></span>`;
+}
+
+function renderRanking(leaderboard) {
+  resLeaderboardList.innerHTML = leaderboard.map(p => `
+    <div class="rank-row">
+      <span class="rank-badge top-${p.rank}">${p.rank}</span>
+      ${avatarMarkup(p.avatarIndex, p.nickname)}
+      <span class="player-name">${escapeHtml(p.nickname)}</span>
+      ${p.streak > 1 ? `<span class="streak" title="${p.streak} bonnes réponses de suite">${icon('flame', 16)} ${p.streak}</span>` : ''}
+      ${rankMoveHtml(p)}
+      <span class="points-gain">${p.lastPoints > 0 ? `+${p.lastPoints}` : ''}</span>
+      <span class="player-score">${p.score}</span>
+    </div>`).join('');
+
+  const rows = [...resLeaderboardList.children];
+  const step = rows.length > 1 ? rows[1].offsetTop - rows[0].offsetTop : 64;
+  leaderboard.forEach((p, i) => {
+    // Chaque ligne part de son ancienne place et glisse vers la nouvelle
+    const from = p.previousRank ? Math.min(p.previousRank, 6) - 1 : i;
+    animate(rows[i], [
+      { transform: `translateY(${(from - i) * step}px)`, opacity: from > 4 ? 0 : 1 },
+      { transform: 'none', opacity: 1 }
+    ], { duration: 700, delay: 900 });
+    if (p.lastPoints > 0) {
+      window.fx.countUp(rows[i].querySelector('.player-score'), p.score - p.lastPoints, p.score, { duration: 800 });
+    }
+  });
+}
+
+socket.on('game:round_ended', (round) => {
+  const { type, question, explanation, leaderboard, isLastQuestion } = round;
   switchView('result');
 
-  // Mettre en évidence la bonne réponse : lettre ET texte (les options ne sont plus à l'écran)
+  if (resQuestion) resQuestion.innerHTML = formatInlineCode(question);
+  if (resVotes) (type === 'command' ? renderCommandResult : renderVotes)(round);
   if (resExplanation) {
-    const answerLine = type === 'command'
-      ? `${icon('check')} Commande attendue : <code>${escapeHtml(correctAnswerText || '')}</code> <small>(${solvedCount || 0} réussite${solvedCount > 1 ? 's' : ''})</small>`
-      : `${icon('check')} Bonne réponse : [${['A', 'B', 'C', 'D'][correctIndex]}] ${escapeHtml(correctAnswerText || '')}`;
-    resExplanation.innerHTML = `
-      <div style="margin-bottom: 8px; font-size: 1.15rem; line-height: 1.4;">
-        <strong class="answer-line">${answerLine}</strong>
-      </div>
-      <div class="explanation-text explanation-host">${formatExplanationHtml(explanation)}</div>
-    `;
+    resExplanation.innerHTML = explanation
+      ? `<div class="explanation-text explanation-host">${formatExplanationHtml(explanation)}</div>` : '';
   }
-
-  // Rendu du Leaderboard Top 5 : entrée en cascade + scores qui comptent
-  if (resLeaderboardList) {
-    resLeaderboardList.innerHTML = leaderboard.map((p, idx) => `
-      <div class="leaderboard-item">
-        <div class="player-info">
-          <span class="rank-badge top-${idx + 1}">${idx + 1}</span>
-          ${avatarMarkup(p.avatarIndex, p.nickname)}
-          <span class="player-name">${escapeHtml(p.nickname)}</span>
-          ${p.streak > 1 ? `<span class="streak">${icon('flame', 14)} ${p.streak}</span>` : ''}
-        </div>
-        <div style="text-align: right;">
-          <div class="player-score" data-score="${p.score}" data-gained="${p.lastPoints || 0}">${p.score} pts</div>
-          ${p.lastPoints > 0 ? `<small class="points-gain">+${p.lastPoints}</small>` : ''}
-        </div>
-      </div>
-    `).join('');
-
-    if (window.fx) {
-      window.fx.staggerList(resLeaderboardList, 90);
-      resLeaderboardList.querySelectorAll('.player-score').forEach(el => {
-        const score = parseInt(el.dataset.score, 10);
-        const gained = parseInt(el.dataset.gained, 10);
-        if (gained > 0) {
-          window.fx.countUp(el, score - gained, score, { suffix: ' pts', duration: 1100 });
-        }
-      });
-    }
-  }
+  if (resLeaderboardList) renderRanking(leaderboard);
 
   // Bouton suivant
   if (btnNextQuestion) {
@@ -640,48 +756,25 @@ socket.on('game:game_over', ({ podium, fullRanking }) => {
   switchView('podium');
 
   if (podiumContainer) {
-    const first = podium[0];
-    const second = podium[1];
-    const third = podium[2];
-
-    podiumContainer.innerHTML = `
-      ${second ? `
-        <div class="podium-step">
-          <div class="podium-player">
-            <div class="podium-avatar">${avatarMarkup(second.avatarIndex, second.nickname, true)}</div>
-            <div class="podium-name">${escapeHtml(second.nickname)}</div>
-            <div class="podium-score">${second.score} pts</div>
-          </div>
-          <div class="podium-block step-2">2</div>
-        </div>
-      ` : ''}
-      ${first ? `
-        <div class="podium-step">
-          <div class="podium-player">
-            <div class="podium-avatar">${avatarMarkup(first.avatarIndex, first.nickname, true)}</div>
-            <div class="podium-name">${escapeHtml(first.nickname)}</div>
-            <div class="podium-score">${first.score} pts</div>
-          </div>
-          <div class="podium-block step-1">1</div>
-        </div>
-      ` : ''}
-      ${third ? `
-        <div class="podium-step">
-          <div class="podium-player">
-            <div class="podium-avatar">${avatarMarkup(third.avatarIndex, third.nickname, true)}</div>
-            <div class="podium-name">${escapeHtml(third.nickname)}</div>
-            <div class="podium-score">${third.score} pts</div>
-          </div>
-          <div class="podium-block step-3">3</div>
-        </div>
-      ` : ''}
-    `;
+    // Ordre à l'écran : 2e, 1er, 3e. Révélation : 3e, 2e, puis 1er.
+    podiumContainer.innerHTML = [podium[1], podium[0], podium[2]].filter(Boolean).map(p => `
+      <div class="podium-step" data-rank="${p.rank}">
+        ${avatarMarkup(p.avatarIndex, p.nickname, true)}
+        <div class="podium-name">${escapeHtml(p.nickname)}</div>
+        <div class="podium-score">${p.score} pts</div>
+        <div class="podium-cap podium-cap-${p.rank}"><span class="podium-face">${p.rank}</span></div>
+      </div>`).join('');
+    const REVEAL_DELAY = { 3: 300, 2: 1200, 1: 2300 };
+    podiumContainer.querySelectorAll('.podium-step').forEach(step => {
+      animate(step, [
+        { transform: 'translateY(140px)', opacity: 0 },
+        { transform: 'none', opacity: 1 }
+      ], { duration: 700, delay: REVEAL_DELAY[step.dataset.rank] });
+    });
   }
 
-  // Confettis quand la 1re place se dévoile (cascade CSS : ~1.55s + montée)
-  if (window.fx) {
-    setTimeout(() => window.fx.confetti({ durationMs: 4500 }), 1600);
-  }
+  // Confettis quand la 1re place se dévoile
+  setTimeout(() => window.fx.confetti({ durationMs: 4500 }), motionOn ? 2600 : 0);
 
   // Tableau complet des scores
   if (finalLeaderboardList) {
@@ -698,8 +791,7 @@ socket.on('game:game_over', ({ podium, fullRanking }) => {
         </div>
       </div>
     `).join('');
-    if (window.fx) window.fx.staggerList(finalLeaderboardList, 60);
-  }
+      }
 
   window.soundManager.stopMusic();
   window.soundManager.playVictory();

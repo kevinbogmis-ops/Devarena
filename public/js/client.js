@@ -13,6 +13,11 @@ function escapeHtmlCommon(str) {
     .replace(/'/g, '&#039;');
 }
 
+// Texte sûr, avec les `extraits` entre accents graves rendus en <code>
+function formatInlineCode(text) {
+  return escapeHtmlCommon(text).replace(/`([^`]+)`/g, '<code>$1</code>');
+}
+
 // Explication d'une question en HTML sûr : les commandes citées entre apostrophes
 // ('docker ps') sont rendues en <code>. L'apostrophe ouvrante doit suivre un espace
 // ou un début de texte, pour ne pas confondre avec les élisions (« l'image », « C'est »).
@@ -26,10 +31,10 @@ function formatExplanationHtml(text) {
   EXPLANATION_QUOTE_RE.lastIndex = 0;
   while ((match = EXPLANATION_QUOTE_RE.exec(raw)) !== null) {
     const quoteStart = match.index + match[1].length;
-    html += escapeHtmlCommon(raw.slice(last, quoteStart)) + `<code>${escapeHtmlCommon(match[2])}</code>`;
+    html += formatInlineCode(raw.slice(last, quoteStart)) + `<code>${escapeHtmlCommon(match[2])}</code>`;
     last = quoteStart + match[2].length + 2;
   }
-  return html + escapeHtmlCommon(raw.slice(last));
+  return html + formatInlineCode(raw.slice(last));
 }
 
 // Progression du mode révision, partagée entre revision.html et la fin de partie

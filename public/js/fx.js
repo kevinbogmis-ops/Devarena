@@ -7,13 +7,16 @@
 (function () {
   'use strict';
 
-  const reducedMotion = window.matchMedia &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Suit le réglage du système ; une page avec son propre bouton « Animations »
+  // (écran hôte) peut trancher avec fx.setMotion().
+  let reducedMotion = !!(window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   // --- Effet machine à écrire (annule proprement l'effet précédent du même élément) ---
   const typewriterTimers = new WeakMap();
 
-  function typewriter(el, text, totalMs = 700) {
+  // onDone : mise en forme finale (ex. commandes en <code>), appelée une fois le texte complet
+  function typewriter(el, text, totalMs = 700, onDone = null) {
     if (!el) return;
     const prev = typewriterTimers.get(el);
     if (prev) clearInterval(prev);
@@ -21,6 +24,7 @@
     if (reducedMotion || !text) {
       el.textContent = text || '';
       el.classList.remove('typing');
+      if (onDone) onDone();
       return;
     }
 
@@ -34,6 +38,7 @@
       if (i >= text.length) {
         clearInterval(interval);
         typewriterTimers.delete(el);
+        if (onDone) onDone();
         // Le curseur clignote encore un instant puis disparaît
         setTimeout(() => el.classList.remove('typing'), 900);
       }
@@ -134,5 +139,9 @@
     requestAnimationFrame(frame);
   }
 
-  window.fx = { typewriter, countUp, staggerList, confetti, reducedMotion };
+  window.fx = {
+    typewriter, countUp, staggerList, confetti,
+    get reducedMotion() { return reducedMotion; },
+    setMotion(on) { reducedMotion = !on; }
+  };
 })();

@@ -29,7 +29,7 @@
 
         <div id="player-join-error" class="host-error join-error" style="display: none;"></div>
 
-        <form id="join-form" onsubmit="return false;">
+        <form id="join-form">
 
           <div class="input-group">
             <label class="input-label" for="player-pin-input">
@@ -38,7 +38,7 @@
             <input
               type="text"
               id="player-pin-input"
-              class="input-field"
+              class="input-field input-pin"
               placeholder="849201"
               maxlength="6"
               pattern="[0-9]*"
@@ -90,7 +90,7 @@
       <div id="arsenal-guide" class="arsenal-guide"></div>
 
       <p id="waiting-status-text" class="waiting-status">
-        Regarde l'écran du maître du jeu : la partie va bientôt démarrer.
+        Regarde le grand écran : ta touche vient d'y apparaître.
       </p>
     </div>
 
@@ -184,7 +184,7 @@
   <section id="view-player-answered" class="player-mobile-view centered-view" style="display: none;">
 
     <div class="terminal-window waiting-card">
-      <div class="answered-icon"><i data-icon="send" data-size="32"></i></div>
+      <div id="answered-key" class="answered-icon"><i data-icon="send" data-size="32"></i></div>
       <h3 class="answered-title">Réponse envoyée</h3>
       <p id="answered-status-msg" class="waiting-status">
         Réponse verrouillée. En attente de la fin du compte à rebours...

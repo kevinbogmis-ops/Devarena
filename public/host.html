@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b0d14'/%3E%3Cpath d='M30 34l20 16-20 16M56 68h16' fill='none' stroke='%235ad1c0' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 </head>
-<body>
+<body class="host-page">
   <header class="app-header">
     <a href="index.html" class="logo-link">
       <i data-icon="terminal" data-size="20" class="logo-mark"></i>
@@ -15,160 +15,132 @@
       <span class="logo-tag">Console hôte</span>
     </a>
     <div>
+      <button id="motion-toggle-btn" class="btn-sound-toggle" type="button"></button>
       <button id="sound-toggle-btn" class="btn-sound-toggle"></button>
     </div>
   </header>
 
-  <main class="container host-main">
+  <main class="host-main">
 
     <!-- ==================== VUE 1 : SALLE D'ATTENTE ==================== -->
-    <section id="view-lobby" class="terminal-window">
-      <div class="terminal-header">
-        <div class="terminal-dots">
-          <span class="dot dot-red"></span>
-          <span class="dot dot-yellow"></span>
-          <span class="dot dot-green"></span>
-        </div>
-        <span class="terminal-title">devarena-server --listen-lobby</span>
-        <div class="terminal-status">
-          <span class="pulse"></span>
-          <span id="player-count-badge">0 joueur</span>
-        </div>
-      </div>
+    <section id="view-lobby" class="lobby">
 
-      <div class="lobby-body">
-
+      <div class="lobby-stage">
         <!-- Bannière d'alerte / erreur -->
-        <div id="host-error-banner" class="host-error" style="display: none;"></div>
+        <div id="host-error-banner" class="host-error" role="alert" style="display: none;"></div>
 
-        <!-- Code PIN et QR code d'invitation -->
-        <div class="lobby-join">
-          <div class="pin-card">
-            <div class="pin-label">Rejoindre sur navigateur</div>
-            <div class="pin-url">/player.html</div>
-            <div class="pin-label">Code PIN de l'arène</div>
-            <div id="room-pin-display" class="pin-code">------</div>
-            <button id="btn-copy-invite" class="btn btn-secondary btn-sm">
-              <i data-icon="copy"></i> Copier le lien direct avec PIN
+        <!-- Invitation : adresse, PIN en touches de clavier, QR code -->
+        <div class="invite">
+          <div class="invite-main">
+            <p class="invite-line">Ouvre <strong id="invite-url">/player.html</strong> et tape ce code</p>
+            <div id="room-pin-display" class="pin-caps" role="img" aria-label="Code PIN en cours de création"></div>
+            <button id="btn-copy-invite" class="btn btn-secondary btn-sm" type="button">
+              <i data-icon="copy"></i> Copier le lien d'invitation
             </button>
           </div>
-
-          <div class="qr-card">
-            <div class="pin-label">Scanner pour rejoindre</div>
+          <div class="invite-qr">
             <div id="lobby-qrcode" class="qr-box">
               <div class="qr-placeholder">Génération du QR...</div>
             </div>
-
-            <!-- URL publique personnalisée (tunnel Cloudflare) -->
-            <div class="qr-url">
-              <input
-                type="url"
-                id="custom-public-url"
-                class="input-field"
-                placeholder="https://xxx.trycloudflare.com"
-                title="Colle ton lien Cloudflare ici si tu ouvres l'écran hôte en localhost"
-              >
-              <div class="qr-url-hint">URL du tunnel Cloudflare (optionnelle)</div>
-            </div>
+            <span class="invite-qr-label">Ou scanne avec ton téléphone</span>
           </div>
         </div>
 
-        <!-- Filtres de sélection des questions -->
-        <div class="filter-panel">
+        <!-- Joueurs connectés : une touche chacun -->
+        <div class="lobby-players">
+          <div class="lobby-players-head">
+            <h2 class="section-title">Joueurs</h2>
+            <span id="player-count-badge" class="lobby-count">0 joueur</span>
+          </div>
+          <div id="player-lobby-grid" class="cap-row"></div>
+          <p id="lobby-empty" class="lobby-empty">La première touche s'enfonce dès qu'un joueur entre le code</p>
+        </div>
+      </div>
+
+      <!-- Réglages de la partie -->
+      <aside class="lobby-settings" aria-label="Réglages de la partie">
+        <div class="setting">
           <div class="field-label">Catégories</div>
           <div id="category-filter-chips" class="filter-chips">
             <span class="muted-text">Chargement du catalogue...</span>
           </div>
+        </div>
 
-          <div class="field-label field-label-spaced">Niveau de difficulté</div>
+        <div class="setting">
+          <div class="field-label">Niveau</div>
           <div id="difficulty-filter-chips" class="filter-chips"></div>
+        </div>
 
-          <div id="filter-question-count" class="filter-count">
-            questions disponibles : ...
+        <fieldset class="setting">
+          <legend class="field-label">Nombre de questions</legend>
+          <div class="segmented" id="question-count-group">
+            <label><input type="radio" name="question-count" value="5"><span>5</span></label>
+            <label><input type="radio" name="question-count" value="10"><span>10</span></label>
+            <label><input type="radio" name="question-count" value="20"><span>20</span></label>
+            <label><input type="radio" name="question-count" value="30" checked><span>30</span></label>
+            <label><input type="radio" name="question-count" value="50"><span>50</span></label>
           </div>
-        </div>
+        </fieldset>
 
-        <!-- Options de partie -->
-        <div class="game-options">
-          <label class="option-field">
-            Nombre de questions
-            <select id="select-question-count" class="input-field select-compact">
-              <option value="5">5 questions (flash)</option>
-              <option value="10">10 questions (standard)</option>
-              <option value="20">20 questions (intense)</option>
-              <option value="30" selected>30 questions (grand chelem)</option>
-              <option value="50">50 questions (marathon)</option>
-            </select>
-          </label>
-          <label class="option-field" title="Des missions « tape la commande » mélangées aux questions : les joueurs saisissent la commande sur leur téléphone">
-            Manches commande
-            <select id="select-command-count" class="input-field select-compact">
-              <option value="0" selected>Aucune (quiz seul)</option>
-              <option value="2">2 manches</option>
-              <option value="5">5 manches</option>
-              <option value="10">10 manches</option>
-            </select>
-          </label>
-        </div>
-
-        <button id="btn-start-game" class="btn btn-primary btn-lg">Lancer la partie</button>
-
-        <!-- Joueurs connectés -->
-        <div class="lobby-players">
-          <div class="field-label">Joueurs connectés</div>
-          <div id="player-lobby-grid" class="player-lobby-grid">
-            <!-- Rempli dynamiquement -->
+        <fieldset class="setting" title="Des missions « tape la commande » mélangées aux questions : les joueurs saisissent la commande sur leur téléphone">
+          <legend class="field-label">Dont manches commande</legend>
+          <div class="segmented" id="command-count-group">
+            <label><input type="radio" name="command-count" value="0" checked><span>0</span></label>
+            <label><input type="radio" name="command-count" value="2"><span>2</span></label>
+            <label><input type="radio" name="command-count" value="5"><span>5</span></label>
+            <label><input type="radio" name="command-count" value="10"><span>10</span></label>
           </div>
-        </div>
+        </fieldset>
 
-      </div>
+        <!-- URL publique personnalisée (tunnel Cloudflare) -->
+        <details class="setting tunnel">
+          <summary>Jouer à distance (tunnel)</summary>
+          <input
+            type="url"
+            id="custom-public-url"
+            class="input-field"
+            placeholder="https://xxx.trycloudflare.com"
+            aria-label="Adresse publique du tunnel Cloudflare"
+          >
+        </details>
+
+        <div class="lobby-launch">
+          <div id="filter-question-count" class="filter-count"></div>
+          <button id="btn-start-game" class="btn btn-primary btn-lg" type="button">Lancer la partie</button>
+        </div>
+      </aside>
     </section>
 
     <!-- ==================== VUE 2 : COMPTE À REBOURS ==================== -->
-    <section id="view-countdown" class="terminal-window countdown-view" style="display: none;">
-      <div class="countdown-title">Début de la partie</div>
-      <div id="starting-countdown-number" class="countdown-number">3</div>
-      <div class="countdown-hint">Prépare ton clavier</div>
+    <section id="view-countdown" class="countdown-view" style="display: none;">
+      <div id="starting-countdown-number" class="cap cap-ivory countdown-cap">3</div>
+      <div class="countdown-hint">Les touches A, B, C et D sont sur ton téléphone</div>
     </section>
 
     <!-- ==================== VUE 3 : QUESTION EN COURS ==================== -->
-    <section id="view-question" style="display: none;">
+    <section id="view-question" class="stage" style="display: none;">
 
-      <div class="question-card">
-
-        <div class="question-meta">
-          <div class="meta-badges">
-            <span id="q-category-badge" class="badge badge-docker">Docker</span>
-            <span id="q-difficulty-badge" class="badge badge-devops">Intermédiaire</span>
-            <span id="q-progress-text" class="progress-text">Question 1 / 10</span>
-          </div>
-
-          <!-- Chrono circulaire -->
-          <div class="timer-row">
-            <div id="answered-counter-text" class="answered-counter">0 / 0 réponses</div>
-            <div class="timer-container">
-              <svg class="timer-circle" viewBox="0 0 60 60">
-                <circle class="timer-bg" cx="30" cy="30" r="28" />
-                <circle id="host-timer-progress" class="timer-progress" cx="30" cy="30" r="28" />
-              </svg>
-              <span id="host-timer-text" class="timer-text">20</span>
-            </div>
-          </div>
+      <div class="stage-head">
+        <div class="meta-badges">
+          <span id="q-category-badge" class="badge badge-docker">Docker</span>
+          <span id="q-difficulty-badge" class="badge badge-devops">Intermédiaire</span>
+          <span id="q-progress-text" class="progress-text">Question 1 / 10</span>
         </div>
+        <div class="timer-container">
+          <svg class="timer-circle" viewBox="0 0 60 60" aria-hidden="true">
+            <circle class="timer-bg" cx="30" cy="30" r="28" />
+            <circle id="host-timer-progress" class="timer-progress" cx="30" cy="30" r="28" />
+          </svg>
+          <span id="host-timer-text" class="timer-text">20</span>
+        </div>
+      </div>
 
+      <div class="stage-question">
         <div id="host-command-banner" class="command-banner" style="display: none;">
           <i data-icon="square-terminal"></i> Manche commande : tape la commande sur ton téléphone <span id="host-command-hint"></span>
         </div>
-
-        <h2 id="q-text" class="question-text">
-          Chargement de la question...
-        </h2>
-
+        <h2 id="q-text" class="question-text">Chargement de la question...</h2>
         <pre id="q-code-box" class="code-snippet-box" style="display: none;"></pre>
-
-        <!-- Fil d'événements jokers -->
-        <div id="joker-event-feed" class="joker-feed" style="display: none;"></div>
-
       </div>
 
       <!-- Les 4 réponses -->
@@ -191,77 +163,62 @@
         </div>
       </div>
 
-      <!-- Arrêt d'urgence (mauvais filtre, faux départ...) -->
-      <div class="abort-row">
-        <button id="btn-abort-question" class="btn-abort"><i data-icon="square"></i> Arrêter la partie</button>
+      <!-- Fil d'événements jokers -->
+      <div id="joker-event-feed" class="joker-feed" style="display: none;"></div>
+
+      <!-- Une touche par joueur : elle s'enfonce et s'allume quand il a répondu -->
+      <div class="stage-deck">
+        <div id="answered-counter-text" class="answered-counter">0 / 0 réponses</div>
+        <div id="answer-deck" class="cap-row cap-row-sm"></div>
+        <button id="btn-abort-question" class="btn-abort" type="button"><i data-icon="square"></i> Arrêter la partie</button>
       </div>
 
     </section>
 
     <!-- ==================== VUE 4 : RÉSULTAT DE LA MANCHE ==================== -->
-    <section id="view-result" class="terminal-window result-view" style="display: none;">
+    <section id="view-result" class="stage" style="display: none;">
 
-      <div class="terminal-header">
-        <div class="terminal-dots">
-          <span class="dot dot-red"></span>
-          <span class="dot dot-yellow"></span>
-          <span class="dot dot-green"></span>
-        </div>
-        <span class="terminal-title">devarena --round-summary</span>
-        <div class="terminal-status">
-          <span class="pulse"></span>
-          <span>Classement en direct</span>
+      <div class="result-top">
+        <h2 id="result-question" class="result-question"></h2>
+        <div class="result-actions">
+          <button id="btn-abort-result" class="btn-abort" type="button"><i data-icon="square"></i> Arrêter</button>
+          <button id="btn-next-question" class="btn btn-primary" type="button">Question suivante</button>
         </div>
       </div>
 
-      <div class="result-body">
-        <!-- Explication technique -->
-        <div id="result-explanation" class="question-card result-explanation">
-          <!-- Rempli en JS -->
+      <div class="result-cols">
+        <div class="result-left">
+          <div id="result-votes" class="votes"></div>
+          <div id="result-explanation" class="result-why"></div>
         </div>
-
-        <div class="result-head">
-          <h3 class="section-title"><i data-icon="trophy" data-size="18"></i> Top 5 de l'arène</h3>
-          <div class="result-actions">
-            <button id="btn-abort-result" class="btn-abort"><i data-icon="square"></i> Arrêter</button>
-            <button id="btn-next-question" class="btn btn-primary">Question suivante</button>
-          </div>
-        </div>
-
-        <div id="result-leaderboard-list" class="leaderboard-list">
-          <!-- Rempli en JS -->
+        <div class="result-right">
+          <h3 class="section-title">Top 5</h3>
+          <div id="result-leaderboard-list" class="ranking"></div>
         </div>
       </div>
 
     </section>
 
     <!-- ==================== VUE 5 : PODIUM FINAL ==================== -->
-    <section id="view-podium" class="terminal-window podium-view" style="display: none;">
+    <section id="view-podium" class="stage podium-view" style="display: none;">
 
-      <h2 class="podium-title">Fin de la session</h2>
-      <p class="podium-sub">Classement final de l'arène</p>
+      <div id="podium-steps-container" class="podium-container"></div>
 
-      <div id="podium-steps-container" class="podium-container">
-        <!-- Rempli en JS (2e, 1er, 3e) -->
-      </div>
-
-      <div class="podium-block-section">
-        <h4 class="field-label">Classement général</h4>
-        <div id="final-leaderboard-list" class="leaderboard-list">
-          <!-- Rempli en JS -->
+      <div class="podium-lists">
+        <div class="podium-list">
+          <h3 class="section-title">Classement final</h3>
+          <div id="final-leaderboard-list" class="leaderboard-list"></div>
         </div>
-      </div>
 
-      <!-- Hall of Fame all-time (persisté en base) -->
-      <div id="host-hall-of-fame" class="podium-block-section" style="display: none;">
-        <h4 class="field-label"><i data-icon="trophy"></i> Hall of Fame : meilleurs scores all-time</h4>
-        <div id="host-hall-of-fame-list" class="leaderboard-list">
-          <!-- Rempli en JS -->
+        <!-- Hall of Fame all-time (persisté en base) -->
+        <div id="host-hall-of-fame" class="podium-list" style="display: none;">
+          <h3 class="section-title"><i data-icon="trophy" data-size="18"></i> Meilleurs scores de tous les temps</h3>
+          <div id="host-hall-of-fame-list" class="leaderboard-list"></div>
         </div>
       </div>
 
       <div class="podium-restart">
-        <button id="btn-restart-game" class="btn btn-secondary"><i data-icon="rotate-ccw"></i> Relancer une nouvelle arène</button>
+        <button id="btn-restart-game" class="btn btn-secondary" type="button"><i data-icon="rotate-ccw"></i> Ouvrir une nouvelle salle</button>
       </div>
 
     </section>

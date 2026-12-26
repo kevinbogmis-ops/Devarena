@@ -28,75 +28,55 @@
       <div class="home-copy">
         <h1 class="home-title">Révise l'infra en jouant contre tes collègues</h1>
         <p class="home-lead">
-          Une salle, un code PIN, et des questions et labs de commandes sur Docker, Kubernetes, Terraform, Ansible, AWS, Git, Linux, Cisco, Réseau, Supabase et Monitoring. Un grand écran pour le maître du jeu, le téléphone pour répondre.
+          Un grand écran affiche les questions, chacun répond sur son téléphone. Quiz et commandes à taper, sur onze technologies.
         </p>
 
         <div class="home-actions">
-          <a href="host.html" class="home-card">
-            <span class="home-card-cmd">devarena host --new</span>
-            <span class="home-card-title"><i data-icon="monitor" data-size="18"></i> Créer une salle</span>
-            <span class="home-card-text">Sur grand écran : génère le code PIN et pilote la partie.</span>
-            <span class="btn btn-primary">Créer une salle</span>
-          </a>
-          <a href="player.html" class="home-card">
-            <span class="home-card-cmd">devarena join --pin</span>
-            <span class="home-card-title"><i data-icon="smartphone" data-size="18"></i> Rejoindre une partie</span>
-            <span class="home-card-text">Depuis ton téléphone ou ton navigateur, avec le code PIN.</span>
-            <span class="btn btn-secondary">Rejoindre</span>
-          </a>
+          <a href="host.html" class="btn btn-primary"><i data-icon="monitor" data-size="18"></i> Créer une salle</a>
+          <a href="player.html" class="btn btn-secondary"><i data-icon="smartphone" data-size="18"></i> Rejoindre avec un PIN</a>
         </div>
 
-        <div class="home-tags">
-          <span class="badge badge-docker">Docker</span>
-          <span class="badge badge-kubernetes">Kubernetes</span>
-          <span class="badge badge-terraform">Terraform</span>
-          <span class="badge badge-ansible">Ansible</span>
-          <span class="badge badge-aws">AWS</span>
-          <span class="badge badge-git">Git</span>
-          <span class="badge badge-linux">Linux</span>
-          <span class="badge badge-cisco">Cisco</span>
-          <span class="badge badge-réseau">Réseau</span>
-          <span class="badge badge-supabase">Supabase</span>
-          <span class="badge badge-monitoring">Monitoring</span>
-        </div>
+        <p class="home-solo">
+          Seul ce soir&nbsp;?
+          <a href="cours.html">Suis un cours</a>
+          <a href="revision.html">Révise les questions</a>
+          <a href="labs.html">Tape des commandes</a>
+        </p>
       </div>
 
-      <!-- Aperçu : une vraie question, avec les touches de réponse -->
-      <div class="home-preview" aria-hidden="true">
-        <div class="question-card home-preview-card">
-          <div class="question-meta">
-            <div class="meta-badges">
-              <span class="badge badge-docker">Docker</span>
-              <span class="badge badge-devops">Débutant</span>
-            </div>
-            <span class="home-preview-timer">18 s</span>
-          </div>
-          <div class="question-text">Quelle commande liste les conteneurs en cours d'exécution ?</div>
-          <div class="home-keys">
-            <div class="key-btn key-a"><span class="key-badge">A</span><span class="key-text">docker images</span></div>
-            <div class="key-btn key-b"><span class="key-badge">B</span><span class="key-text">docker ps</span></div>
-            <div class="key-btn key-c"><span class="key-badge">C</span><span class="key-text">docker run</span></div>
-            <div class="key-btn key-d"><span class="key-badge">D</span><span class="key-text">docker build</span></div>
-          </div>
+      <!-- Le clavier : une vraie question à jouer, puis une touche par technologie -->
+      <div class="kb">
+        <div class="kb-screen">
+          <div class="kb-question">Quelle commande liste les conteneurs en cours d'exécution&nbsp;?</div>
+          <div id="kb-feedback" class="kb-feedback" role="status" aria-live="polite">Appuie sur A, B, C ou D</div>
         </div>
+        <div class="kb-row kb-answers">
+          <button type="button" class="kb-key kb-answer kb-a" data-key="a"><b>A</b><span>docker images</span></button>
+          <button type="button" class="kb-key kb-answer kb-b" data-key="b"><b>B</b><span>docker ps</span></button>
+          <button type="button" class="kb-key kb-answer kb-c" data-key="c"><b>C</b><span>docker run</span></button>
+          <button type="button" class="kb-key kb-answer kb-d" data-key="d"><b>D</b><span>docker build</span></button>
+        </div>
+        <nav class="kb-row kb-techs" aria-label="Cours par technologie">
+          <a class="kb-key" href="cours.html#m/docker"><span class="tech-logo tech-docker" aria-hidden="true"></span>Docker</a>
+          <a class="kb-key" href="cours.html#m/kubernetes"><span class="tech-logo tech-kubernetes" aria-hidden="true"></span>Kubernetes</a>
+          <a class="kb-key" href="cours.html#m/terraform"><span class="tech-logo tech-terraform" aria-hidden="true"></span>Terraform</a>
+          <a class="kb-key" href="cours.html#m/ansible"><span class="tech-logo tech-ansible" aria-hidden="true"></span>Ansible</a>
+          <a class="kb-key" href="cours.html#m/aws"><span class="tech-logo tech-aws" aria-hidden="true"></span>AWS</a>
+          <a class="kb-key" href="cours.html#m/git"><span class="tech-logo tech-git" aria-hidden="true"></span>Git</a>
+          <a class="kb-key" href="cours.html#m/linux"><span class="tech-logo tech-linux" aria-hidden="true"></span>Linux</a>
+          <a class="kb-key" href="cours.html#m/cisco"><span class="tech-logo tech-cisco" aria-hidden="true"></span>Cisco</a>
+          <a class="kb-key" href="cours.html#m/reseau"><span class="tech-logo tech-reseau" aria-hidden="true"></span>Réseau</a>
+          <a class="kb-key" href="cours.html#m/supabase"><span class="tech-logo tech-supabase" aria-hidden="true"></span>Supabase</a>
+          <a class="kb-key" href="cours.html#m/monitoring"><span class="tech-logo tech-monitoring" aria-hidden="true"></span>Monitoring</a>
+          <a class="kb-key" href="cours.html"><i data-icon="book-open" data-size="20"></i>Tout voir</a>
+        </nav>
       </div>
     </section>
 
     <!-- Hall of Fame : meilleurs scores all-time (persistés en base) -->
     <div id="hall-of-fame" class="terminal-window home-fame" style="display: none;">
-      <div class="terminal-header">
-        <div class="terminal-dots">
-          <span class="dot dot-red"></span>
-          <span class="dot dot-yellow"></span>
-          <span class="dot dot-green"></span>
-        </div>
-        <span class="terminal-title">devarena --hall-of-fame</span>
-        <div class="terminal-status">
-          <i data-icon="trophy"></i><span>Top 10 all-time</span>
-        </div>
-      </div>
       <div class="home-fame-body">
-        <div class="home-fame-query">SELECT nickname, score FROM game_players ORDER BY score DESC LIMIT 10;</div>
+        <h2 class="section-title home-fame-title"><i data-icon="trophy" data-size="18"></i> Meilleurs scores</h2>
         <div id="hall-of-fame-list" class="leaderboard-list"></div>
       </div>
     </div>
@@ -110,5 +90,6 @@
   <script src="js/icons.js"></script>
   <script src="js/sound.js"></script>
   <script src="js/client.js"></script>
+  <script src="js/home.js"></script>
 </body>
 </html>

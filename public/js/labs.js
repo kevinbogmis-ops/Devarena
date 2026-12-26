@@ -282,11 +282,11 @@ function showLab(lab) {
   const entry = progress[lab.id];
   if (entry && entry.solved) {
     statusBadge.textContent = 'Réussi';
-    statusBadge.className = 'badge badge-supabase';
+    statusBadge.className = 'badge badge-status-ok';
     statusBadge.style.display = '';
   } else if (entry && entry.revealed) {
     statusBadge.textContent = 'Solution vue';
-    statusBadge.className = 'badge badge-aws';
+    statusBadge.className = 'badge badge-status-seen';
     statusBadge.style.display = '';
   } else {
     statusBadge.style.display = 'none';

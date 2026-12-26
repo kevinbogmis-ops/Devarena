@@ -4,7 +4,7 @@
 
 **DevArena** est une application web de quiz multijoueur en temps réel conçue sur-mesure pour les étudiants et professionnels de l'informatique (Dev, Réseau, DevOps, Cloud, Cyber).
 
-![Une question en cours, côté joueur, avec la barre de jokers](docs/screenshots/question.png)
+![Une question en cours sur le grand écran : les touches des joueurs s'allument quand ils répondent](docs/screenshots/question.png)
 
 ---
 
@@ -112,7 +112,7 @@ $$\text{Points} = \max\left(150,\ 1000 \times \left(1 - \frac{\text{Temps de ré
 - **Labs commandes** : entraînement solo dans un terminal simulé, directement dans le navigateur et sur mobile : une mission, tu tapes la commande (voir [Labs commandes](#️-labs-commandes-dans-le-navigateur)).
 - **Labs pratiques** : terminal Docker reproductible avec DSOXLab pour pratiquer Terraform, Docker, Linux… sur de vrais systèmes (voir [Labs pratiques](#-labs-pratiques-dsoxlab)).
 - **Cours illustrés** : 11 modules de 26 à 34 leçons courtes (336 au total : Git, Docker, Linux, Terraform, Ansible, Kubernetes, Réseau, Cisco, AWS, Supabase, Monitoring ; 5 min max par leçon) avec, à côté des commandes à taper, une scène qui montre ce qui se passe vraiment (dossier/index/dépôt pour Git, conteneurs pour Docker, fichiers/état/ressources pour les autres), quiz de fin et lien vers les labs. Les sorties affichées sont de **vraies sorties** rejouées dans des bacs à sable jetables (générateur `tools/`), sauf le module Cisco (aucun équipement : sorties d'exemple), les appels API/Auth/Storage/CLI de Supabase (exemples) et AWS (émulateur moto : compte et identifiants fictifs) ; chaque module le dit dans son introduction. Cours originaux ; pour aller plus loin : [stephane-robert.info](https://www.stephane-robert.info/docs/).
-- **Design « ink »** : thème sombre bleuté, un seul accent, police `Geist` (interface) et `Geist Mono` (code), icônes Lucide en ligne, touches A/B/C/D façon clavier mécanique 3D, animations (machine à écrire, podium, confettis).
+- **Design « ink »** : thème sombre bleuté, un seul accent, police `Geist` (interface) et `Geist Mono` (code), icônes Lucide en ligne, tout en touches de clavier mécanique (PIN, joueurs, réponses, podium). Le grand écran montre qui a répondu, la répartition des votes et qui monte au classement ; bouton « Animations » pour couper les mouvements.
 - **Son 100 % généré** : bruitages 8-bit et musique de fond chiptune synthétisés par la Web Audio API, **aucun fichier audio**.
 - **Prêt pour Docker** : image Alpine multi-stage, utilisateur non-root, `HEALTHCHECK`, arrêt propre ; Docker Compose avec PostgreSQL et tunnel Cloudflare pour jouer à distance en HTTPS.
 

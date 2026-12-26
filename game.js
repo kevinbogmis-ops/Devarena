@@ -146,18 +146,27 @@ function registerAnswer(pin, room, player, { answerIndex, isCorrect, timeTakenMs
   // Accusé de réception immédiat au joueur
   io.to(player.id).emit('player:answer_acknowledged', { answerIndex, receivedAt: Date.now() });
 
-  const connectedPlayers = getConnectedPlayers(room);
-  const answeredCount = connectedPlayers.filter(p => room.answers[p.id] !== undefined).length;
-  const totalPlayers = connectedPlayers.length;
-
   // Mise à jour du compteur pour l'hôte
-  io.to(`host:${pin}`).emit('host:player_answered_count', { answeredCount, totalPlayers });
+  const progress = answerProgress(room);
+  const { answeredCount, totalPlayers } = progress;
+  io.to(`host:${pin}`).emit('host:player_answered_count', progress);
 
   // Si tous les joueurs connectés ont répondu, fin immédiate de la question
   if (answeredCount >= totalPlayers && totalPlayers > 0) {
     console.log(`[Room ${pin}] Tous les joueurs connectés (${answeredCount}/${totalPlayers}) ont répondu. Clôture anticipée.`);
     endQuestionRound(pin);
   }
+}
+
+// Avancement des réponses, pour l'écran hôte uniquement : combien, et qui (pas quoi)
+function answerProgress(room) {
+  const connected = getConnectedPlayers(room);
+  const answered = connected.filter(p => room.answers[p.id] !== undefined);
+  return {
+    answeredCount: answered.length,
+    totalPlayers: connected.length,
+    answeredNicknames: answered.map(p => p.nickname)
+  };
 }
 
 // Question telle qu'envoyée aux clients : SANS la bonne réponse ni l'explication
@@ -368,8 +377,18 @@ function buildLeaderboard(room) {
       score: p.score,
       lastPoints: p.lastPoints,
       streak: p.streak,
-      avatarIndex: p.avatarIndex
+      avatarIndex: p.avatarIndex,
+      previousRank: p.previousRank || null
     }));
+}
+
+// Couleur d'avatar la moins portée dans la salle : deux joueurs ne se ressemblent
+// qu'une fois les 12 teintes épuisées (AVATAR_HUES, public/js/icons.js)
+const AVATAR_COUNT = 12;
+function pickAvatarIndex(room) {
+  const used = new Array(AVATAR_COUNT).fill(0);
+  Object.values(room.players).forEach(p => { used[p.avatarIndex % AVATAR_COUNT]++; });
+  return used.indexOf(Math.min(...used));
 }
 
 // Payload de fin de manche (réémis tel quel à l'hôte lors d'une reconnexion)
@@ -383,6 +402,8 @@ function buildRoundEndedPayload(room) {
   const isCommand = currentQ.type === 'command';
   return {
     type: currentQ.type || 'quiz',
+    question: currentQ.question,
+    options: isCommand ? [] : currentQ.options,
     correctIndex: isCommand ? -1 : currentQ.correctIndex,
     // Texte de la bonne réponse : sur le grand écran, les options ont déjà disparu
     correctAnswerText: isCommand ? currentQ.solution : currentQ.options[currentQ.correctIndex],
@@ -558,11 +579,7 @@ function onConnection(socket) {
     // Resynchroniser la vue de jeu en cours
     if (room.state === 'QUESTION') {
       socket.emit('game:question_started', buildResumedQuestionPayload(room));
-      const connected = getConnectedPlayers(room);
-      socket.emit('host:player_answered_count', {
-        answeredCount: connected.filter(p => room.answers[p.id] !== undefined).length,
-        totalPlayers: connected.length
-      });
+      socket.emit('host:player_answered_count', answerProgress(room));
     } else if (room.state === 'ROUND_RESULT') {
       socket.emit('game:round_ended', buildRoundEndedPayload(room));
     } else if (room.state === 'GAME_OVER') {
@@ -638,7 +655,8 @@ function onConnection(socket) {
       streak: 0,
       totalCorrect: 0,
       lastPoints: 0,
-      avatarIndex: Math.floor(Math.random() * 8),
+      avatarIndex: pickAvatarIndex(room),
+      previousRank: null,   // rang avant la manche en cours (null à la première)
       connected: true,
       energy: 0,
       jokersUsed: { defensive: false, offensive: false },
@@ -1119,13 +1137,9 @@ function onConnection(socket) {
 
         // Si on était en question et qu'avec ce départ tous les connectés restants ont répondu
         if (room.state === 'QUESTION') {
-          const connectedPlayers = getConnectedPlayers(room);
-          const answeredCount = connectedPlayers.filter(p => room.answers[p.id] !== undefined).length;
-          io.to(`host:${pin}`).emit('host:player_answered_count', {
-            answeredCount,
-            totalPlayers: connectedPlayers.length
-          });
-          if (connectedPlayers.length > 0 && answeredCount >= connectedPlayers.length) {
+          const progress = answerProgress(room);
+          io.to(`host:${pin}`).emit('host:player_answered_count', progress);
+          if (progress.totalPlayers > 0 && progress.answeredCount >= progress.totalPlayers) {
             endQuestionRound(pin);
           }
         }
@@ -1153,6 +1167,10 @@ function startNextQuestion(pin) {
 
   const currentQ = room.questions[room.currentQuestionIndex];
   room.state = 'QUESTION';
+  // Rang avant la manche : le grand écran montre qui monte et qui descend
+  buildLeaderboard(room).forEach(l => {
+    room.players[l.id].previousRank = room.currentQuestionIndex > 0 ? l.rank : null;
+  });
   Object.values(room.players).forEach(p => { p.commandAttempts = 0; p.lastWrongCommand = null; });
   room.answers = {};
   room.questionTimeLimit = currentQ.timeLimit || 20;
@@ -1163,10 +1181,7 @@ function startNextQuestion(pin) {
 
   // Diffusé SANS la bonne réponse ni l'explication pour éviter la triche
   io.to(`room:${pin}`).emit('game:question_started', buildQuestionPayload(room));
-  io.to(`host:${pin}`).emit('host:player_answered_count', {
-    answeredCount: 0,
-    totalPlayers: getConnectedPlayers(room).length
-  });
+  io.to(`host:${pin}`).emit('host:player_answered_count', answerProgress(room));
 
   // Ticks de synchronisation du timer
   let remainingSec = room.questionTimeLimit;

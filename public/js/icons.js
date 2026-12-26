@@ -36,6 +36,8 @@
     send: '<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>',
     'skip-forward': '<polygon points="5 4 15 12 5 20 5 4"/><line x1="19" x2="19" y1="5" y2="19"/>',
     'chevron-right': '<path d="m9 18 6-6-6-6"/>',
+    'chevron-up': '<path d="m18 15-6-6-6 6"/>',
+    'chevron-down': '<path d="m6 9 6 6 6-6"/>',
     // Jokers
     crosshair: '<circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/>',
     shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
@@ -73,10 +75,14 @@
     });
   }
 
-  // Avatars : initiale du pseudo sur une pastille, une teinte douce par index (8 possibles)
-  const AVATAR_HUES = [210, 160, 35, 340, 270, 190, 90, 10];
+  // Avatars : initiale du pseudo sur une touche de clavier, une teinte par index.
+  // Ordre choisi pour que les premiers arrivés aient des couleurs très différentes.
+  const AVATAR_HUES = [210, 30, 150, 330, 55, 270, 180, 0, 100, 240, 300, 75];
+  function avatarHue(index) {
+    return AVATAR_HUES[Math.abs(Number(index) || 0) % AVATAR_HUES.length];
+  }
   function avatarMarkup(index, nickname, large) {
-    const hue = AVATAR_HUES[Math.abs(Number(index) || 0) % AVATAR_HUES.length];
+    const hue = avatarHue(index);
     const letter = (String(nickname || '?').trim().charAt(0) || '?').toUpperCase()
       .replace(/[&<>"']/g, '?');
     return `<span class="avatar${large ? ' avatar-lg' : ''}" style="--av-hue:${hue}" aria-hidden="true">${letter}</span>`;
@@ -85,5 +91,6 @@
   window.icon = icon;
   window.hydrateIcons = hydrateIcons;
   window.avatarMarkup = avatarMarkup;
+  window.avatarHue = avatarHue;
   document.addEventListener('DOMContentLoaded', () => hydrateIcons());
 })();

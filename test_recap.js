@@ -50,6 +50,10 @@ async function run() {
   // Question 1 : Alice juste, Bob faux
   await waitFor(alice, 'game:question_started');
   const round1Host = waitFor(host, 'game:round_ended');
+  const progress = [];
+  let leakedToPlayer = false;
+  host.on('host:player_answered_count', p => progress.push(p));
+  bob.on('host:player_answered_count', () => { leakedToPlayer = true; });
   alice.emit('player:submit_answer', { pin, answerIndex: bank[0].correctIndex });
   bob.emit('player:submit_answer', { pin, answerIndex: wrong(bank[0]) });
   const r1 = await round1Host;
@@ -60,6 +64,19 @@ async function run() {
   assert(r1.explanation === bank[0].explanation, 'Explication absente de la fin de manche côté hôte');
   console.log(`2. ✓ Fin de manche côté hôte : [${'ABCD'[r1.correctIndex]}] « ${r1.correctAnswerText} » + explication`);
 
+  // Grand écran : qui a répondu (pas quoi), votes par réponse, options, couleurs distinctes
+  const last = progress[progress.length - 1];
+  assert(last.answeredCount === 2 && [...last.answeredNicknames].sort().join() === 'Alice,Bob',
+    `L'hôte doit savoir qui a répondu (reçu ${JSON.stringify(last)})`);
+  assert(progress.every(p => Object.keys(p).sort().join() === 'answeredCount,answeredNicknames,totalPlayers'),
+    'L\'avancement des réponses ne doit rien révéler d\'autre que les pseudos');
+  assert(!leakedToPlayer, 'L\'avancement des réponses est réservé à l\'hôte');
+  assert(r1.question === bank[0].question && r1.options.length === 4, 'Énoncé et options absents de la fin de manche');
+  assert(r1.optionStats[bank[0].correctIndex] === 1 && r1.optionStats[wrong(bank[0])] === 1, 'Répartition des votes incorrecte');
+  assert(r1.fullLeaderboard.every(p => p.previousRank === null), 'Pas de rang précédent à la première manche');
+  assert(new Set(r1.fullLeaderboard.map(p => p.avatarIndex)).size === 2, 'Deux joueurs ne doivent pas avoir la même couleur');
+  console.log('2bis. ✓ Grand écran : qui a répondu, votes par réponse, couleurs de joueurs distinctes');
+
   // Question 2 : Alice juste, Bob faux
   const q2 = waitFor(alice, 'game:question_started');
   host.emit('host:next_question', { pin });
@@ -67,7 +84,9 @@ async function run() {
   const round2Host = waitFor(host, 'game:round_ended');
   alice.emit('player:submit_answer', { pin, answerIndex: bank[1].correctIndex });
   bob.emit('player:submit_answer', { pin, answerIndex: wrong(bank[1]) });
-  await round2Host;
+  const r2 = await round2Host;
+  assert(r2.fullLeaderboard.map(p => `${p.nickname}:${p.previousRank}`).join() === 'Alice:1,Bob:2',
+    'Le rang avant la manche doit accompagner le classement');
 
   // Fin de partie : chaque joueur reçoit son récapitulatif
   const aliceRecapP = waitFor(alice, 'player:game_recap');

@@ -177,17 +177,17 @@ function showQuestion() {
   const statusBadge = $('rev-status-badge');
   if (status === 'review') {
     statusBadge.textContent = 'À revoir';
-    statusBadge.className = 'badge badge-ansible';
+    statusBadge.className = 'badge badge-status-review';
     statusBadge.style.display = '';
   } else if (status === 'new') {
     statusBadge.textContent = 'Nouvelle';
-    statusBadge.className = 'badge badge-cisco';
+    statusBadge.className = 'badge badge-status-new';
     statusBadge.style.display = '';
   } else {
     statusBadge.style.display = 'none';
   }
 
-  $('rev-question-text').textContent = q.question;
+  $('rev-question-text').innerHTML = formatInlineCode(q.question);
   const codeBox = $('rev-code-box');
   if (q.codeSnippet) {
     codeBox.textContent = q.codeSnippet;
