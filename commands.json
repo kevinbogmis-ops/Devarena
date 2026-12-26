@@ -4353,5 +4353,184 @@
     ],
     "hint": "Deux options : --config.file et --web.enable-lifecycle.",
     "explanation": "Sans --web.enable-lifecycle, POST /-/reload est refusé."
+  },
+  {
+    "id": 357,
+    "category": "Git",
+    "difficulty": "Débutant",
+    "mission": "Tu as déjà fait `git add`. Affiche ce qui va partir dans le prochain commit (l'index comparé au dernier commit).",
+    "solution": "git diff --staged",
+    "accepted": [
+      "git diff --cached"
+    ],
+    "hint": "`git diff` seul ne montre que ce qui n'est pas préparé : il faut une option.",
+    "explanation": "`git diff --staged` (ou `--cached`) compare l'index au dernier commit. Sans option, `git diff` compare le dossier de travail à l'index, et n'affiche donc rien après un `git add`."
+  },
+  {
+    "id": 358,
+    "category": "Git",
+    "difficulty": "Avancé",
+    "mission": "Tu es sur `feature/login`. Rejoue tes commits au bout de `main`, sans créer de commit de fusion.",
+    "solution": "git rebase main",
+    "patterns": [
+      "^git rebase main( feature/login)?$"
+    ],
+    "hint": "L'autre façon d'intégrer, à la place de `git merge`.",
+    "explanation": "`git rebase main` recrée tes commits sur le dernier commit de `main` : historique droit, mais nouveaux identifiants. À réserver aux commits que personne d'autre n'utilise."
+  },
+  {
+    "id": 359,
+    "category": "Git",
+    "difficulty": "Expert",
+    "mission": "Après un rebase, `git push` est refusé. Remplace ta branche en ligne, mais seulement si personne n'y a poussé entre-temps.",
+    "solution": "git push --force-with-lease",
+    "patterns": [
+      "^git push( origin feature/login)? --force-with-lease( origin feature/login)?$"
+    ],
+    "hint": "Une variante prudente de `--force`.",
+    "explanation": "`--force-with-lease` vérifie que la branche distante est encore là où ton `origin/…` la situe, et refuse sinon. `--force` écraserait le travail d'un collègue sans prévenir."
+  },
+  {
+    "id": 360,
+    "category": "Git",
+    "difficulty": "Intermédiaire",
+    "mission": "Un fichier mélange deux corrections. Choisis morceau par morceau ce qui part dans l'index.",
+    "solution": "git add -p",
+    "patterns": [
+      "^git add (-p|--patch)( \\S+)?$"
+    ],
+    "hint": "Une option de `git add`, comme « patch ».",
+    "explanation": "`git add -p` découpe les changements en morceaux : `y` pour préparer, `n` pour laisser, `s` pour couper plus finement."
+  },
+  {
+    "id": 361,
+    "category": "Git",
+    "difficulty": "Intermédiaire",
+    "mission": "Copie sur ta branche le commit `abc1234`, et lui seul.",
+    "solution": "git cherry-pick abc1234",
+    "patterns": [
+      "^git cherry-pick (-x )?abc1234( -x)?$"
+    ],
+    "hint": "En anglais : « cueillir une cerise ».",
+    "explanation": "`git cherry-pick` applique les changements d'un commit précis et en crée une copie, avec un nouvel identifiant. L'original reste sur sa branche."
+  },
+  {
+    "id": 362,
+    "category": "Git",
+    "difficulty": "Avancé",
+    "mission": "Défais ton dernier commit (non poussé) en gardant ses changements prêts dans l'index.",
+    "solution": "git reset --soft HEAD~1",
+    "patterns": [
+      "^git reset --soft (HEAD|@)(~1?|\\^)$"
+    ],
+    "hint": "Trois modes : `--soft`, `--mixed`, `--hard`. Lequel ne touche ni à l'index ni aux fichiers ?",
+    "explanation": "`--soft` ne fait que reculer la branche. `--mixed` (par défaut) vide aussi l'index, et `--hard` efface aussi les modifications du dossier."
+  },
+  {
+    "id": 363,
+    "category": "Git",
+    "difficulty": "Avancé",
+    "mission": "Un `git reset --hard` a fait disparaître des commits. Affiche le journal des positions de HEAD pour les retrouver.",
+    "solution": "git reflog",
+    "patterns": [
+      "^git reflog( show)?( HEAD)?$",
+      "^git log (-g|--walk-reflogs)( --oneline)?$"
+    ],
+    "hint": "`git log` ne les montre plus. Un autre journal, purement local, garde la trace.",
+    "explanation": "`git reflog` liste chaque déplacement de `HEAD`. `git reset --hard HEAD@{n}` ou `git branch secours <id>` ramène ensuite le commit."
+  },
+  {
+    "id": 364,
+    "category": "Git",
+    "difficulty": "Avancé",
+    "mission": "Un bug existe sur `HEAD` mais pas dans `v1.0`. Démarre la recherche par moitiés en donnant les deux versions en une seule commande.",
+    "solution": "git bisect start HEAD v1.0",
+    "patterns": [
+      "^git bisect start (HEAD|@|main) v1\\.0$"
+    ],
+    "hint": "Le mauvais commit d'abord, le bon ensuite.",
+    "explanation": "Git place ton dossier sur le commit du milieu. Tu réponds `git bisect good` ou `bad` après chaque test, puis `git bisect reset` à la fin."
+  },
+  {
+    "id": 365,
+    "category": "Git",
+    "difficulty": "Intermédiaire",
+    "mission": "Affiche, pour chaque ligne de `app.py`, le dernier commit qui l'a modifiée et son auteur.",
+    "solution": "git blame app.py",
+    "patterns": [
+      "^git (blame|annotate)( -L \\d+,\\d+)? app\\.py$"
+    ],
+    "hint": "Un nom qui veut dire « accuser ».",
+    "explanation": "`git blame` sert surtout à comprendre : l'identifiant affiché mène au commit, donc au message qui explique le changement."
+  },
+  {
+    "id": 366,
+    "category": "Git",
+    "difficulty": "Expert",
+    "mission": "Affiche le contenu brut du commit courant : son tree, son parent, son auteur et son message.",
+    "solution": "git cat-file -p HEAD",
+    "patterns": [
+      "^git cat-file (-p|commit) (HEAD|@|main)$"
+    ],
+    "hint": "La commande qui « affiche un objet » de la base de Git, avec l'option « pretty ».",
+    "explanation": "`git cat-file -p` affiche n'importe quel objet : commit, tree (`HEAD^{tree}`) ou blob (`HEAD:app.py`)."
+  },
+  {
+    "id": 367,
+    "category": "Git",
+    "difficulty": "Avancé",
+    "mission": "Ton script `.git/hooks/pre-commit` est ignoré sous Linux. Rends-le exécutable.",
+    "solution": "chmod +x .git/hooks/pre-commit",
+    "patterns": [
+      "^chmod (\\+x|u\\+x|a\\+x|0?755|0?700) (\\./)?\\.git/hooks/pre-commit$"
+    ],
+    "hint": "La commande Linux qui change les droits d'un fichier.",
+    "explanation": "Git ne lance un hook que s'il est exécutable et porte exactement le bon nom, sans extension."
+  },
+  {
+    "id": 368,
+    "category": "Git",
+    "difficulty": "Expert",
+    "mission": "Crée un commit signé avec le message « Ajoute le login » (la clé est déjà configurée).",
+    "solution": "git commit -S -m \"Ajoute le login\"",
+    "patterns": [
+      "^git commit -S -m Ajoute le login$",
+      "^git commit -m Ajoute le login -S$"
+    ],
+    "hint": "Une option en majuscule. En minuscule, elle ne ferait qu'ajouter une ligne « Signed-off-by ».",
+    "explanation": "`-S` ajoute une signature cryptographique. `git config --global commit.gpgsign true` la rend automatique."
+  },
+  {
+    "id": 369,
+    "category": "Git",
+    "difficulty": "Intermédiaire",
+    "mission": "Tu es sous Linux. Demande à Git, pour tous tes projets, d'enregistrer les fichiers en LF sans jamais les convertir en CRLF chez toi.",
+    "solution": "git config --global core.autocrlf input",
+    "hint": "Le réglage `core.autocrlf` accepte `true`, `false` et une troisième valeur.",
+    "explanation": "`input` convertit CRLF en LF à l'enregistrement, et rien dans l'autre sens. Sous Windows, on choisit plutôt `true`."
+  },
+  {
+    "id": 370,
+    "category": "Git",
+    "difficulty": "Intermédiaire",
+    "mission": "Vérifie que GitHub reconnaît ta clé SSH.",
+    "solution": "ssh -T git@github.com",
+    "patterns": [
+      "^ssh -T (ssh://)?git@github\\.com$"
+    ],
+    "hint": "Une connexion SSH à l'utilisateur `git`, sans demander de terminal.",
+    "explanation": "GitHub répond « Hi … ! You've successfully authenticated ». `-T` évite de réclamer un terminal, que GitHub ne fournit pas."
+  },
+  {
+    "id": 371,
+    "category": "Git",
+    "difficulty": "Intermédiaire",
+    "mission": "Ton dépôt utilise encore l'adresse https. Fais pointer `origin` vers `git@github.com:ada/projet.git`.",
+    "solution": "git remote set-url origin git@github.com:ada/projet.git",
+    "patterns": [
+      "^git remote set-url origin git@github\\.com:ada/projet(\\.git)?$"
+    ],
+    "hint": "Une sous-commande de `git remote` qui change une adresse existante.",
+    "explanation": "Une adresse https n'utilise jamais ta clé SSH. `git remote -v` permet de vérifier le résultat."
   }
 ]

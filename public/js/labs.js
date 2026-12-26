@@ -99,11 +99,6 @@ function startReview() {
 
 // --- Utilitaires d'affichage ---
 
-// Texte sûr, avec les `extraits` entre accents graves rendus en <code>
-function formatInline(text) {
-  return escapeHtmlCommon(text).replace(/`([^`]+)`/g, '<code>$1</code>');
-}
-
 function logLine(html, kind = '') {
   const line = document.createElement('div');
   line.className = `lab-log-line ${kind}`;
@@ -338,7 +333,7 @@ function showLab(lab) {
   revealBtn.disabled = false;
 
   // Pas de focus automatique sur écran tactile : le clavier virtuel masquerait la mission
-  if (!window.matchMedia('(pointer: coarse)').matches) labInput.focus();
+  if (!window.matchMedia('(pointer: coarse)').matches) labInput.focus({ preventScroll: true });
 }
 
 function setInputEnabled(enabled) {
@@ -354,13 +349,13 @@ function lockLab() {
   disarmReveal();
   renderChips();
   renderProgress();
-  nextBtn.focus();
+  nextBtn.focus({ preventScroll: true });
 }
 
 function showExplanation(solution, explanation) {
   explanationBox.innerHTML = `
     <div class="lab-solution">Solution : <code>${escapeHtmlCommon(solution)}</code></div>
-    <div>${formatInline(explanation)}</div>`;
+    <div>${formatInlineCode(explanation)}</div>`;
   explanationBox.style.display = 'block';
 }
 
@@ -397,7 +392,7 @@ async function submitCommand(event) {
     if (!res.ok) {
       logLine(`${escapeHtmlCommon(data.error || 'Erreur du serveur.')}`, 'warn');
       setInputEnabled(true);
-      labInput.focus();
+      labInput.focus({ preventScroll: true });
       return;
     }
 
@@ -420,7 +415,7 @@ async function submitCommand(event) {
       }
       playSound('playWrong');
       setInputEnabled(true);
-      labInput.focus();
+      labInput.focus({ preventScroll: true });
     }
   } catch (e) {
     logLine('Serveur injoignable, réessaie.', 'warn');
@@ -430,7 +425,7 @@ async function submitCommand(event) {
 
 function showHint() {
   if (!currentLab || locked) return;
-  hintBox.innerHTML = `${icon('lightbulb')} ${formatInline(currentLab.hint)}`;
+  hintBox.innerHTML = `${icon('lightbulb')} ${formatInlineCode(currentLab.hint)}`;
   hintBox.style.display = 'block';
   entryFor(currentLab.id).hinted = true;
   hintedNow = true;

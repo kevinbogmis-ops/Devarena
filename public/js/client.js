@@ -14,8 +14,11 @@ function escapeHtmlCommon(str) {
 }
 
 // Texte sûr, avec les `extraits` entre accents graves rendus en <code>
+// Hors du code, les espaces avant « : ; ? ! » » et après « deviennent insécables (pas de ponctuation seule en début de ligne).
 function formatInlineCode(text) {
-  return escapeHtmlCommon(text).replace(/`([^`]+)`/g, '<code>$1</code>');
+  return escapeHtmlCommon(text).split(/`([^`]+)`/).map((part, i) => i % 2
+    ? `<code>${part}</code>`
+    : part.replace(/« /g, '«\u00a0').replace(/ (?=[»:;?!](\s|[.,)]|$))/g, '\u00a0')).join('');
 }
 
 // Explication d'une question en HTML sûr : les commandes citées entre apostrophes

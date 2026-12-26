@@ -98,6 +98,19 @@ function createScene(root) {
     return el;
   }
 
+  // `a` est-il un ancêtre de `b` ? (git reset fait reculer une branche)
+  function isEarlier(commits, a, b) {
+    const parents = {};
+    commits.forEach(c => { parents[c.id] = c.parents || []; });
+    const todo = [...(parents[b] || [])], seen = new Set();
+    while (todo.length) {
+      const id = todo.pop();
+      if (id === a) return true;
+      if (!seen.has(id)) { seen.add(id); todo.push(...(parents[id] || [])); }
+    }
+    return false;
+  }
+
   function setMark(el, base, mark) {
     el.className = base + (mark ? ' mark-' + mark : '');
   }
@@ -161,7 +174,11 @@ function createScene(root) {
         if (animate && src) {
           el.classList.add('sc-pending');
           flights.push({ from: src, el, label: name });
-          events.push(`${name} part du dossier de travail vers l'index.`);
+          // Un commit défait (git reset --soft) rend ses changements à l'index ; sinon c'est un git add
+          const undone = prevCommits.find(c => !state.commits.some(x => x.id === c.id));
+          events.push(undone && state.commits.length < prevCommits.length
+            ? `Les changements du commit ${undone.id} restent dans l'index.`
+            : `${name} part du dossier de travail vers l'index.`);
         }
       }
     });
@@ -311,7 +328,7 @@ function createScene(root) {
           el.style.top = (c.lane > 0 ? pos[id].y + 60 + k * 26 : pos[id].y - 46 - k * 26) + 'px';
           if (moved) {
             touched.add('repo');
-            if (!newCommits.length) events.push(isHead && prev.head !== state.head ? `HEAD pointe maintenant sur ${name}.` : `${name} avance sur ${id}.`);
+            if (!newCommits.length) events.push(isHead && prev.head !== state.head ? `HEAD pointe maintenant sur ${name}.` : `${name} ${isEarlier(prevCommits, id, prevRefs[name]) ? 'recule' : 'avance'} sur ${id}.`);
           }
         });
       });

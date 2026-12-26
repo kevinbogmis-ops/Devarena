@@ -48,9 +48,7 @@ function playSound(name) {
 
 // `code` et **gras**, après échappement
 function fmt(text) {
-  return escapeHtmlCommon(text)
-    .replace(/`([^`]+)`/g, '<code>$1</code>')
-    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  return formatInlineCode(text).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
 }
 
 // Contenu d'un module (étapes, quiz). Un échec n'est pas gardé : on pourra réessayer.

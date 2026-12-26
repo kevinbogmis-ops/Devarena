@@ -85,7 +85,7 @@
     "pg-3-6": {
       "title": "Pro Git 3.6 Rebasing",
       "url": "https://git-scm.com/book/en/v2/Git-Branching-Rebasing",
-      "read": false
+      "read": true
     },
     "pg-6-2": {
       "title": "Pro Git 6.2 GitHub: Contributing to a Project",
@@ -100,7 +100,7 @@
     "pg-7-2": {
       "title": "Pro Git 7.2 Interactive Staging",
       "url": "https://git-scm.com/book/en/v2/Git-Tools-Interactive-Staging",
-      "read": false
+      "read": true
     },
     "pg-7-3": {
       "title": "Pro Git 7.3 Stashing and Cleaning",
@@ -110,7 +110,7 @@
     "pg-7-4": {
       "title": "Pro Git 7.4 Signing Your Work",
       "url": "https://git-scm.com/book/en/v2/Git-Tools-Signing-Your-Work",
-      "read": false
+      "read": true
     },
     "pg-7-5": {
       "title": "Pro Git 7.5 Searching",
@@ -120,12 +120,12 @@
     "pg-7-6": {
       "title": "Pro Git 7.6 Rewriting History",
       "url": "https://git-scm.com/book/en/v2/Git-Tools-Rewriting-History",
-      "read": false
+      "read": true
     },
     "pg-7-7": {
       "title": "Pro Git 7.7 Reset Demystified",
       "url": "https://git-scm.com/book/en/v2/Git-Tools-Reset-Demystified",
-      "read": false
+      "read": true
     },
     "pg-7-8": {
       "title": "Pro Git 7.8 Advanced Merging",
@@ -135,7 +135,7 @@
     "pg-7-10": {
       "title": "Pro Git 7.10 Debugging with Git",
       "url": "https://git-scm.com/book/en/v2/Git-Tools-Debugging-with-Git",
-      "read": false
+      "read": true
     },
     "pg-7-11": {
       "title": "Pro Git 7.11 Submodules",
@@ -145,27 +145,27 @@
     "pg-8-1": {
       "title": "Pro Git 8.1 Git Configuration",
       "url": "https://git-scm.com/book/en/v2/Customizing-Git-Git-Configuration",
-      "read": false
+      "read": true
     },
     "pg-8-3": {
       "title": "Pro Git 8.3 Git Hooks",
       "url": "https://git-scm.com/book/en/v2/Customizing-Git-Git-Hooks",
-      "read": false
+      "read": true
     },
     "pg-10-2": {
       "title": "Pro Git 10.2 Git Objects",
       "url": "https://git-scm.com/book/en/v2/Git-Internals-Git-Objects",
-      "read": false
+      "read": true
     },
     "pg-10-3": {
       "title": "Pro Git 10.3 Git References",
       "url": "https://git-scm.com/book/en/v2/Git-Internals-Git-References",
-      "read": false
+      "read": true
     },
     "pg-10-7": {
       "title": "Pro Git 10.7 Maintenance and Data Recovery",
       "url": "https://git-scm.com/book/en/v2/Git-Internals-Maintenance-and-Data-Recovery",
-      "read": false
+      "read": true
     },
     "gh-set-up-git": {
       "title": "GitHub Docs : Set up Git",
@@ -245,7 +245,7 @@
     "gh-line-endings": {
       "title": "GitHub Docs : Configuring Git to handle line endings",
       "url": "https://docs.github.com/en/get-started/git-basics/configuring-git-to-handle-line-endings",
-      "read": false
+      "read": true
     },
     "gh-planning": {
       "title": "GitHub Docs : Planning your work",
@@ -347,6 +347,21 @@
       "title": "Using keywords in issues and pull requests",
       "url": "https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/using-keywords-in-issues-and-pull-requests",
       "read": true
+    },
+    "git-restore": {
+      "title": "git-restore (référence)",
+      "url": "https://git-scm.com/docs/git-restore",
+      "read": true
+    },
+    "git-cherry-pick": {
+      "title": "git-cherry-pick (référence)",
+      "url": "https://git-scm.com/docs/git-cherry-pick",
+      "read": true
+    },
+    "gh-signing": {
+      "title": "Telling Git about your signing key (GitHub Docs)",
+      "url": "https://docs.github.com/en/authentication/managing-commit-signature-verification/telling-git-about-your-signing-key",
+      "read": true
     }
   },
   "topics": [
@@ -409,19 +424,22 @@
       "id": "config-defauts",
       "title": "Branche par défaut, éditeur, fins de ligne (CRLF/LF)",
       "level": "Intermédiaire",
-      "status": "planned",
+      "status": "covered",
       "lesson": "git-30",
       "refs": [
         "pg-8-1",
         "gh-line-endings"
       ],
       "commands": [
-        "git config --global init.defaultBranch main",
-        "git config --global core.editor"
+        "git config --global core.editor",
+        "git config --global core.autocrlf"
       ],
       "pitfalls": [
         "Éditeur ouvert par défaut (vim) quand on oublie -m",
         "Fins de ligne différentes entre Windows et Linux"
+      ],
+      "labs": [
+        369
       ]
     },
     {
@@ -520,9 +538,8 @@
       "id": "diff-staged",
       "title": "git diff --staged : comparer l'index au dernier commit",
       "level": "Débutant",
-      "status": "planned",
+      "status": "covered",
       "lesson": "git-3",
-      "todo": "Ajouter une étape git diff --staged à la leçon existante",
       "refs": [
         "pg-2-2"
       ],
@@ -531,6 +548,9 @@
       ],
       "pitfalls": [
         "git diff vide après git add : les changements sont dans l'index"
+      ],
+      "labs": [
+        357
       ]
     },
     {
@@ -673,7 +693,6 @@
         "pg-3-2"
       ],
       "commands": [
-        "git switch main",
         "git merge"
       ],
       "pitfalls": [
@@ -684,9 +703,8 @@
       "id": "merge-fast-forward",
       "title": "Fusion en avance rapide (fast-forward) et commit de fusion",
       "level": "Débutant",
-      "status": "planned",
+      "status": "covered",
       "lesson": "git-6",
-      "todo": "Ajouter le cas où main n'a pas avancé (fast-forward)",
       "refs": [
         "pg-3-2"
       ],
@@ -834,7 +852,7 @@
       "id": "auth-ssh",
       "title": "S'authentifier en SSH : générer une clé, l'ajouter à ssh-agent et à GitHub, tester",
       "level": "Intermédiaire",
-      "status": "planned",
+      "status": "covered",
       "lesson": "git-31",
       "refs": [
         "gh-ssh-keygen",
@@ -845,7 +863,7 @@
         "ssh-keygen -t ecdsa -b 384 -C",
         "ssh-add",
         "ssh -T git@github.com",
-        "gh ssh-key add"
+        "git remote set-url"
       ],
       "pitfalls": [
         "Permission denied (publickey)",
@@ -853,6 +871,10 @@
         "Windows : passphrase redemandée à chaque fois (ssh-agent / core.sshCommand)",
         "Une clé DSA n'est plus acceptée",
         "Une URL HTTPS reste en HTTPS : passer le remote en SSH (git remote set-url)"
+      ],
+      "labs": [
+        370,
+        371
       ]
     },
     {
@@ -1141,15 +1163,13 @@
       "id": "rebase",
       "title": "Rebaser une branche sur main (et ses risques)",
       "level": "Avancé",
-      "status": "planned",
+      "status": "covered",
       "lesson": "git-24",
       "refs": [
         "pg-3-6"
       ],
       "commands": [
-        "git rebase main",
-        "git rebase --continue",
-        "git rebase --abort"
+        "git rebase main"
       ],
       "pitfalls": [
         "Ne jamais rebaser des commits déjà partagés",
@@ -1157,13 +1177,16 @@
       ],
       "questions": [
         185
+      ],
+      "labs": [
+        358
       ]
     },
     {
       "id": "force-with-lease",
       "title": "Pousser après réécriture : --force-with-lease plutôt que --force",
       "level": "Expert",
-      "status": "planned",
+      "status": "covered",
       "lesson": "git-24",
       "refs": [
         "pg-3-6"
@@ -1176,13 +1199,16 @@
       ],
       "questions": [
         207
+      ],
+      "labs": [
+        359
       ]
     },
     {
       "id": "reecrire-historique",
-      "title": "Réécrire proprement : add -p, rebase -i (squash, reword, fixup), cherry-pick",
+      "title": "Réécrire proprement : add -p, rebase -i (squash, reword, fixup)",
       "level": "Avancé",
-      "status": "planned",
+      "status": "covered",
       "lesson": "git-25",
       "refs": [
         "pg-7-2",
@@ -1190,31 +1216,29 @@
       ],
       "commands": [
         "git add -p",
-        "git rebase -i",
-        "git cherry-pick"
+        "git rebase -i"
       ],
       "pitfalls": [
         "Réécrire un historique déjà poussé"
       ],
       "labs": [
-        48
+        48,
+        360
       ],
-      "questions": [
-        187
-      ]
+      "questions": []
     },
     {
       "id": "reset",
       "title": "git reset : --soft, --mixed, --hard",
       "level": "Avancé",
-      "status": "planned",
+      "status": "covered",
       "lesson": "git-26",
       "refs": [
         "pg-7-7"
       ],
       "commands": [
         "git reset --soft HEAD~1",
-        "git reset --mixed HEAD~1",
+        "git reset HEAD",
         "git reset --hard HEAD~1"
       ],
       "pitfalls": [
@@ -1222,33 +1246,39 @@
       ],
       "questions": [
         205
+      ],
+      "labs": [
+        362
       ]
     },
     {
       "id": "reflog",
       "title": "Retrouver des commits perdus avec git reflog",
       "level": "Avancé",
-      "status": "planned",
+      "status": "covered",
       "lesson": "git-26",
       "refs": [
         "pg-10-7"
       ],
       "commands": [
         "git reflog",
-        "git reset --hard HEAD@{1}"
+        "git reset --hard HEAD@{3}"
       ],
       "pitfalls": [
         "Le reflog est local et finit par expirer"
       ],
       "questions": [
         188
+      ],
+      "labs": [
+        363
       ]
     },
     {
       "id": "bisect-blame",
       "title": "Débusquer un bug : git bisect, git blame",
       "level": "Avancé",
-      "status": "planned",
+      "status": "covered",
       "lesson": "git-27",
       "refs": [
         "pg-7-10"
@@ -1262,6 +1292,10 @@
       "pitfalls": [],
       "questions": [
         206
+      ],
+      "labs": [
+        364,
+        365
       ]
     },
     {
@@ -1292,7 +1326,7 @@
       "id": "objets-refs",
       "title": "Ce que contient un dépôt : objets (blob, tree, commit) et références",
       "level": "Expert",
-      "status": "planned",
+      "status": "covered",
       "lesson": "git-28",
       "refs": [
         "pg-10-2",
@@ -1304,21 +1338,28 @@
       "pitfalls": [],
       "questions": [
         208
+      ],
+      "labs": [
+        366
       ]
     },
     {
-      "id": "hooks-signature",
-      "title": "Hooks (pre-commit) et commits signés",
+      "id": "hooks",
+      "title": "Automatiser un contrôle avec un hook pre-commit",
       "level": "Expert",
-      "status": "planned",
+      "status": "covered",
       "lesson": "git-29",
       "refs": [
-        "pg-8-3",
-        "pg-7-4"
+        "pg-8-3"
       ],
-      "commands": [],
+      "commands": [
+        "chmod +x .git/hooks/pre-commit"
+      ],
       "pitfalls": [
         "Un hook n'est pas versionné avec le dépôt par défaut"
+      ],
+      "labs": [
+        367
       ]
     },
     {
@@ -1412,6 +1453,49 @@
       "commands": [],
       "pitfalls": [],
       "reason": "Pro Git annexes A et B : le cours reste en ligne de commande"
+    },
+    {
+      "id": "cherry-pick",
+      "title": "Copier un seul commit : git cherry-pick",
+      "level": "Avancé",
+      "status": "covered",
+      "lesson": "git-35",
+      "refs": [
+        "git-cherry-pick"
+      ],
+      "commands": [
+        "git cherry-pick"
+      ],
+      "pitfalls": [
+        "C'est une copie : nouvel identifiant, l'original reste en place"
+      ],
+      "labs": [
+        361
+      ],
+      "questions": [
+        187
+      ]
+    },
+    {
+      "id": "signature",
+      "title": "Signer ses commits avec une clé SSH",
+      "level": "Expert",
+      "status": "covered",
+      "lesson": "git-36",
+      "refs": [
+        "pg-7-4",
+        "gh-signing"
+      ],
+      "commands": [
+        "git config --global gpg.format ssh",
+        "git commit -S"
+      ],
+      "pitfalls": [
+        "Sur GitHub, la clé de connexion doit être ajoutée une seconde fois en type Signing Key"
+      ],
+      "labs": [
+        368
+      ]
     }
   ]
 }
