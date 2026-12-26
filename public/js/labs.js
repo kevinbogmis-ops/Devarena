@@ -6,7 +6,7 @@
 // ==========================================================================
 
 const DIFFICULTY_ORDER = ['Débutant', 'Intermédiaire', 'Avancé', 'Expert'];
-const PROGRESS_KEY = 'devarena_labs_progress';
+const DUE_SESSION_SIZE = 10; // « À revoir aujourd'hui » se fait par séances courtes
 
 const categoryChips = document.getElementById('lab-category-chips');
 const difficultyChips = document.getElementById('lab-difficulty-chips');
@@ -34,7 +34,7 @@ const hintBox = document.getElementById('lab-hint');
 const explanationBox = document.getElementById('lab-explanation');
 
 let labs = [];
-let progress = loadProgress();
+let progress = loadLabsProgress();
 let selectedCategory = null;   // null = toutes
 let selectedDifficulty = null; // null = tous
 let currentLab = null;
@@ -49,33 +49,52 @@ const COURSE_ORDER_KEY = 'devarena_labs_course_order';
 let courseModules = [];
 const lessonOfLab = new Map();
 let courseOrder = localStorage.getItem(COURSE_ORDER_KEY) !== '0'; // true = suit l'ordre des leçons
+let reviewQueue = null; // séance « À revoir aujourd'hui » : ids des labs, ou null
+let hintedNow = false; // indice demandé pendant l'essai en cours
 let wantedLab = null; // ?lab=ID, consommé une seule fois
 
 // --- Progression (localStorage, toujours protégé : navigation privée, etc.) ---
 
-function loadProgress() {
-  try {
-    return JSON.parse(localStorage.getItem(PROGRESS_KEY)) || {};
-  } catch (e) {
-    return {};
-  }
-}
-
 function saveProgress() {
   try {
-    localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+    localStorage.setItem(LABS_PROGRESS_KEY, JSON.stringify(progress));
   } catch (e) {
     /* stockage indisponible : la progression vit le temps de la page */
   }
 }
 
 function entryFor(id) {
-  if (!progress[id]) progress[id] = { solved: false, attempts: 0, hinted: false, revealed: false };
+  if (!progress[id]) progress[id] = { solved: false, attempts: 0, hinted: false, revealed: false, lastSeen: 0, box: 0, due: 0 };
   return progress[id];
 }
 
 function isSolved(id) {
   return !!(progress[id] && progress[id].solved);
+}
+
+// Labs à revoir aujourd'hui, toutes catégories : solution vue d'abord, puis les plus en retard
+function dueLabs() {
+  const rank = l => (progress[l.id].box === 0 ? -1 : progress[l.id].due);
+  return labs.filter(l => isLabDue(progress[l.id])).sort((a, b) => rank(a) - rank(b));
+}
+
+function renderToday() {
+  renderDueToday({
+    items: dueLabs().map(l => ({ category: l.category, text: l.mission, missed: progress[l.id].box === 0 })),
+    upcoming: labs.map(l => progress[l.id]).filter(e => e && (e.solved || e.revealed) && !isRevisionDue(e)).map(e => e.due),
+    sessionSize: DUE_SESSION_SIZE,
+    noun: 'lab',
+    firstTime: 'Réussis un premier lab : il reviendra ici demain, puis de plus en plus tard.'
+  });
+}
+
+function startReview() {
+  const due = dueLabs().slice(0, DUE_SESSION_SIZE);
+  if (!due.length) return;
+  playSound('playClick');
+  reviewQueue = due.map(l => l.id);
+  showLab(due[0]);
+  document.getElementById('lab-terminal').scrollIntoView({ behavior: 'smooth' });
 }
 
 // --- Utilitaires d'affichage ---
@@ -116,6 +135,7 @@ function filteredLabs() {
 
 // Ouvre un lab en ajustant le filtre de difficulté s'il le masquait
 function openLab(lab) {
+  reviewQueue = null;
   if (!filteredLabs().some(l => l.id === lab.id)) selectedDifficulty = null;
   renderChips();
   renderProgress();
@@ -195,12 +215,14 @@ function renderProgress() {
   const list = filteredLabs();
   const solvedInFilter = list.filter(l => isSolved(l.id)).length;
   const solvedTotal = labs.filter(l => isSolved(l.id)).length;
+  renderToday();
   progressText.textContent = `${solvedTotal} / ${labs.length} réussis`;
   progressFill.style.width = list.length ? `${Math.round((solvedInFilter / list.length) * 100)}%` : '0%';
   renderPath();
 }
 
 function onFilterChange() {
+  reviewQueue = null;
   renderChips();
   renderProgress();
   showLab(takeWantedLab() || pickFirst());
@@ -252,14 +274,15 @@ function showLab(lab) {
   currentLab = lab;
   locked = false;
   failsOnCurrent = 0;
+  hintedNow = false;
   historyIndex = -1;
   disarmReveal();
 
   labBody.style.display = 'block';
   labEmpty.style.display = 'none';
 
-  const list = filteredLabs();
-  positionLabel.textContent = `${list.findIndex(l => l.id === lab.id) + 1} / ${list.length}`;
+  const order = reviewQueue || filteredLabs().map(l => l.id);
+  positionLabel.textContent = `${reviewQueue ? 'révision ' : ''}${order.indexOf(lab.id) + 1} / ${order.length}`;
   termTitle.textContent = `student@devarena:~/labs/${lab.category.toLowerCase()}`;
 
   const at = lessonOfLab.get(lab.id);
@@ -280,7 +303,11 @@ function showLab(lab) {
   difficultyBadge.textContent = lab.difficulty;
 
   const entry = progress[lab.id];
-  if (entry && entry.solved) {
+  if (isLabDue(entry)) {
+    statusBadge.textContent = 'À revoir';
+    statusBadge.className = 'badge badge-status-review';
+    statusBadge.style.display = '';
+  } else if (entry && entry.solved) {
     statusBadge.textContent = 'Réussi';
     statusBadge.className = 'badge badge-status-ok';
     statusBadge.style.display = '';
@@ -376,11 +403,10 @@ async function submitCommand(event) {
 
     const entry = entryFor(lab.id);
     if (data.correct) {
-      if (!entry.revealed) entry.solved = true;
+      const counted = recordLabSuccess(entry, { fails: failsOnCurrent, hinted: hintedNow });
       saveProgress();
-      logLine(entry.revealed
-        ? 'Correct ! (solution déjà vue : le lab n\'est pas compté comme réussi)'
-        : 'Correct !', 'ok');
+      logLine(counted ? 'Correct.' : 'Correct, mais tu viens de voir la solution : refais-le demain pour le valider.', 'ok');
+      logLine(`<span class="lab-comment"># Prochaine révision ${formatDue(entry.due)}.</span>`);
       showExplanation(data.solution, data.explanation);
       playSound('playCorrect');
       lockLab();
@@ -407,6 +433,7 @@ function showHint() {
   hintBox.innerHTML = `${icon('lightbulb')} ${formatInline(currentLab.hint)}`;
   hintBox.style.display = 'block';
   entryFor(currentLab.id).hinted = true;
+  hintedNow = true;
   saveProgress();
   playSound('playClick');
 }
@@ -434,9 +461,9 @@ async function revealSolution() {
     const data = await res.json();
     if (!res.ok || currentLab !== lab) return;
     const entry = entryFor(lab.id);
-    if (!entry.solved) entry.revealed = true;
+    recordLabReveal(entry);
     saveProgress();
-    logLine('<span class="lab-comment"># Solution affichée. Retente ce lab plus tard pour le valider.</span>');
+    logLine('<span class="lab-comment"># Solution affichée. Ce lab reviendra demain.</span>');
     showExplanation(data.solution, data.explanation);
     lockLab();
   } catch (e) {
@@ -446,8 +473,23 @@ async function revealSolution() {
 
 function goNext() {
   playSound('playClick');
+  if (reviewQueue) {
+    const next = reviewQueue[reviewQueue.indexOf(currentLab && currentLab.id) + 1];
+    if (next) { showLab(labs.find(l => l.id === next)); renderProgress(); return; }
+    endReview();
+    return;
+  }
   showLab(pickNext());
   renderProgress();
+}
+
+function endReview() {
+  reviewQueue = null;
+  renderProgress();
+  const left = dueLabs().length;
+  showEmpty(`<p>${left ? `Séance terminée. Il reste ${left} lab${left > 1 ? 's' : ''} à revoir aujourd'hui.` : 'Révision du jour terminée.'}</p>
+    <button type="button" class="btn btn-primary" id="lab-after-review">${left ? 'Continuer les révisions du jour' : 'Passer à un nouveau lab'}</button>`);
+  document.getElementById('lab-after-review').addEventListener('click', () => { if (left) startReview(); else { showLab(pickFirst()); renderProgress(); } });
 }
 
 // Historique des commandes : flèches haut/bas, comme dans un vrai terminal
@@ -487,19 +529,22 @@ if (courseOrderToggle) {
   courseOrderToggle.checked = courseOrder;
   courseOrderToggle.addEventListener('change', () => {
     courseOrder = courseOrderToggle.checked;
+    reviewQueue = null;
     try { localStorage.setItem(COURSE_ORDER_KEY, courseOrder ? '1' : '0'); } catch (e) { /* stockage indisponible */ }
     renderProgress();
     if (currentLab) showLab(currentLab); // met à jour la position dans la liste
   });
 }
+document.getElementById('rev-today-btn').addEventListener('click', startReview);
 todoOnlyToggle.addEventListener('change', () => {
+  reviewQueue = null;
   renderProgress();
   if (todoOnlyToggle.checked && currentLab && isSolved(currentLab.id)) showLab(pickNext());
   else if (!currentLab) showLab(pickFirst());
 });
 
-onProgressChanged(PROGRESS_KEY, () => {
-  progress = loadProgress();
+onProgressChanged(LABS_PROGRESS_KEY, () => {
+  progress = loadLabsProgress();
   if (labs.length) { renderChips(); renderProgress(); }
 });
 

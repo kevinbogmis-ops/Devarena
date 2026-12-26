@@ -48,13 +48,6 @@ function dueQuestions() {
   return questions.filter(q => isRevisionDue(progress[q.id])).sort((a, b) => rank(a) - rank(b));
 }
 
-// « demain », « dans 3 jours »
-function formatDue(due) {
-  const days = Math.round((revisionDueDate(due, 0) - revisionDueDate(Date.now(), 0)) / 86400000);
-  if (days <= 0) return 'aujourd\'hui';
-  return days === 1 ? 'demain' : `dans ${days} jours`;
-}
-
 function byId(id) {
   return questions.find(q => q.id === id);
 }
@@ -100,26 +93,16 @@ function makeChip(label, countText, active, onClick) {
   return chip;
 }
 
-// Bloc « À revoir aujourd'hui » : la première chose à faire en arrivant
 function renderToday() {
   const due = dueQuestions();
-  const n = due.length;
-  const upcoming = questions.map(q => progress[q.id]).filter(e => e && !isRevisionDue(e)).map(e => e.due);
-  const nextDue = upcoming.length ? Math.min(...upcoming) : null;
-  const nextCount = upcoming.filter(d => d === nextDue).length;
-
-  $('rev-today-count').className = `cap${n ? ' cap-ivory' : ''}`;
-  $('rev-today-count').textContent = n;
-  $('rev-today-title').textContent = n ? `question${n > 1 ? 's' : ''} à revoir aujourd'hui` : 'Rien à revoir aujourd\'hui';
-  const next = nextDue ? `${nextCount} question${nextCount > 1 ? 's' : ''} à revoir ${formatDue(nextDue)}.` : '';
-  if (n > 0) $('rev-today-text').textContent = n > DUE_SESSION_SIZE ? `Par séances de ${DUE_SESSION_SIZE}, en commençant par les ratées et les plus en retard.` : next;
-  else $('rev-today-text').textContent = next ? `Tu es à jour. Ensuite : ${next}` : 'Lance une première session : les questions vues reviendront ici au bon moment.';
-
-  $('rev-today-btn').style.display = n ? '' : 'none';
-  $('rev-today-btn').innerHTML = `${icon('play')} ${n > DUE_SESSION_SIZE ? `Réviser les ${DUE_SESSION_SIZE} premières` : 'Réviser maintenant'}`;
-  $('rev-start-btn').className = `btn ${n ? 'btn-secondary' : 'btn-primary'}`;
-  $('rev-today-list').style.display = n ? '' : 'none';
-  $('rev-today-items').innerHTML = due.map(q => `<li>${techLogoHtml(q.category)}<span>${formatInlineCode(q.question)}</span>${statusOf(q.id) === 'review' ? '<em>ratée</em>' : ''}</li>`).join('');
+  renderDueToday({
+    items: due.map(q => ({ category: q.category, text: q.question, missed: statusOf(q.id) === 'review' })),
+    upcoming: questions.map(q => progress[q.id]).filter(e => e && !isRevisionDue(e)).map(e => e.due),
+    sessionSize: DUE_SESSION_SIZE,
+    noun: 'question',
+    firstTime: 'Lance une première session : les questions vues reviendront ici au bon moment.'
+  });
+  $('rev-start-btn').className = `btn ${due.length ? 'btn-secondary' : 'btn-primary'}`;
 }
 
 function renderSetup() {

@@ -81,7 +81,7 @@ async function run() {
   };
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(require('path').join(__dirname, 'public/js/client.js'), 'utf8')
-    + '\nthis.api = { recordRevisionAnswer, markQuestionsForReview, loadRevisionProgress, isRevisionDue };', ctx);
+    + '\nthis.api = { recordRevisionAnswer, markQuestionsForReview, loadRevisionProgress, isRevisionDue, loadLabsProgress, recordLabSuccess, recordLabReveal, isLabDue };', ctx);
   const { recordRevisionAnswer, markQuestionsForReview, loadRevisionProgress, isRevisionDue } = ctx.api;
 
   const p = {};
@@ -132,6 +132,27 @@ async function run() {
   assert(old[3].box === 0 && old[3].due === midnight(0), 'Ancienne question ratée : à revoir tout de suite');
   console.log('7. ✓ Ancienne progression convertie sans rien perdre');
 
+  // 7bis. Labs : même calendrier, solution vue = à refaire le lendemain
+  const { loadLabsProgress, recordLabSuccess, recordLabReveal, isLabDue } = ctx.api;
+  const fresh = () => ({ solved: false, attempts: 0, hinted: false, revealed: false, lastSeen: 0, box: 0, due: 0 });
+  const lab = fresh();
+  assert(!isLabDue(lab), 'Un lab jamais réussi est à faire, pas à revoir');
+  assert(recordLabSuccess(lab, { fails: 2 }, at(0, 10)) && lab.solved && lab.due === midnight(1), 'Premier succès : revient demain');
+  recordLabSuccess(lab, {}, at(1, 10));
+  assert(lab.box === 2 && lab.due === midnight(4), 'Deuxième succès à l\'échéance : revient 3 jours plus tard');
+  recordLabSuccess(lab, { hinted: true }, at(4, 10));
+  assert(lab.box === 1 && lab.due === midnight(5), 'Réussi avec l\'indice : revient le lendemain');
+  recordLabReveal(lab, at(5, 10));
+  assert(lab.solved && lab.box === 0 && lab.due === midnight(6), 'Solution revue : le lab reste réussi mais revient le lendemain');
+  const seen = fresh();
+  recordLabReveal(seen, at(0, 10));
+  assert(!recordLabSuccess(seen, {}, at(0, 11)) && !seen.solved, 'Recopier la solution le jour même ne valide pas le lab');
+  assert(recordLabSuccess(seen, {}, at(1, 8)) && seen.solved && !seen.revealed, 'Le lendemain, un lab dont la solution a été vue peut être validé');
+  store.devarena_labs_progress = JSON.stringify({ 1: { solved: true, attempts: 1, hinted: false, revealed: false }, 2: { solved: false, attempts: 3, hinted: false, revealed: false } });
+  const oldLabs = loadLabsProgress();
+  assert(oldLabs[1].solved && isLabDue(oldLabs[1]) && !isLabDue(oldLabs[2]), 'Labs déjà réussis : gardés, et à revoir');
+  console.log('7bis. ✓ Labs : même calendrier, indice ou solution = retour le lendemain, anciens labs conservés');
+
   // 8. Sauvegarde : export, contrôle du fichier, fusion
   vm.runInContext(fs.readFileSync(require('path').join(__dirname, 'public/js/backup.js'), 'utf8')
     + '\nthis.backup = { buildBackup, parseBackup, mergeProgress, readLocalProgress, writeProgress, progressCounts };', ctx);
@@ -166,7 +187,7 @@ async function run() {
     revision: { 1: { ...rev(2, 'ok', 1, 1), box: 99 }, 2: { ...rev(2, 'ok', 1, 1), due: 'demain' }, 3: null, 4: rev(2, '<b>', 1, 1) }
   }), now);
   assert(same(evil.courses, { 'git-3': { done: true, score: 1, total: 1 } }), 'Cours : entrées piégées ou champs inconnus non filtrés');
-  assert(same(evil.labs, { 7: { solved: false, attempts: 0, hinted: false, revealed: false } }), 'Labs : entrées piégées non filtrées');
+  assert(same(evil.labs, { 7: { solved: false, attempts: 0, hinted: false, revealed: false, lastSeen: 0, box: 0, due: 0 } }), 'Labs : entrées piégées non filtrées');
   assert(Object.keys(evil.revision).length === 0, 'Révision : entrées invalides non filtrées');
   const refused = text => { try { parseBackup(text, now); return ''; } catch (e) { return e.message; } };
   assert(['pas du json', 'null', '[]', '{}', '{"app":"autre","version":1}'].every(t => /pas une sauvegarde/.test(refused(t))), 'Un fichier étranger doit être refusé');

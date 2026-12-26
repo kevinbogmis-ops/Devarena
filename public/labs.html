@@ -37,8 +37,22 @@
       <div class="labs-panel-body">
         <p class="labs-intro">
           Une mission, un terminal : tape la commande qui répond. Les variantes courantes sont acceptées
-          (ordre des options, formes longues, abréviations). Ta progression reste dans ce navigateur.
+          (ordre des options, formes longues, abréviations). Un lab réussi revient après 1, 3, 7 puis 21 jours.
+          Ta progression reste dans ce navigateur : <a href="progression.html">sauvegarde-la</a>.
         </p>
+
+        <div id="rev-today" class="rev-today">
+          <span id="rev-today-count" class="cap">0</span>
+          <div class="rev-today-body">
+            <h2 id="rev-today-title">Rien à revoir aujourd'hui</h2>
+            <p id="rev-today-text"></p>
+          </div>
+          <button type="button" id="rev-today-btn" class="btn btn-primary" style="display: none;"></button>
+          <details id="rev-today-list" class="rev-today-list" style="display: none;">
+            <summary>Voir la liste</summary>
+            <ul id="rev-today-items"></ul>
+          </details>
+        </div>
 
         <div class="labs-filter-label">Catégorie</div>
         <div id="lab-category-chips" class="filter-chips"></div>

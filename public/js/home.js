@@ -3,11 +3,11 @@
 // Une vraie question se joue sur les touches A à D (clic, ou clavier physique).
 // ==========================================================================
 
-// Rappel : nombre de questions à revoir aujourd'hui (répétition espacée, client.js)
+// Rappel : questions et labs à revoir aujourd'hui (répétition espacée, client.js)
 (function () {
-  const due = Object.values(loadRevisionProgress()).filter(e => isRevisionDue(e)).length;
-  const el = document.getElementById('home-due');
-  if (el && due > 0) el.textContent = `${due} à revoir`;
+  const show = (id, due) => { if (due > 0) document.getElementById(id).textContent = `${due} à revoir`; };
+  show('home-due', Object.values(loadRevisionProgress()).filter(e => isRevisionDue(e)).length);
+  show('home-due-labs', Object.values(loadLabsProgress()).filter(e => isLabDue(e)).length);
 })();
 
 (function () {

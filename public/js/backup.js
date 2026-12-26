@@ -10,11 +10,23 @@ const BACKUP_MAX_BYTES = 2 * 1024 * 1024;
 const LAST_BACKUP_KEY = 'devarena_last_backup';
 const BACKUP_KEYS = {
   courses: 'devarena_courses_progress',
-  labs: 'devarena_labs_progress',
+  labs: LABS_PROGRESS_KEY,
   revision: REVISION_PROGRESS_KEY
 };
 
 const isCount = n => Number.isInteger(n) && n >= 0 && n <= 1e6;
+
+// Calendrier de révision, commun aux questions et aux labs
+function cleanSchedule(e, now) {
+  if (!Number.isInteger(e.box) || e.box < 0 || e.box >= REVISION_INTERVALS.length) return null;
+  if (!Number.isFinite(e.lastSeen) || !Number.isFinite(e.due)) return null;
+  return {
+    // Horloge d'un autre appareil en avance : on ne planifie rien au-delà du plus long palier
+    lastSeen: Math.min(e.lastSeen, now),
+    box: e.box,
+    due: Math.min(e.due, revisionDueDate(now, REVISION_INTERVALS[REVISION_INTERVALS.length - 1]))
+  };
+}
 
 // Un contrôle par type d'entrée : renvoie une copie propre, ou null si elle est inutilisable
 const BACKUP_CLEANERS = {
@@ -25,20 +37,21 @@ const BACKUP_CLEANERS = {
   },
   labs: {
     id: /^\d{1,6}$/,
-    entry: e => ({ solved: e.solved === true, attempts: isCount(e.attempts) ? e.attempts : 0, hinted: e.hinted === true, revealed: e.revealed === true })
+    entry: (e, now) => {
+      const solved = e.solved === true;
+      return {
+        solved, attempts: isCount(e.attempts) ? e.attempts : 0, hinted: e.hinted === true, revealed: !solved && e.revealed === true,
+        // Sauvegarde d'avant la répétition espacée : à revoir maintenant
+        ...(cleanSchedule(e, now) || { lastSeen: 0, box: solved ? 1 : 0, due: 0 })
+      };
+    }
   },
   revision: {
     id: /^\d{1,6}$/,
     entry: (e, now) => {
       if (![e.attempts, e.correct, e.streak].every(isCount) || !['ok', 'ko'].includes(e.lastResult)) return null;
-      if (!Number.isInteger(e.box) || !REVISION_INTERVALS[e.box] && e.box !== 0) return null;
-      if (!Number.isFinite(e.lastSeen) || !Number.isFinite(e.due)) return null;
-      return {
-        attempts: e.attempts, correct: e.correct, streak: e.streak, lastResult: e.lastResult, box: e.box,
-        // Horloge d'un autre appareil en avance : on ne planifie rien au-delà du plus long palier
-        lastSeen: Math.min(e.lastSeen, now),
-        due: Math.min(e.due, revisionDueDate(now, REVISION_INTERVALS[REVISION_INTERVALS.length - 1]))
-      };
+      const schedule = cleanSchedule(e, now);
+      return schedule && { attempts: e.attempts, correct: e.correct, streak: e.streak, lastResult: e.lastResult, ...schedule };
     }
   }
 };
@@ -48,7 +61,8 @@ const BACKUP_MERGERS = {
   courses: (a, b) => (b.score * (a.total || 1) > a.score * (b.total || 1) ? b : a),
   labs: (a, b) => {
     const solved = a.solved || b.solved;
-    return { solved, attempts: Math.max(a.attempts, b.attempts), hinted: a.hinted || b.hinted, revealed: !solved && (a.revealed || b.revealed) };
+    const { lastSeen, box, due } = b.lastSeen > a.lastSeen ? b : a; // calendrier du dernier passage
+    return { solved, attempts: Math.max(a.attempts, b.attempts), hinted: a.hinted || b.hinted, revealed: !solved && (a.revealed || b.revealed), lastSeen, box, due };
   },
   revision: (a, b) => (b.lastSeen > a.lastSeen ? b : a) // la réponse la plus récente fait foi
 };
@@ -69,7 +83,7 @@ function readLocalProgress(now = Date.now()) {
   const read = key => { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } };
   return {
     courses: cleanProgress('courses', read(BACKUP_KEYS.courses), now),
-    labs: cleanProgress('labs', read(BACKUP_KEYS.labs), now),
+    labs: cleanProgress('labs', loadLabsProgress(), now),
     revision: cleanProgress('revision', loadRevisionProgress(), now)
   };
 }

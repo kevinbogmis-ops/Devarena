@@ -20,12 +20,8 @@ let progress = loadProgress();
 let currentModule = null; // module ouvert dans la vue liste (null = catalogue)
 
 // Progression des labs (écrite par labs.js) : lue ici pour montrer l'avancement cours + labs
-const LABS_PROGRESS_KEY = 'devarena_labs_progress';
-function loadLabProgress() {
-  try { return JSON.parse(localStorage.getItem(LABS_PROGRESS_KEY)) || {}; } catch (e) { return {}; }
-}
 function labStats(lessons) {
-  const p = loadLabProgress();
+  const p = loadLabsProgress();
   const ids = [...new Set(lessons.flatMap(l => l.labs || []))];
   return { done: ids.filter(id => p[id] && p[id].solved).length, total: ids.length };
 }
@@ -374,7 +370,7 @@ async function showLessonLabs() {
   const current = lesson.id;
   const catalog = await loadLabsCatalog();
   if (!lesson || lesson.id !== current) return; // l'apprenant a changé de leçon entre-temps
-  const p = loadLabProgress();
+  const p = loadLabsProgress();
   const solved = id => !!(p[id] && p[id].solved);
   const todo = ids.find(id => !solved(id));
   const doneCount = ids.filter(solved).length;
