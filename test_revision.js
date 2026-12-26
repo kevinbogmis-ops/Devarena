@@ -132,7 +132,61 @@ async function run() {
   assert(old[3].box === 0 && old[3].due === midnight(0), 'Ancienne question ratée : à revoir tout de suite');
   console.log('7. ✓ Ancienne progression convertie sans rien perdre');
 
-  // 8. Cours : catalogue léger, module à la demande, réponses compressées
+  // 8. Sauvegarde : export, contrôle du fichier, fusion
+  vm.runInContext(fs.readFileSync(require('path').join(__dirname, 'public/js/backup.js'), 'utf8')
+    + '\nthis.backup = { buildBackup, parseBackup, mergeProgress, readLocalProgress, writeProgress, progressCounts };', ctx);
+  const { buildBackup, parseBackup, mergeProgress, readLocalProgress, writeProgress, progressCounts } = ctx.backup;
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const rev = (box, lastResult, seen, due) => ({ attempts: 3, correct: 2, streak: box, lastResult, lastSeen: seen, box, due });
+  const now = at(10, 12);
+  store.devarena_courses_progress = JSON.stringify({ 'git-1': { done: true, score: 1, total: 2 }, 'git-2': { done: true, score: 2, total: 2 } });
+  store.devarena_labs_progress = JSON.stringify({ 5: { solved: true, attempts: 2, hinted: false, revealed: false }, 6: { solved: false, attempts: 1, hinted: false, revealed: true } });
+  store.devarena_revision_progress = JSON.stringify({ 1: rev(2, 'ok', at(1, 9), midnight(4)), 2: rev(0, 'ko', at(8, 9), at(8, 9)) });
+  const local = readLocalProgress(now);
+  const roundTrip = parseBackup(JSON.stringify(buildBackup(now)), now);
+  assert(same([roundTrip.courses, roundTrip.labs, roundTrip.revision], [local.courses, local.labs, local.revision]), 'Un export relu doit redonner la même progression');
+  assert(same(mergeProgress(local, roundTrip), local), 'Réimporter sa propre sauvegarde ne doit rien changer');
+
+  const other = {
+    app: 'devarena', version: 1, exportedAt: new Date(now).toISOString(),
+    courses: { 'git-1': { done: true, score: 2, total: 2 }, 'git-2': { done: true, score: 0, total: 2 }, 'docker-1': { done: true, score: 1, total: 1 } },
+    labs: { 5: { solved: false, attempts: 9, hinted: true, revealed: true }, 6: { solved: true, attempts: 1, hinted: false, revealed: false } },
+    revision: { 1: rev(0, 'ko', at(9, 9), at(9, 9)), 2: rev(3, 'ok', at(2, 9), midnight(9)), 3: rev(4, 'ok', at(400, 9), midnight(900)) }
+  };
+  const merged = mergeProgress(local, parseBackup(JSON.stringify(other), now));
+  assert(merged.courses['git-1'].score === 2 && merged.courses['git-2'].score === 2 && merged.courses['docker-1'], 'Cours : meilleur score gardé, leçons réunies');
+  assert(merged.labs[5].solved && merged.labs[6].solved && !merged.labs[6].revealed, 'Labs : réussi sur un appareil = réussi');
+  assert(merged.revision[1].lastResult === 'ko' && merged.revision[2].lastResult === 'ko', 'Révision : la réponse la plus récente fait foi, dans les deux sens');
+  assert(merged.revision[3].lastSeen === now && merged.revision[3].due === midnight(31), 'Horloge en avance : dates ramenées à des valeurs plausibles');
+
+  const evil = parseBackup(JSON.stringify({
+    ...other,
+    courses: { 'git-1': { done: true, score: '<img src=x>', total: 2 }, 'x"><b>': { done: true, score: 1, total: 1 }, 'git-3': { done: true, score: 1, total: 1, extra: '<b>' } },
+    labs: JSON.parse('{"__proto__": {"solved": true}, "constructor": {"solved": true}, "7": {"solved": "oui", "attempts": -4}}'),
+    revision: { 1: { ...rev(2, 'ok', 1, 1), box: 99 }, 2: { ...rev(2, 'ok', 1, 1), due: 'demain' }, 3: null, 4: rev(2, '<b>', 1, 1) }
+  }), now);
+  assert(same(evil.courses, { 'git-3': { done: true, score: 1, total: 1 } }), 'Cours : entrées piégées ou champs inconnus non filtrés');
+  assert(same(evil.labs, { 7: { solved: false, attempts: 0, hinted: false, revealed: false } }), 'Labs : entrées piégées non filtrées');
+  assert(Object.keys(evil.revision).length === 0, 'Révision : entrées invalides non filtrées');
+  const refused = text => { try { parseBackup(text, now); return ''; } catch (e) { return e.message; } };
+  assert(['pas du json', 'null', '[]', '{}', '{"app":"autre","version":1}'].every(t => /pas une sauvegarde/.test(refused(t))), 'Un fichier étranger doit être refusé');
+  assert(/plus récente/.test(refused(JSON.stringify({ ...other, version: 2 }))), 'Version future : refusée avec une explication');
+  assert(/aucune progression/.test(refused('{"app":"devarena","version":1}')), 'Sauvegarde vide : refusée');
+
+  // Écriture tout ou rien : la dernière écriture échoue, tout doit revenir comme avant
+  const snapshot = { ...store };
+  const { setItem } = ctx.localStorage;
+  let writes = 0;
+  ctx.localStorage.setItem = (k, v) => { if (++writes === 3) throw new Error('quota'); setItem(k, v); };
+  let writeError = '';
+  try { writeProgress(merged); } catch (e) { writeError = e.message; }
+  ctx.localStorage.setItem = setItem;
+  assert(/n'a pas changé/.test(writeError) && same(store, snapshot), 'Écriture refusée : la progression d\'avant doit être intacte');
+  writeProgress(merged);
+  assert(same(progressCounts(readLocalProgress(now)), { lessons: 3, labs: 2, seen: 3, mastered: 1 }), 'Bilan après import incorrect');
+  console.log('8. ✓ Sauvegarde : aller-retour, fusion, fichiers étrangers ou piégés refusés, écriture tout ou rien');
+
+  // 9. Cours : catalogue léger, module à la demande, réponses compressées
   const courses = require('./courses.json');
   const catRes = await fetch(`${BASE}/api/courses`);
   const catalog = await catRes.json();
@@ -147,9 +201,9 @@ async function run() {
     assert(JSON.stringify(full) === JSON.stringify(m), `Module ${m.id} incomplet`);
   }
   assert((await fetch(`${BASE}/api/courses/inconnu`)).status === 404, 'Module inconnu : 404 attendu');
-  console.log(`8. ✓ Cours : catalogue sans contenu, ${courses.modules.length} modules complets à la demande, compression, 404`);
+  console.log(`9. ✓ Cours : catalogue sans contenu, ${courses.modules.length} modules complets à la demande, compression, 404`);
 
-  console.log('\n✅ MODE RÉVISION VALIDÉ : QUESTIONS SANS RÉPONSE, CORRECTION CÔTÉ SERVEUR, ERREURS GÉRÉES, RÉPÉTITION ESPACÉE, COURS À LA DEMANDE !');
+  console.log('\n✅ MODE RÉVISION VALIDÉ : QUESTIONS SANS RÉPONSE, CORRECTION CÔTÉ SERVEUR, ERREURS GÉRÉES, RÉPÉTITION ESPACÉE, SAUVEGARDE, COURS À LA DEMANDE !');
 }
 
 run()

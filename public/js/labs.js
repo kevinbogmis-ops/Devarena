@@ -498,6 +498,11 @@ todoOnlyToggle.addEventListener('change', () => {
   else if (!currentLab) showLab(pickFirst());
 });
 
+onProgressChanged(PROGRESS_KEY, () => {
+  progress = loadProgress();
+  if (labs.length) { renderChips(); renderProgress(); }
+});
+
 // --- Chargement ---
 
 async function init() {

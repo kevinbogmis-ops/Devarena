@@ -10,7 +10,6 @@
 
 const DIFFICULTY_ORDER = ['Débutant', 'Intermédiaire', 'Avancé', 'Expert'];
 const SESSION_SIZES = [10, 20, 50];
-const MASTERY_BOX = 2;
 const DUE_SESSION_SIZE = 20; // « À revoir aujourd'hui » se fait par séances courtes
 const MAX_REQUEUE = 2;      // nombre de retours d'une même question dans une session
 const REQUEUE_DISTANCE = 3; // elle revient 3 questions plus loin
@@ -39,7 +38,7 @@ function statusOf(id) {
   const e = progress[id];
   if (!e) return 'new';
   if (e.lastResult === 'ko') return 'review';
-  if (e.box >= MASTERY_BOX) return 'mastered';
+  if (e.box >= REVISION_MASTERY_BOX) return 'mastered';
   return 'learning';
 }
 
@@ -413,6 +412,11 @@ document.addEventListener('keydown', (e) => {
     e.preventDefault();
     next();
   }
+});
+
+onProgressChanged(REVISION_PROGRESS_KEY, () => {
+  progress = loadRevisionProgress();
+  if (questions.length) renderSetup();
 });
 
 // --- Chargement ---

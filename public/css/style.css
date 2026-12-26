@@ -1739,6 +1739,25 @@ body.infected {
   .rev-today .btn { grid-column: 1 / -1; }
 }
 
+/* Sauvegarde de la progression (progression.html) */
+.rev-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-top: 20px; font-size: 0.9rem; }
+.rev-footer a { color: var(--text-secondary); text-underline-offset: 4px; }
+.rev-footer .rev-reset { margin-top: 0; }
+.backup-page .rev-stats { margin: 24px 0; }
+.backup-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.backup-message { min-height: 24px; margin-top: 12px; color: var(--text-secondary); }
+.backup-message.is-ok { color: var(--color-d); }
+.backup-message.is-ko { color: var(--color-a); }
+.backup-preview { margin-top: 12px; padding: 24px; background: var(--bg-panel); border: 1px solid var(--border-strong); border-radius: 16px; }
+.backup-preview h2 { font-size: 1.1rem; font-weight: 500; }
+.backup-preview table { width: 100%; margin: 16px 0; border-collapse: collapse; }
+.backup-preview th, .backup-preview td { padding: 12px 0 12px 12px; border-top: 1px solid var(--border-color); text-align: right; font-weight: 400; font-variant-numeric: tabular-nums; }
+.backup-preview thead th, .backup-preview thead td { border-top: 0; padding-top: 0; color: var(--text-muted); font-size: 0.85rem; }
+.backup-preview tbody th { padding-left: 0; text-align: left; color: var(--text-secondary); }
+.backup-preview td:last-child { color: var(--accent); }
+.backup-preview p { margin-bottom: 20px; font-size: 0.9rem; color: var(--text-secondary); }
+@media (max-width: 600px) { .backup-actions .btn { width: 100%; } }
+
 .rev-stats {
   display: grid;
   grid-template-columns: repeat(4, 1fr);

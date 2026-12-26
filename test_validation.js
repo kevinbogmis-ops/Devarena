@@ -180,6 +180,7 @@ const requiredFiles = [
   'public/admin.html',
   'public/labs.html',
   'public/revision.html',
+  'public/progression.html',
   'public/css/style.css',
   'public/js/sound.js',
   'public/js/fx.js',
@@ -214,7 +215,7 @@ requiredFiles.forEach(file => {
 
 // 3. Vérification des balises script et liens CSS dans les HTML
 console.log('\n3. Cohérence des imports dans les fichiers HTML...');
-const httpOnlyPages = ['public/admin.html', 'public/labs.html', 'public/revision.html', 'public/cours.html'];
+const httpOnlyPages = ['public/admin.html', 'public/labs.html', 'public/revision.html', 'public/cours.html', 'public/progression.html'];
 ['public/index.html', 'public/host.html', 'public/player.html', ...httpOnlyPages].forEach(htmlFile => {
   const content = fs.readFileSync(path.join(__dirname, htmlFile), 'utf8');
   if (!content.includes('css/style.css')) {

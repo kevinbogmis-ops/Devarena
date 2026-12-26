@@ -89,7 +89,8 @@ function renderCatalog() {
   box.innerHTML = `
     <h1 class="catalog-title">Cours</h1>
     <p class="lesson-goal">${course.modules.length} parcours, ${totalAll} leçons courtes avec une scène qui montre ce qui se passe vraiment. ${doneAll ? `Tu en as terminé ${doneAll}.` : 'Choisis une techno pour commencer.'}</p>
-    <div class="module-grid"></div>`;
+    <div class="module-grid"></div>
+    <p class="module-more"><a href="progression.html">Sauvegarder ou transférer ma progression</a></p>`;
   const grid = box.querySelector('.module-grid');
   course.modules.forEach(m => {
     const done = m.lessons.filter(isDone).length, total = m.lessons.length;
@@ -443,6 +444,7 @@ async function init() {
     location.hash = list[idx + 1].id;
   });
   window.addEventListener('hashchange', route);
+  onProgressChanged(null, () => { progress = loadProgress(); if (!lesson) renderList(); });
   route();
 }
 

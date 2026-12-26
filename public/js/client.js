@@ -45,6 +45,7 @@ const REVISION_PROGRESS_KEY = 'devarena_revision_progress';
 // Répétition espacée : `box` = palier atteint (0 = ratée), `due` = date de la prochaine révision.
 // Réussir une question arrivée à échéance la fait monter d'un palier ; la rater la ramène à 0.
 const REVISION_INTERVALS = [0, 1, 3, 7, 21]; // jours d'attente, par palier
+const REVISION_MASTERY_BOX = 2;              // palier à partir duquel une question est maîtrisée
 
 // Minuit (heure locale) du jour de `from`, plus `days` jours : l'heure de la séance ne compte pas
 function revisionDueDate(from, days) {
@@ -104,6 +105,13 @@ function recordRevisionAnswer(progress, questionId, isCorrect, now = Date.now())
   }
   progress[questionId] = entry;
   return entry;
+}
+
+// Progression modifiée ailleurs (autre onglet, ou import puis bouton Retour) : la page doit la
+// relire, sinon son prochain enregistrement écraserait la nouvelle. `key` null = toutes les clés.
+function onProgressChanged(key, reload) {
+  window.addEventListener('storage', e => { if (key === null || e.key === null || e.key === key) reload(); });
+  window.addEventListener('pageshow', e => { if (e.persisted) reload(); });
 }
 
 function markQuestionsForReview(questionIds) {

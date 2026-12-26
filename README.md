@@ -144,6 +144,7 @@ devarena/
     ├── admin.html             # Éditeur de questions
     ├── labs.html              # Labs commandes (terminal d'entraînement solo)
     ├── revision.html          # Mode révision (quiz solo, progression locale)
+    ├── progression.html       # Bilan, sauvegarde et import de la progression
     ├── css/style.css          # Design system « ink » (Geist, un accent, aucune lueur)
     └── js/
         ├── client.js          # Utilitaires partagés
@@ -152,6 +153,7 @@ devarena/
         ├── admin.js           # Contrôleur de l'éditeur
         ├── labs.js            # Contrôleur des labs commandes
         ├── revision.js        # Contrôleur du mode révision
+        ├── backup.js          # Export, contrôle et fusion de la progression (progression.js : la page)
         ├── fx.js              # Animations (machine à écrire, compteurs, confettis)
         ├── sound.js           # Synthé Web Audio (bruitages + musique chiptune)
         └── qrcode.js          # Génération du QR code
@@ -316,7 +318,7 @@ Pour réviser seul les 242 questions, à son rythme : **`http://localhost:3300/r
 - **Lien avec le multijoueur** : les questions ratées en partie sont à revoir le jour même, et le récapitulatif de fin de partie propose de les réviser tout de suite.
 - **Progression** par catégorie (maîtrisées / total), filtres par catégorie et niveau, sessions de 10, 20 ou 50 questions, bouton « Revoir mes erreurs ».
 - **Clavier** : touches A à D (ou 1 à 4) pour répondre, Entrée pour continuer.
-- **Sans compte** : la progression reste dans le navigateur (bouton de réinitialisation à double confirmation). Comme en partie, la bonne réponse n'est envoyée qu'après la réponse du joueur.
+- **Sans compte** : la progression reste dans le navigateur (bouton de réinitialisation à double confirmation). La page **« Ma progression »** (`/progression.html`) la sauvegarde dans un fichier (cours, labs et révision) et l'importe sur un autre appareil : les deux progressions sont réunies, avec un aperçu avant de valider. Comme en partie, la bonne réponse n'est envoyée qu'après la réponse du joueur.
 
 ---
 
