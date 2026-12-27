@@ -4733,5 +4733,65 @@
     ],
     "hint": "`show` affiche un réglage de PostgreSQL.",
     "explanation": "Chaque connexion est un processus. Au-delà de cette limite : « too many clients already ». Le pooler évite d'y arriver."
+  },
+  {
+    "id": 389,
+    "category": "Docker",
+    "difficulty": "Débutant",
+    "mission": "Docker vient d'être installé. Lance l'image de test officielle, qui vérifie toute la chaîne.",
+    "solution": "docker run hello-world",
+    "patterns": [
+      "^docker (container )?run (--rm )?hello-world(:latest)?$"
+    ],
+    "hint": "Une image qui dit bonjour.",
+    "explanation": "Docker télécharge l'image, crée un conteneur, affiche sa sortie : si le message apparaît, tout fonctionne."
+  },
+  {
+    "id": 390,
+    "category": "Docker",
+    "difficulty": "Expert",
+    "mission": "Sur ton PC, lance la variante ARM (`linux/arm64`) de l'image `hello:1.0`, avec suppression automatique du conteneur.",
+    "solution": "docker run --rm --platform linux/arm64 hello:1.0",
+    "patterns": [
+      "^docker (container )?run (--rm --platform[ =]linux/arm64|--platform[ =]linux/arm64 --rm) hello:1\\.0$"
+    ],
+    "hint": "Une option de `docker run` choisit la plateforme.",
+    "explanation": "Sans `--platform`, Docker prend la variante de ta machine. L'émulation permet de vérifier l'autre avant de publier."
+  },
+  {
+    "id": 391,
+    "category": "Docker",
+    "difficulty": "Expert",
+    "mission": "Construis l'image `api:1.0` en fournissant le fichier `jeton.txt` comme secret de build, sous le nom `jeton`.",
+    "solution": "docker build --secret id=jeton,src=jeton.txt -t api:1.0 .",
+    "patterns": [
+      "^docker (buildx )?build (--secret id=jeton,(src|source)=(\\./)?jeton\\.txt (-t|--tag) api:1\\.0|(-t|--tag) api:1\\.0 --secret id=jeton,(src|source)=(\\./)?jeton\\.txt) \\.$"
+    ],
+    "hint": "L'option `--secret` attend un `id` et un `src`.",
+    "explanation": "Le Dockerfile le lit avec `RUN --mount=type=secret,id=jeton`. Contrairement à `--build-arg`, rien ne reste dans l'image."
+  },
+  {
+    "id": 392,
+    "category": "Docker",
+    "difficulty": "Avancé",
+    "mission": "Lance `api:1.0` sans aucune capacité Linux et avec un disque en lecture seule.",
+    "solution": "docker run --cap-drop ALL --read-only api:1.0",
+    "patterns": [
+      "^docker (container )?run (-d |--rm )?(--cap-drop[ =](ALL|all) --read-only|--read-only --cap-drop[ =](ALL|all)) api:1\\.0$"
+    ],
+    "hint": "Deux options : l'une retire les capacités, l'autre protège le disque.",
+    "explanation": "On ajoute ensuite `--tmpfs /tmp` si l'application a besoin d'écrire, et `--cap-add` pour une capacité précise."
+  },
+  {
+    "id": 393,
+    "category": "Docker",
+    "difficulty": "Avancé",
+    "mission": "Crée un réseau `prive` dont les conteneurs ne peuvent pas joindre Internet.",
+    "solution": "docker network create --internal prive",
+    "patterns": [
+      "^docker network create ((-d|--driver)[ =]bridge )?--internal ((-d|--driver)[ =]bridge )?prive$"
+    ],
+    "hint": "Une option de `docker network create`.",
+    "explanation": "Les conteneurs d'un réseau interne se voient entre eux, mais n'ont pas de sortie : idéal pour une base de données."
   }
 ]

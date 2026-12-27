@@ -135,9 +135,9 @@
       "read": true
     },
     "dk-install": {
-      "title": "Install Docker Engine / Desktop",
-      "url": "https://docs.docker.com/get-started/get-docker/",
-      "read": false
+      "title": "Install Docker Engine on Debian",
+      "url": "https://docs.docker.com/engine/install/debian/",
+      "read": true
     },
     "dk-build-cache": {
       "title": "Using the build cache",
@@ -148,12 +148,12 @@
     "dk-buildx": {
       "title": "Multi-platform builds",
       "url": "https://docs.docker.com/build/building/multi-platform/",
-      "read": false
+      "read": true
     },
     "dk-security": {
       "title": "Docker security",
       "url": "https://docs.docker.com/engine/security/",
-      "read": false
+      "read": true
     },
     "dk-stats": {
       "title": "docker stats",
@@ -238,6 +238,21 @@
     "dk-regimg": {
       "title": "registry (image officielle)",
       "url": "https://hub.docker.com/_/registry",
+      "read": true
+    },
+    "dk-postinstall": {
+      "title": "Linux post-installation steps",
+      "url": "https://docs.docker.com/engine/install/linux-postinstall/",
+      "read": true
+    },
+    "dk-secrets": {
+      "title": "Build secrets",
+      "url": "https://docs.docker.com/build/building/secrets/",
+      "read": true
+    },
+    "dk-compose-secrets": {
+      "title": "Manage secrets securely in Docker Compose",
+      "url": "https://docs.docker.com/compose/how-tos/use-secrets/",
       "read": true
     }
   },
@@ -675,69 +690,114 @@
     },
     {
       "id": "reseaux-avances",
-      "title": "Réseaux avancés : plusieurs réseaux, pilotes (host, none, overlay, macvlan), IPv6, priorité de passerelle",
+      "title": "Réseaux avancés : host, internal, macvlan, plusieurs réseaux",
       "level": "Expert",
-      "status": "backlog",
+      "status": "covered",
       "refs": [
         "dk-network"
       ],
-      "commands": [],
-      "pitfalls": [],
-      "reason": "Page lue en entier mais hors besoin immédiat ; à planifier après les leçons de base."
+      "commands": [
+        "docker network create --internal",
+        "docker network connect",
+        "docker network create -d macvlan"
+      ],
+      "pitfalls": [
+        "host limité sous Docker Desktop",
+        "macvlan : pas de dialogue avec la machine hôte"
+      ],
+      "lesson": "docker-31"
     },
     {
       "id": "buildx-multiarch",
       "title": "Builds multi-plateformes avec buildx",
       "level": "Expert",
-      "status": "backlog",
+      "status": "covered",
       "refs": [
         "dk-buildx"
       ],
-      "commands": [],
-      "pitfalls": [],
+      "commands": [
+        "docker buildx build",
+        "docker buildx imagetools inspect"
+      ],
+      "pitfalls": [
+        "Émulation lente",
+        "Docker antérieur à 29 : créer un constructeur"
+      ],
       "labs": [
         46
       ],
-      "reason": "Page non lue. Un lab existe déjà."
+      "lesson": "docker-28"
     },
     {
       "id": "securite-conteneur",
-      "title": "Sécurité : utilisateur non-root (USER), secrets, analyse des images",
+      "title": "Durcir un conteneur : capacités, lecture seule, no-new-privileges",
       "level": "Expert",
-      "status": "backlog",
+      "status": "covered",
       "refs": [
         "dk-security"
       ],
-      "commands": [],
-      "pitfalls": [],
-      "reason": "Page non lue ; les détails de USER dans la référence Dockerfile non plus."
+      "commands": [
+        "docker run --rm --cap-drop ALL",
+        "docker run --rm --read-only"
+      ],
+      "pitfalls": [
+        "--privileged",
+        "Monter le socket Docker"
+      ],
+      "lesson": "docker-30"
+    },
+    {
+      "id": "secrets",
+      "title": "Secrets au build et à l'exécution",
+      "level": "Expert",
+      "status": "covered",
+      "refs": [
+        "dk-secrets",
+        "dk-compose-secrets"
+      ],
+      "commands": [
+        "docker build -q --secret",
+        "docker compose run --rm api"
+      ],
+      "pitfalls": [
+        "ARG et ENV restent dans l'image"
+      ],
+      "lesson": "docker-29"
     },
     {
       "id": "observer-ressources",
       "title": "Observer : docker stats",
       "level": "Intermédiaire",
-      "status": "backlog",
+      "status": "covered",
       "refs": [
         "dk-stats"
       ],
-      "commands": [],
+      "commands": [
+        "docker stats"
+      ],
       "pitfalls": [],
       "labs": [
         7
       ],
-      "reason": "docker stats est utilisé dans docker-19 (lu : page stats)."
+      "lesson": "docker-19"
     },
     {
       "id": "installation",
       "title": "Installer Docker (Engine ou Desktop)",
       "level": "Débutant",
-      "status": "backlog",
+      "status": "covered",
       "refs": [
-        "dk-install"
+        "dk-install",
+        "dk-postinstall"
       ],
-      "commands": [],
-      "pitfalls": [],
-      "reason": "Page non lue ; dépend de l'OS de chaque apprenant."
+      "commands": [
+        "docker version",
+        "docker run hello-world"
+      ],
+      "pitfalls": [
+        "Groupe docker = droits root"
+      ],
+      "lesson": "docker-27"
     },
     {
       "id": "swarm-orchestration",

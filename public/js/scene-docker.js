@@ -5,7 +5,7 @@
 // État attendu (tout est facultatif) :
 //   { registry: ['nginx:1.27'],            // images disponibles en ligne (zone masquée si absent)
 //     images:   ['nginx:1.27'],            // images téléchargées / construites
-//     containers: [{ name, image, status: 'running'|'exited', ports: ['8080:80'], env: ['K=V'],
+//     containers: [{ name, image, status: 'running'|'exited', ports: ['8080:80'], env: ['K=V'], opts: ['lecture seule'],
 //                    mounts: ['todo-data:/etc/todos'], nets: ['todo-net'], data: 'texte' }],
 //     volumes:  ['todo-data'],             // zone masquée si absent
 //     networks: ['todo-net'] }             // zone masquée si absent
@@ -91,6 +91,7 @@ function createDockerScene(root) {
     lines.push(`<div class="dk-line"><span class="dk-k">image</span><span>${esc(c.image)}</span></div>`);
     (c.ports || []).forEach(p => lines.push(`<div class="dk-line"><span class="dk-k">port</span><span>${esc(portText(p))}</span></div>`));
     (c.env || []).forEach(e => lines.push(`<div class="dk-line"><span class="dk-k">env</span><span>${esc(e)}</span></div>`));
+    (c.opts || []).forEach(e => lines.push(`<div class="dk-line"><span class="dk-k">réglage</span><span>${esc(e)}</span></div>`));
     (c.mounts || []).forEach(m => lines.push(`<div class="dk-line"><span class="dk-k">monté</span><span>${esc(m)}</span></div>`));
     (c.nets || []).forEach(n => lines.push(`<div class="dk-line"><span class="dk-k">réseau</span><span>${esc(n)}</span></div>`));
     if (c.data) lines.push(`<div class="dk-line"><span class="dk-k">données</span><span>${esc(c.data)}</span></div>`);

@@ -10497,6 +10497,158 @@
           ]
         },
         {
+          "id": "docker-27",
+          "title": "Installer Docker et vérifier",
+          "minutes": 4,
+          "goal": "Choisir la bonne version de Docker pour ta machine et confirmer qu'elle fonctionne.",
+          "steps": [
+            {
+              "say": "Docker existe en deux emballages. **Docker Desktop** (Windows, macOS, Linux) : une application avec une interface, qui installe tout. **Docker Engine** (Linux) : le moteur seul, en ligne de commande, celui des serveurs. Les commandes `docker` sont les mêmes.",
+              "state": {
+                "images": [],
+                "containers": []
+              }
+            },
+            {
+              "say": "**Sous Windows** : télécharge Docker Desktop sur docs.docker.com. Il s'appuie sur **WSL 2**, un vrai noyau Linux intégré à Windows, car un conteneur Linux a besoin d'un noyau Linux. Si l'installateur le réclame, `wsl --install` dans PowerShell l'ajoute, puis redémarre. **Sous macOS** : même téléchargement, en choisissant puce Apple ou Intel.",
+              "state": {
+                "images": [],
+                "containers": []
+              }
+            },
+            {
+              "say": "**Sous Linux**, évite le paquet `docker.io` de ta distribution : Docker demande d'utiliser son propre dépôt. La page d'installation donne les lignes à copier pour l'ajouter ; ensuite, une seule commande installe le moteur et ses modules.",
+              "state": {
+                "images": [],
+                "containers": []
+              },
+              "title": "Installer le moteur (Debian, Ubuntu)",
+              "cmd": "sudo apt install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin",
+              "match": "^sudo apt(-get)? install (-y )?docker-ce docker-ce-cli containerd\\.io docker-buildx-plugin docker-compose-plugin$"
+            },
+            {
+              "say": "Premier contrôle, valable partout : la version. Deux parties répondent, le **client** (la commande que tu tapes) et le **serveur** (le démon qui fait le travail). Si seul le client répond, le démon est arrêté : lance Docker Desktop, ou `sudo systemctl start docker` sous Linux.",
+              "state": {
+                "images": [],
+                "containers": []
+              },
+              "title": "Client et serveur",
+              "cmd": "docker version --format 'client {{.Client.Version}} / serveur {{.Server.Version}}'",
+              "match": "^docker version( --format .+)?$",
+              "out": [
+                "client 29.10.2 / serveur 29.10.2"
+              ]
+            },
+            {
+              "say": "Second contrôle, le test complet : `hello-world` oblige Docker à télécharger une image, créer un conteneur et afficher sa sortie.",
+              "state": {
+                "images": [
+                  "hello-world"
+                ],
+                "containers": [
+                  {
+                    "name": "hello-world",
+                    "image": "hello-world",
+                    "status": "exited"
+                  }
+                ]
+              },
+              "title": "L'essai complet",
+              "cmd": "docker run hello-world",
+              "match": "^docker run (--rm )?hello-world$",
+              "out": [
+                "Unable to find image 'hello-world:latest' locally",
+                "latest: Pulling from library/hello-world",
+                "Status: Downloaded newer image for hello-world:latest",
+                "Hello from Docker!",
+                "This message shows that your installation appears to be working correctly.",
+                " 1. The Docker client contacted the Docker daemon.",
+                " 2. The Docker daemon pulled the \"hello-world\" image from the Docker Hub.",
+                " 3. The Docker daemon created a new container from that image which runs the",
+                " 4. The Docker daemon streamed that output to the Docker client, which sent it"
+              ]
+            },
+            {
+              "say": "Les modules **Compose** et **Buildx** sont livrés avec. La commande moderne s'écrit `docker compose`, avec une espace ; `docker-compose` avec un tiret est l'ancienne version, abandonnée.",
+              "state": {
+                "images": [
+                  "hello-world"
+                ],
+                "containers": [
+                  {
+                    "name": "hello-world",
+                    "image": "hello-world",
+                    "status": "exited"
+                  }
+                ]
+              },
+              "title": "Compose est là",
+              "cmd": "docker compose version",
+              "out": [
+                "Docker Compose version v5.8.1"
+              ]
+            },
+            {
+              "say": "**Piège** : sous Linux, `permission denied` sur `/var/run/docker.sock` veut dire que ton utilisateur n'a pas accès au démon. `sudo usermod -aG docker $USER`, puis **déconnexion et reconnexion**, règle le problème. Mais attention : appartenir au groupe `docker` équivaut à être **root** sur la machine. À réserver à ton poste ou à des personnes de confiance.",
+              "state": {
+                "images": [
+                  "hello-world"
+                ],
+                "containers": [
+                  {
+                    "name": "hello-world",
+                    "image": "hello-world",
+                    "status": "exited"
+                  }
+                ]
+              }
+            }
+          ],
+          "recap": [
+            "Docker Desktop : application complète (Windows, macOS). Docker Engine : moteur seul, pour Linux et les serveurs.",
+            "`docker version` : si le serveur ne répond pas, le démon est arrêté.",
+            "Le groupe `docker` évite `sudo`, mais donne l'équivalent des droits root."
+          ],
+          "quiz": [
+            {
+              "q": "`docker version` n'affiche que la partie client. Que se passe-t-il ?",
+              "options": [
+                "L'image est introuvable",
+                "Le démon Docker est arrêté",
+                "Compose n'est pas installé",
+                "La version est trop ancienne"
+              ],
+              "answer": 1,
+              "why": "La commande existe, mais aucun serveur ne lui répond."
+            },
+            {
+              "q": "Pourquoi Docker Desktop a-t-il besoin de WSL 2 sous Windows ?",
+              "options": [
+                "Pour afficher l'interface",
+                "Pour accélérer le réseau",
+                "Pour remplacer PowerShell",
+                "Les conteneurs Linux ont besoin d'un noyau Linux"
+              ],
+              "answer": 3,
+              "why": "WSL 2 fournit ce noyau."
+            },
+            {
+              "q": "Que donne l'appartenance au groupe `docker` ?",
+              "options": [
+                "Un accès en lecture seule",
+                "L'équivalent des droits root",
+                "Le droit de voir ses propres conteneurs",
+                "Rien de particulier"
+              ],
+              "answer": 1,
+              "why": "On peut monter tout le disque de la machine dans un conteneur."
+            }
+          ],
+          "labs": [
+            389
+          ]
+        },
+        {
           "id": "docker-2",
           "title": "Images et registre : télécharger une image",
           "minutes": 3,
@@ -13122,6 +13274,223 @@
           ]
         },
         {
+          "id": "docker-28",
+          "title": "Une image pour plusieurs processeurs : buildx",
+          "minutes": 4,
+          "goal": "Construire une image qui tourne sur un PC classique comme sur une puce ARM.",
+          "steps": [
+            {
+              "say": "Une image contient des programmes compilés pour **un type de processeur** : `amd64` (la plupart des PC et serveurs) ou `arm64` (Mac récents, Raspberry Pi, serveurs Graviton d'AWS). Lancée sur le mauvais, elle échoue avec `exec format error`. Ce Dockerfile note le processeur sur lequel il est construit.",
+              "state": {
+                "images": [],
+                "containers": [
+                  {
+                    "name": "registre",
+                    "image": "registry:3",
+                    "status": "running",
+                    "ports": [
+                      "5000:5000"
+                    ]
+                  }
+                ],
+                "registry": [
+                  "alpine:3.20"
+                ]
+              },
+              "title": "Une image témoin",
+              "cmd": "cat Dockerfile",
+              "out": [
+                "FROM alpine:3.20",
+                "RUN uname -m > /arch",
+                "CMD [\"cat\", \"/arch\"]"
+              ]
+            },
+            {
+              "say": "`docker buildx build` accepte **plusieurs plateformes** dans la même commande. `--push` envoie directement le résultat au registre (ici, un registre local). BuildKit exécute les étapes ARM par **émulation** : c'est transparent, mais plus lent.",
+              "state": {
+                "images": [],
+                "containers": [
+                  {
+                    "name": "registre",
+                    "image": "registry:3",
+                    "status": "running",
+                    "ports": [
+                      "5000:5000"
+                    ]
+                  }
+                ],
+                "registry": [
+                  "alpine:3.20",
+                  "hello:1.0 (amd64, arm64)"
+                ]
+              },
+              "title": "Construire pour deux plateformes",
+              "cmd": "docker buildx build --platform linux/amd64,linux/arm64 -t localhost:5000/hello:1.0 --push .",
+              "match": "^docker (buildx )?build (?=.*--platform[ =]linux/(amd64,linux/arm64|arm64,linux/amd64))(?=.*(-t|--tag) localhost:5000/hello:1\\.0)(?=.*--push).+ \\.$",
+              "out": [
+                "#2 [linux/amd64 internal] load metadata for docker.io/library/alpine:3.20",
+                "#3 [linux/arm64 internal] load metadata for docker.io/library/alpine:3.20",
+                "#5 [linux/arm64 1/2] FROM docker.io/library/alpine:3.20",
+                "#6 [linux/arm64 2/2] RUN uname -m > /arch",
+                "#7 [linux/amd64 1/2] FROM docker.io/library/alpine:3.20",
+                "#8 [linux/amd64 2/2] RUN uname -m > /arch",
+                "#9 exporting manifest list sha256:b13276686fee…",
+                "#9 exporting manifest list sha256:b13276686fee… done",
+                "#9 naming to localhost:5000/hello:1.0 done",
+                "..."
+              ]
+            },
+            {
+              "say": "Au registre, le nom `hello:1.0` désigne maintenant une **liste** : une variante par plateforme.",
+              "state": {
+                "images": [],
+                "containers": [
+                  {
+                    "name": "registre",
+                    "image": "registry:3",
+                    "status": "running",
+                    "ports": [
+                      "5000:5000"
+                    ]
+                  }
+                ],
+                "registry": [
+                  "alpine:3.20",
+                  "hello:1.0 (amd64, arm64)"
+                ]
+              },
+              "title": "Ce que contient le registre",
+              "cmd": "docker buildx imagetools inspect localhost:5000/hello:1.0",
+              "out": [
+                "Name:      localhost:5000/hello:1.0",
+                "MediaType: application/vnd.oci.image.index.v1+json",
+                "  Platform:    linux/amd64",
+                "  Platform:    linux/arm64"
+              ]
+            },
+            {
+              "say": "Au moment du `docker run`, Docker choisit **tout seul** la variante qui correspond à la machine : personne n'a à s'en soucier.",
+              "state": {
+                "images": [
+                  "localhost:5000/hello:1.0"
+                ],
+                "containers": [
+                  {
+                    "name": "registre",
+                    "image": "registry:3",
+                    "status": "running",
+                    "ports": [
+                      "5000:5000"
+                    ]
+                  }
+                ],
+                "registry": [
+                  "alpine:3.20",
+                  "hello:1.0 (amd64, arm64)"
+                ]
+              },
+              "title": "Choix automatique",
+              "cmd": "docker run --rm localhost:5000/hello:1.0",
+              "out": [
+                "x86_64"
+              ]
+            },
+            {
+              "say": "`--platform` force l'autre variante : utile pour vérifier, avant de publier, que la version ARM démarre vraiment.",
+              "state": {
+                "images": [
+                  "localhost:5000/hello:1.0"
+                ],
+                "containers": [
+                  {
+                    "name": "registre",
+                    "image": "registry:3",
+                    "status": "running",
+                    "ports": [
+                      "5000:5000"
+                    ]
+                  }
+                ],
+                "registry": [
+                  "alpine:3.20",
+                  "hello:1.0 (amd64, arm64)"
+                ]
+              },
+              "title": "Essayer l'autre variante",
+              "cmd": "docker run --rm --platform linux/arm64 localhost:5000/hello:1.0",
+              "match": "^docker run (--rm )?--platform[ =]linux/arm64 (--rm )?localhost:5000/hello:1\\.0$",
+              "out": [
+                "aarch64"
+              ]
+            },
+            {
+              "say": "**Piège** : l'émulation peut multiplier par dix le temps d'une compilation. Pour un vrai projet, préfère un build multi-étapes qui **compile sur la machine hôte** pour l'autre cible (`FROM --platform=$BUILDPLATFORM …`). Et avec un Docker antérieur à la version 29, il faut souvent créer d'abord un constructeur : `docker buildx create --use`.",
+              "state": {
+                "images": [
+                  "localhost:5000/hello:1.0"
+                ],
+                "containers": [
+                  {
+                    "name": "registre",
+                    "image": "registry:3",
+                    "status": "running",
+                    "ports": [
+                      "5000:5000"
+                    ]
+                  }
+                ],
+                "registry": [
+                  "alpine:3.20",
+                  "hello:1.0 (amd64, arm64)"
+                ]
+              }
+            }
+          ],
+          "recap": [
+            "Une image vaut pour un type de processeur ; une image multi-plateforme en regroupe plusieurs variantes sous un même nom.",
+            "`docker buildx build --platform linux/amd64,linux/arm64 … --push .`",
+            "Docker choisit la bonne variante au `run` ; `--platform` permet d'en forcer une."
+          ],
+          "quiz": [
+            {
+              "q": "Un conteneur s'arrête avec `exec format error`. Quelle est la cause probable ?",
+              "options": [
+                "L'image vise un autre type de processeur",
+                "Le port est déjà pris",
+                "Le disque est plein",
+                "Le Dockerfile est vide"
+              ],
+              "answer": 0,
+              "why": "Par exemple une image arm64 lancée sur une machine amd64."
+            },
+            {
+              "q": "Que contient le registre après un build pour deux plateformes ?",
+              "options": [
+                "Une seule image deux fois plus rapide",
+                "Deux noms différents",
+                "Une liste qui pointe vers deux variantes",
+                "Le Dockerfile"
+              ],
+              "answer": 2,
+              "why": "Le même nom sert partout."
+            },
+            {
+              "q": "Pourquoi le build de la variante ARM est-il plus lent sur un PC ?",
+              "options": [
+                "Ses étapes sont émulées",
+                "Le réseau est limité",
+                "Le cache est interdit",
+                "ARM exige plus d'espace disque"
+              ],
+              "answer": 0,
+              "why": "Le processeur ARM est simulé par logiciel."
+            }
+          ],
+          "labs": [
+            390
+          ]
+        },
+        {
           "id": "docker-13",
           "title": "Faire communiquer des conteneurs : les réseaux",
           "minutes": 5,
@@ -14228,6 +14597,260 @@
           ]
         },
         {
+          "id": "docker-31",
+          "title": "Réseaux avancés : host, internal, macvlan",
+          "minutes": 4,
+          "goal": "Choisir un pilote réseau selon ce que le conteneur doit voir.",
+          "steps": [
+            {
+              "say": "Tu connais le réseau **bridge** : les conteneurs sont derrière une sorte de box, avec leurs propres adresses. Docker propose d'autres **pilotes**, chacun pour un besoin précis. Voici ceux qui existent d'origine.",
+              "state": {
+                "images": [
+                  "alpine:3.20"
+                ],
+                "containers": [],
+                "networks": [
+                  "bridge",
+                  "host",
+                  "none"
+                ]
+              },
+              "title": "Les réseaux de départ",
+              "cmd": "docker network ls",
+              "out": [
+                "NETWORK ID     NAME      DRIVER    SCOPE",
+                "a0578a1cbf96   bridge    bridge    local",
+                "a66312e703f3   host      host      local",
+                "3e11080eb209   none      null      local"
+              ]
+            },
+            {
+              "say": "**`host`** supprime l'isolation réseau : le conteneur utilise directement les interfaces de la machine. Il porte même son nom. Pas de `-p` à écrire, il ouvre ses ports **sur la machine**. Utile pour un outil de supervision ou un très gros trafic.",
+              "state": {
+                "images": [
+                  "alpine:3.20"
+                ],
+                "containers": [],
+                "networks": [
+                  "bridge",
+                  "host",
+                  "none"
+                ]
+              },
+              "title": "host : sans isolation",
+              "cmd": "docker run --rm --network host alpine:3.20 hostname",
+              "match": "^docker run --rm --net(work)?[ =]host alpine(:3\\.20)? hostname$",
+              "out": [
+                "poste"
+              ]
+            },
+            {
+              "say": "À l'opposé, une base de données n'a aucune raison d'atteindre Internet. **`--internal`** crée un réseau sans sortie : les conteneurs se voient entre eux, et rien d'autre.",
+              "state": {
+                "images": [
+                  "alpine:3.20"
+                ],
+                "containers": [],
+                "networks": [
+                  "bridge",
+                  "host",
+                  "none",
+                  "prive (interne)"
+                ]
+              },
+              "title": "Un réseau sans sortie",
+              "cmd": "docker network create --internal prive",
+              "out": [
+                "7aed40082e31851ceba964b8881642b2a2bbf564323da4e51b853c9e37dd423d"
+              ]
+            },
+            {
+              "say": "Vérifions : depuis ce réseau, Internet est injoignable. Une intrusion dans ce conteneur ne pourrait ni télécharger d'outil ni envoyer de données dehors.",
+              "state": {
+                "images": [
+                  "alpine:3.20"
+                ],
+                "containers": [],
+                "networks": [
+                  "bridge",
+                  "host",
+                  "none",
+                  "prive (interne)"
+                ]
+              },
+              "title": "La preuve",
+              "cmd": "docker run --rm --network prive alpine:3.20 ping -c 1 -W 2 1.1.1.1",
+              "match": "^docker run --rm --net(work)?[ =]prive alpine(:3\\.20)? ping .*1\\.1\\.1\\.1$",
+              "out": [
+                "PING 1.1.1.1 (1.1.1.1): 56 data bytes",
+                "ping: sendto: Network unreachable"
+              ]
+            },
+            {
+              "say": "Un conteneur peut appartenir à **plusieurs** réseaux. C'est le schéma classique : l'API est reliée à l'extérieur **et** au réseau privé de la base, qui reste invisible.",
+              "state": {
+                "images": [
+                  "alpine:3.20"
+                ],
+                "containers": [
+                  {
+                    "name": "api",
+                    "image": "alpine:3.20",
+                    "status": "running",
+                    "nets": [
+                      "bridge"
+                    ]
+                  }
+                ],
+                "networks": [
+                  "bridge",
+                  "host",
+                  "none",
+                  "prive (interne)"
+                ]
+              },
+              "title": "L'API, côté extérieur",
+              "cmd": "docker run -d --name api --network bridge alpine:3.20 sleep 600",
+              "match": "^docker run -d --name api (--net(work)?[ =]bridge )?alpine(:3\\.20)? sleep 600$",
+              "out": [
+                "2bd7d862f69e9c38c4d54f60b19671c502aee98b620b0bc4cf8eebffdb76e844"
+              ]
+            },
+            {
+              "say": "On la branche ensuite au réseau privé, sans la redémarrer. (Avec plusieurs réseaux, `--gw-priority` permet de choisir lequel sert de sortie.)",
+              "state": {
+                "images": [
+                  "alpine:3.20"
+                ],
+                "containers": [
+                  {
+                    "name": "api",
+                    "image": "alpine:3.20",
+                    "status": "running",
+                    "nets": [
+                      "bridge",
+                      "prive"
+                    ]
+                  }
+                ],
+                "networks": [
+                  "bridge",
+                  "host",
+                  "none",
+                  "prive (interne)"
+                ]
+              },
+              "title": "Deux réseaux à la fois",
+              "cmd": "docker network connect prive api && docker inspect -f '{{range $n, $_ := .NetworkSettings.Networks}}{{$n}} {{end}}' api",
+              "match": "^docker network connect (--gw-priority \\d+ )?prive api( && docker inspect .+)?$",
+              "out": [
+                "bridge prive"
+              ]
+            },
+            {
+              "say": "Enfin, **`macvlan`** donne au conteneur sa propre adresse MAC : il apparaît sur ton réseau local comme une **machine à part entière**, avec une adresse de ce réseau. On indique la carte physique à utiliser.",
+              "state": {
+                "images": [
+                  "alpine:3.20"
+                ],
+                "containers": [
+                  {
+                    "name": "api",
+                    "image": "alpine:3.20",
+                    "status": "running",
+                    "nets": [
+                      "bridge",
+                      "prive"
+                    ]
+                  }
+                ],
+                "networks": [
+                  "bridge",
+                  "host",
+                  "none",
+                  "prive (interne)",
+                  "lan (macvlan)"
+                ]
+              },
+              "title": "macvlan : une vraie place sur le réseau",
+              "cmd": "docker network create -d macvlan --subnet 192.168.50.0/24 --gateway 192.168.50.1 -o parent=eth0 lan",
+              "match": "^docker network create (?=.*(-d|--driver)[ =]macvlan)(?=.*--subnet[ =]192\\.168\\.50\\.0/24)(?=.*parent=eth0).+ lan$",
+              "out": [
+                "da485306b9d180046a48a3fb4b2f5db297a4e40bd607e57b468b6a6c87443a52"
+              ]
+            },
+            {
+              "say": "**Piège** : `host` ne fonctionne pleinement que sous Linux ; avec Docker Desktop, la « machine » est une petite machine virtuelle, et l'option doit être activée dans les réglages. Côté `macvlan`, le conteneur et sa propre machine hôte ne peuvent **pas** se parler, et la plupart des Wi-Fi et des clouds refusent plusieurs adresses MAC sur une même carte. Dans le doute, reste sur un réseau bridge que tu as créé.",
+              "state": {
+                "images": [
+                  "alpine:3.20"
+                ],
+                "containers": [
+                  {
+                    "name": "api",
+                    "image": "alpine:3.20",
+                    "status": "running",
+                    "nets": [
+                      "bridge",
+                      "prive"
+                    ]
+                  }
+                ],
+                "networks": [
+                  "bridge",
+                  "host",
+                  "none",
+                  "prive (interne)",
+                  "lan (macvlan)"
+                ]
+              }
+            }
+          ],
+          "recap": [
+            "`host` : le conteneur partage le réseau de la machine, sans `-p`.",
+            "`--internal` : réseau sans accès à Internet, idéal pour une base de données.",
+            "`macvlan` : le conteneur a sa propre adresse sur le réseau local. Un conteneur peut rejoindre plusieurs réseaux."
+          ],
+          "quiz": [
+            {
+              "q": "Comment empêcher une base de données d'atteindre Internet ?",
+              "options": [
+                "La lancer avec --network host",
+                "Ne pas publier de port",
+                "Utiliser macvlan",
+                "La mettre sur un réseau créé avec --internal"
+              ],
+              "answer": 3,
+              "why": "Ne pas publier de port bloque les entrées, pas les sorties."
+            },
+            {
+              "q": "Avec `--network host`, que devient `-p 8080:80` ?",
+              "options": [
+                "Il devient obligatoire",
+                "Il est inutile : le conteneur ouvre ses ports sur la machine",
+                "Il chiffre le trafic",
+                "Il change l'adresse IP"
+              ],
+              "answer": 1,
+              "why": "Il n'y a plus de traduction de ports."
+            },
+            {
+              "q": "Quel pilote fait apparaître un conteneur comme une machine du réseau local ?",
+              "options": [
+                "bridge",
+                "none",
+                "overlay",
+                "macvlan"
+              ],
+              "answer": 3,
+              "why": "Il reçoit sa propre adresse MAC."
+            }
+          ],
+          "labs": [
+            393
+          ]
+        },
+        {
           "id": "docker-16",
           "title": "Partager une image : tag, push, pull",
           "minutes": 5,
@@ -15006,6 +15629,386 @@
           "labs": [
             165
           ]
+        },
+        {
+          "id": "docker-29",
+          "title": "Ne jamais laisser un secret dans une image",
+          "minutes": 4,
+          "goal": "Voir comment un secret fuit, et le passer correctement au build et à l'exécution.",
+          "steps": [
+            {
+              "say": "Pour installer une bibliothèque privée pendant un build, il faut souvent un **jeton**. Le réflexe est de le passer avec `ARG`. Construisons cette image, puis cherchons le jeton.",
+              "state": {
+                "images": [
+                  "alpine:3.20",
+                  "fuite:1.0"
+                ],
+                "containers": []
+              },
+              "title": "La mauvaise méthode",
+              "cmd": "docker build -q -f Dockerfile.fuite --build-arg JETON=jeton-4f9a -t fuite:1.0 .",
+              "match": "^docker build (?=.*-f Dockerfile\\.fuite)(?=.*--build-arg JETON=jeton-4f9a)(?=.*-t fuite:1\\.0).+ \\.$",
+              "out": [
+                "sha256:26bab6097b8a…"
+              ]
+            },
+            {
+              "say": "`docker history` relit les étapes de construction. Le jeton est là, **en clair** : toute personne qui télécharge l'image peut le lire. Un `ENV`, ou un fichier copié puis supprimé dans une étape suivante, fuirait de la même façon.",
+              "state": {
+                "images": [
+                  "alpine:3.20",
+                  "fuite:1.0"
+                ],
+                "containers": []
+              },
+              "title": "Le secret a fui",
+              "cmd": "docker history --no-trunc --format '{{.CreatedBy}}' fuite:1.0 | grep JETON",
+              "match": "^docker (image )?history .*fuite:1\\.0( \\| grep .+)?$",
+              "out": [
+                "RUN |1 JETON=jeton-4f9a /bin/sh -c echo \"connexion avec $JETON\" > /dev/null",
+                "ARG JETON=jeton-4f9a"
+              ]
+            },
+            {
+              "say": "La bonne méthode : un **montage secret**. Le fichier n'existe que **pendant** cette instruction `RUN`, dans `/run/secrets/`, et n'est écrit dans aucune couche.",
+              "state": {
+                "images": [
+                  "alpine:3.20",
+                  "fuite:1.0"
+                ],
+                "containers": []
+              },
+              "title": "Un montage secret",
+              "cmd": "cat Dockerfile",
+              "out": [
+                "FROM alpine:3.20",
+                "RUN --mount=type=secret,id=jeton \\",
+                "    wc -c /run/secrets/jeton"
+              ]
+            },
+            {
+              "say": "On fournit le secret au moment du build, avec `--secret` : un nom (`id`), et un fichier source. (`env=NOM` lit une variable d'environnement à la place.)",
+              "state": {
+                "images": [
+                  "alpine:3.20",
+                  "fuite:1.0",
+                  "propre:1.0"
+                ],
+                "containers": []
+              },
+              "title": "Construire proprement",
+              "cmd": "docker build -q --secret id=jeton,src=jeton.txt -t propre:1.0 .",
+              "match": "^docker build (?=.*--secret id=jeton,(src|source)=(\\./)?jeton\\.txt)(?=.*-t propre:1\\.0).+ \\.$",
+              "out": [
+                "sha256:152da6921d37…"
+              ]
+            },
+            {
+              "say": "Même recherche : l'historique montre l'instruction, mais **pas la valeur**. (`grep -c` compte les lignes trouvées.)",
+              "state": {
+                "images": [
+                  "alpine:3.20",
+                  "fuite:1.0",
+                  "propre:1.0"
+                ],
+                "containers": []
+              },
+              "title": "Plus aucune trace",
+              "cmd": "docker history --no-trunc --format '{{.CreatedBy}}' propre:1.0 | grep -c jeton-4f9a",
+              "match": "^docker (image )?history .*propre:1\\.0( \\| grep .+)?$",
+              "out": [
+                "0"
+              ]
+            },
+            {
+              "say": "À l'**exécution**, même principe : une variable d'environnement se lit avec `docker inspect` et finit dans les journaux. Compose sait monter un secret en fichier, et seulement pour les services qui le demandent.",
+              "state": {
+                "images": [
+                  "alpine:3.20",
+                  "fuite:1.0",
+                  "propre:1.0"
+                ],
+                "containers": []
+              },
+              "title": "Côté Compose",
+              "cmd": "cat compose.yaml",
+              "out": [
+                "services:",
+                "  api:",
+                "    image: alpine:3.20",
+                "    command: cat /run/secrets/jeton",
+                "    secrets:",
+                "      - jeton",
+                "secrets:",
+                "  jeton:",
+                "    file: ./jeton.txt"
+              ]
+            },
+            {
+              "say": "Le service `api` lit son secret dans `/run/secrets/jeton`. Beaucoup d'images officielles acceptent une variable terminée par `_FILE` (`POSTGRES_PASSWORD_FILE`) qui pointe vers ce fichier.",
+              "state": {
+                "images": [
+                  "alpine:3.20",
+                  "fuite:1.0",
+                  "propre:1.0"
+                ],
+                "containers": []
+              },
+              "title": "Le service lit le fichier",
+              "cmd": "docker compose run --rm api",
+              "out": [
+                "jeton-4f9a"
+              ]
+            },
+            {
+              "say": "**Piège** : un secret publié est un secret **perdu**. Supprimer l'image ne suffit pas, quelqu'un a pu la télécharger : change-le tout de suite. Et ajoute `.env`, clés et jetons au fichier **`.dockerignore`**, sinon un simple `COPY . .` les embarque.",
+              "state": {
+                "images": [
+                  "alpine:3.20",
+                  "fuite:1.0",
+                  "propre:1.0"
+                ],
+                "containers": []
+              }
+            }
+          ],
+          "recap": [
+            "`ARG`, `ENV` et les fichiers copiés restent lisibles dans l'image : jamais de secret dedans.",
+            "Au build : `RUN --mount=type=secret,id=…` et `docker build --secret id=…,src=…`.",
+            "À l'exécution : secrets Compose, montés dans `/run/secrets/`."
+          ],
+          "quiz": [
+            {
+              "q": "Pourquoi ne pas passer un jeton avec `--build-arg` ?",
+              "options": [
+                "Il est trop long",
+                "Il ralentit le build",
+                "Il reste lisible dans l'historique de l'image",
+                "ARG est interdit dans un RUN"
+              ],
+              "answer": 2,
+              "why": "`docker history` l'affiche en clair."
+            },
+            {
+              "q": "Où se trouve un secret monté pendant un build ?",
+              "options": [
+                "Dans /run/secrets/, le temps de l'instruction",
+                "Dans la dernière couche de l'image",
+                "Dans une variable ENV",
+                "Dans le cache du registre"
+              ],
+              "answer": 0,
+              "why": "Il n'est écrit dans aucune couche."
+            },
+            {
+              "q": "Un jeton a été publié dans une image. Que faire d'abord ?",
+              "options": [
+                "Supprimer l'image du registre",
+                "Renommer l'image",
+                "Révoquer et remplacer le jeton",
+                "Ajouter un .dockerignore"
+              ],
+              "answer": 2,
+              "why": "L'image a pu être téléchargée : seul le changement du jeton protège."
+            }
+          ],
+          "labs": [
+            391
+          ]
+        },
+        {
+          "id": "docker-30",
+          "title": "Durcir un conteneur : retirer ce qui ne sert pas",
+          "minutes": 4,
+          "goal": "Réduire ce qu'un attaquant pourrait faire depuis un conteneur compromis.",
+          "steps": [
+            {
+              "say": "Un conteneur isole, mais il partage le **noyau** de la machine. Si une application est piratée, on veut que l'intrus ait le moins de moyens possible. Par défaut, le processus est **root** dans le conteneur, avec quatorze pouvoirs particuliers, les **capacités** Linux.",
+              "state": {
+                "images": [
+                  "alpine:3.20"
+                ],
+                "containers": []
+              },
+              "title": "Le point de départ",
+              "cmd": "docker run --rm alpine:3.20 sh -c \"id -u; grep CapEff /proc/self/status\"",
+              "match": "^docker run --rm alpine(:3\\.20)? sh -c .id -u; grep CapEff /proc/self/status.$",
+              "out": [
+                "0",
+                "CapEff:\t00000000a80425fb"
+              ]
+            },
+            {
+              "say": "`--cap-drop ALL` les retire toutes. `CapEff` tombe à zéro : même root ne peut plus changer le propriétaire d'un fichier, ouvrir n'importe quel port ou forger des paquets.",
+              "state": {
+                "images": [
+                  "alpine:3.20"
+                ],
+                "containers": []
+              },
+              "title": "Retirer les capacités",
+              "cmd": "docker run --rm --cap-drop ALL alpine:3.20 sh -c \"grep CapEff /proc/self/status; chown nobody /tmp\"",
+              "match": "^docker run --rm --cap-drop[ =](ALL|all) alpine(:3\\.20)? sh -c .+$",
+              "out": [
+                "CapEff:\t0000000000000000",
+                "chown: /tmp: Operation not permitted"
+              ]
+            },
+            {
+              "say": "Si l'application en a vraiment besoin d'une, on rend **celle-là** seulement : `--cap-add NET_BIND_SERVICE` pour ouvrir un port inférieur à 1024, par exemple.",
+              "state": {
+                "images": [
+                  "alpine:3.20"
+                ],
+                "containers": []
+              }
+            },
+            {
+              "say": "`--read-only` rend le disque du conteneur **non modifiable** : impossible d'y déposer un outil ou de changer le code.",
+              "state": {
+                "images": [
+                  "alpine:3.20"
+                ],
+                "containers": []
+              },
+              "title": "Un disque en lecture seule",
+              "cmd": "docker run --rm --read-only alpine:3.20 touch /etc/porte-derobee",
+              "match": "^docker run --rm --read-only alpine(:3\\.20)? touch \\S+$",
+              "out": [
+                "touch: /etc/porte-derobee: Read-only file system"
+              ]
+            },
+            {
+              "say": "La plupart des programmes ont besoin d'un dossier temporaire : `--tmpfs /tmp` leur en donne un en mémoire, vidé à l'arrêt.",
+              "state": {
+                "images": [
+                  "alpine:3.20"
+                ],
+                "containers": []
+              },
+              "title": "Juste un /tmp",
+              "cmd": "docker run --rm --read-only --tmpfs /tmp alpine:3.20 sh -c \"echo test > /tmp/essai && cat /tmp/essai\"",
+              "match": "^docker run --rm (?=.*--read-only)(?=.*--tmpfs[ =]/tmp).+$",
+              "out": [
+                "test"
+              ]
+            },
+            {
+              "say": "Dernier verrou : `no-new-privileges` empêche un programme de gagner des droits en cours de route (par un binaire SUID, par exemple). Assemblons le tout, avec un utilisateur ordinaire.",
+              "state": {
+                "images": [
+                  "alpine:3.20"
+                ],
+                "containers": [
+                  {
+                    "name": "api",
+                    "image": "alpine:3.20",
+                    "status": "running",
+                    "opts": [
+                      "utilisateur 1000",
+                      "lecture seule",
+                      "aucune capacité"
+                    ]
+                  }
+                ]
+              },
+              "title": "Le conteneur durci",
+              "cmd": "docker run -d --name api --user 1000:1000 --cap-drop ALL --read-only --tmpfs /tmp --security-opt no-new-privileges alpine:3.20 sleep 600",
+              "match": "^docker run -d (?=.*--name api)(?=.*--user[ =]1000)(?=.*--cap-drop[ =](ALL|all))(?=.*--read-only)(?=.*--security-opt[ =]no-new-privileges).+$",
+              "out": [
+                "4fa9024a09d9988be7c1efe9e9ddcf4bc5556c4c6923e73f63d8e527a5f70332"
+              ]
+            },
+            {
+              "say": "`docker inspect` permet de contrôler ces réglages sur un conteneur existant : utile pour un audit.",
+              "state": {
+                "images": [
+                  "alpine:3.20"
+                ],
+                "containers": [
+                  {
+                    "name": "api",
+                    "image": "alpine:3.20",
+                    "status": "running",
+                    "opts": [
+                      "utilisateur 1000",
+                      "lecture seule",
+                      "aucune capacité"
+                    ]
+                  }
+                ]
+              },
+              "title": "Contrôler",
+              "cmd": "docker inspect -f 'user={{.Config.User}} readonly={{.HostConfig.ReadonlyRootfs}} capdrop={{.HostConfig.CapDrop}}' api",
+              "match": "^docker (container )?inspect .+ api$",
+              "out": [
+                "user=1000:1000 readonly=true capdrop=[ALL]"
+              ]
+            },
+            {
+              "say": "**Piège** : deux options annulent toute cette protection. `--privileged` rend **tous** les pouvoirs, et monter `/var/run/docker.sock` donne le contrôle du démon, donc de la machine entière. Pense aussi au contenu : une image de base ancienne accumule des failles connues. `docker scout cves <image>` les liste (compte Docker requis) ; reconstruis régulièrement avec `--pull`.",
+              "state": {
+                "images": [
+                  "alpine:3.20"
+                ],
+                "containers": [
+                  {
+                    "name": "api",
+                    "image": "alpine:3.20",
+                    "status": "running",
+                    "opts": [
+                      "utilisateur 1000",
+                      "lecture seule",
+                      "aucune capacité"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "recap": [
+            "`--cap-drop ALL`, puis `--cap-add` au cas par cas.",
+            "`--read-only` avec `--tmpfs /tmp` ; `--security-opt no-new-privileges` ; `--user`.",
+            "Jamais `--privileged` ni le socket Docker monté sans raison solide."
+          ],
+          "quiz": [
+            {
+              "q": "Que fait `--cap-drop ALL` ?",
+              "options": [
+                "Coupe le réseau",
+                "Retire tous les pouvoirs particuliers du noyau au conteneur",
+                "Supprime les volumes",
+                "Limite la mémoire"
+              ],
+              "answer": 1,
+              "why": "Même root dans le conteneur perd ces capacités."
+            },
+            {
+              "q": "Une application en lecture seule échoue parce qu'elle écrit dans /tmp. Que faire ?",
+              "options": [
+                "Retirer --read-only",
+                "Ajouter --privileged",
+                "Lancer en root",
+                "Ajouter --tmpfs /tmp"
+              ],
+              "answer": 3,
+              "why": "On autorise ce dossier précis, en mémoire."
+            },
+            {
+              "q": "Pourquoi éviter de monter /var/run/docker.sock dans un conteneur ?",
+              "options": [
+                "Il ralentit Docker",
+                "Il donne le contrôle du démon, donc de la machine",
+                "Il empêche les mises à jour",
+                "Il remplit le disque"
+              ],
+              "answer": 1,
+              "why": "On pourrait lancer un conteneur qui monte tout le disque de l'hôte."
+            }
+          ],
+          "labs": [
+            392
+          ]
         }
       ],
       "sections": [
@@ -15013,6 +16016,7 @@
           "title": "Découvrir les conteneurs",
           "lessons": [
             "docker-1",
+            "docker-27",
             "docker-2",
             "docker-3",
             "docker-4",
@@ -15038,7 +16042,8 @@
             "docker-21",
             "docker-17",
             "docker-23",
-            "docker-22"
+            "docker-22",
+            "docker-28"
           ]
         },
         {
@@ -15048,7 +16053,8 @@
             "docker-25",
             "docker-14",
             "docker-15",
-            "docker-18"
+            "docker-18",
+            "docker-31"
           ]
         },
         {
@@ -15058,6 +16064,13 @@
             "docker-19",
             "docker-24",
             "docker-26"
+          ]
+        },
+        {
+          "title": "Sécuriser",
+          "lessons": [
+            "docker-29",
+            "docker-30"
           ]
         }
       ]
@@ -44998,7 +46011,7 @@
               },
               "cmd": "ip -6 route show default",
               "out": [
-                "default via fe80::20ce:f6ff:fe57:5f6a dev eth0 proto ra metric 1024 expires 8sec hoplimit 64 pref medium"
+                "default via fe80::484:98ff:fe46:3aa8 dev eth0 proto ra metric 1024 expires 8sec hoplimit 64 pref medium"
               ],
               "title": "La passerelle"
             },
@@ -45031,6 +46044,7 @@
                 "zones": {
                   "machine": [
                     "poste : carte 00:11:22:33:44:55",
+                    "fe80::211:22ff:fe33:4455 (lien local)",
                     "adresse temporaire (aléatoire)",
                     "2001:db8:10:0:211:22ff:fe33:4455 (globale)"
                   ],
@@ -45045,8 +46059,8 @@
               "cmd": "ip -6 addr show dev eth0 scope global",
               "out": [
                 "2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default qlen 1000",
-                "    inet6 2001:db8:10:0:db4f:f50d:388d:4261/64 scope global temporary dynamic",
-                "       valid_lft 604798sec preferred_lft 86209sec",
+                "    inet6 2001:db8:10:0:fa5e:5f20:583:d2/64 scope global temporary dynamic",
+                "       valid_lft 604798sec preferred_lft 86225sec",
                 "    inet6 2001:db8:10:0:211:22ff:fe33:4455/64 scope global dynamic mngtmpaddr",
                 "       valid_lft 2592000sec preferred_lft 604800sec"
               ],
@@ -45058,6 +46072,7 @@
                 "zones": {
                   "machine": [
                     "poste : carte 00:11:22:33:44:55",
+                    "fe80::211:22ff:fe33:4455 (lien local)",
                     "adresse temporaire (aléatoire)",
                     "2001:db8:10:0:211:22ff:fe33:4455 (globale)"
                   ],
