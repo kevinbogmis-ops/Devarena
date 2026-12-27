@@ -7,7 +7,7 @@
 
 const PROGRESS_KEY = 'devarena_courses_progress';
 // Modules à scène vivante (décor en relief, un film par commande)
-const LIVE_SCENES = { docker: createDockerScene, k8s: createK8sScene, git: createGitScene, linux: createLinuxScene, net: createNetScene };
+const LIVE_SCENES = { docker: createDockerScene, k8s: createK8sScene, git: createGitScene, linux: createLinuxScene, net: createNetScene, tf: createTfScene };
 const $ = id => document.getElementById(id);
 
 let course = null;      // catalogue { modules: [...] } : leçons sans leur contenu
