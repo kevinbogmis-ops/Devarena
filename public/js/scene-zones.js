@@ -1,10 +1,10 @@
 // ==========================================================================
 // DEVARENA - SCÈNE DES COURS : ZONES GÉNÉRIQUES
-// Pour les modules sans scène dédiée (Linux, Kubernetes, Terraform, Ansible, Réseau, Cisco, AWS, Supabase).
+// Pour les modules sans scène vivante (Linux, Terraform, Ansible, Réseau, Cisco, AWS, Supabase).
 // Le module déclare ses zones : "zones": [{ "id": "fs", "title": "Fichiers", "hint": "…", "wide": true }].
 // Chaque étape décrit l'état complet : { "zones": { "fs": ["a.txt", { "k": "b", "t": "b : 3 Ko" }] } }.
 // Un élément = texte (clé = texte) ou { k, t } (clé stable, texte qui peut changer).
-// Même principe que scene.js : comparaison avec l'état précédent → vert = nouveau, orange = modifié, rouge barré = retiré.
+// Comparaison avec l'état précédent → vert = nouveau, orange = modifié, rouge barré = retiré.
 // Dépend de client.js (escapeHtmlCommon) et de scene.js (sceneMotionOff).
 // ==========================================================================
 

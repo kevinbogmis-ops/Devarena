@@ -8,12 +8,13 @@ const assert = require('assert');
 const box = vm.createContext({ console, window: {}, localStorage: { getItem: () => null, setItem() {} } });
 const load = f => vm.runInContext(fs.readFileSync(path.join(__dirname, 'public/js', f), 'utf8'), box, { filename: f });
 vm.runInContext('const escapeHtmlCommon = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");', box);
-['scene.js', 'scene3d.js', 'scene-docker.js', 'scene-docker-films.js', 'scene-docker-play.js', 'scene-k8s.js', 'scene-k8s-films.js', 'scene-k8s-play.js'].forEach(load);
+['scene.js', 'scene3d.js', 'scene-docker.js', 'scene-docker-films.js', 'scene-docker-play.js', 'scene-k8s.js', 'scene-k8s-films.js', 'scene-k8s-play.js', 'scene-git.js', 'scene-git-films.js', 'scene-git-play.js'].forEach(load);
 const get = n => vm.runInContext(n, box);
 const Scene3d = get('Scene3d');
 const MODULES = [
   { id: 'docker', create: get('createDockerScene'), tool: 'docker', short: /compose version|^ls$|^echo/, ending: dockerEnding },
-  { id: 'kubernetes', create: get('createK8sScene'), tool: 'kubectl', short: /^$/, ending: k8sEnding }
+  { id: 'kubernetes', create: get('createK8sScene'), tool: 'kubectl', short: /^$/, ending: k8sEnding },
+  { id: 'git', create: get('createGitScene'), tool: 'git', short: /^$/, ending: gitEnding }
 ];
 
 const all = JSON.parse(fs.readFileSync(path.join(__dirname, 'courses.json'), 'utf8')).modules;
@@ -57,6 +58,33 @@ function k8sEnding(film, ctx, bad) {
   if ((end('barrier', n.cordon || n.taint ? 1 : 0) > 0.5) !== !!(n.cordon || n.taint)) bad('la barrière du nœud est fausse à la fin');
 }
 
+function gitEnding(film, ctx, bad) {
+  const W = get('GitWorld'), S = film.world, a = ctx.after, end = (k, d) => film.val(k, film.total, d), on = (k, d) => end(k, d) > 0.5;
+  const same = (label, seen, now) => { if (seen !== !!now) bad(`${label} ${now ? 'manque' : 'reste'} à la fin`); };
+  same('le dépôt', on('repo', S.repo ? 1 : 0), a.repo);
+  S.files.forEach(f => { const q = a.work.find(x => x.name === f.name); same('le fichier ' + f.name, on(`w:${f.name}:vis`, f.base), q); if (q && f.was && !on(`w:${f.name}:rev`, 1)) bad(`${f.name} montre son ancien état à la fin`); });
+  S.index.forEach(x => same(`${x.name} dans l'index`, on(`x:${x.name}:vis`, x.base), [...a.index, ...(a.del || [])].includes(x.name)));
+  S.commits.forEach(c => {
+    const now = a.commits.some(q => q.id === c.id), lost = !now && (a.lost || []).includes(c.id);
+    same('le commit ' + c.id, on(`c:${c.id}:vis`, c.base), now || lost);
+    if (now || lost) { if (on(`c:${c.id}:lost`, c.lost ? 1 : 0) !== lost) bad(`le commit ${c.id} est mal rangé à la fin`); ['land', 'link', 'lane'].forEach(k => { if (end(`c:${c.id}:${k}`, 1) < 1) bad(`le commit ${c.id} (${k}) n'est pas arrivé à la fin`); }); }
+  });
+  const spots = S.commits.filter(c => c.now).map(c => (c.lost ? `fond ${c.lostCol}` : `${c.lane} ${S.col(c.id)}`));
+  if (new Set(spots).size < spots.length) bad('deux commits sont à la même place');
+  if (S.commits.some(c => c.now && !c.lost && S.col(c.id) >= film.plan.cols)) bad('un commit déborde du dépôt');
+  S.refs.forEach(r => { same('l\'étiquette ' + r.name, on(`r:${r.name}:vis`, r.base), a.refs[r.name]); if (r.now && r.was && end(`r:${r.name}:at`, 1) < 1) bad(`l'étiquette ${r.name} n'est pas arrivée à la fin`); });
+  if (W.headId(a) && end('head', 1) < 1) bad('HEAD n\'est pas arrivé à la fin');
+  S.sites.forEach(s => {
+    const ids = s.key === 'gh' ? a.remote || [] : (a.up || {}).commits || [], src = a[s.key] || { refs: {} };
+    s.commits.forEach(c => same(`le commit ${c.id} en ligne`, on(`m:${s.key}:${c.id}`, c.base), ids.includes(c.id)));
+    s.refs.forEach(r => same(`${r.name} en ligne`, on(`mr:${s.key}:${r.name}:vis`, r.base), src.refs[r.name]));
+    if (on('link:' + s.key, s.link ? 1 : 0) !== !!src.link) bad(`le câble vers ${s.name} est faux à la fin`);
+  });
+  if (film.plan.stash) same('la réserve', on('stash', S.stash.length ? 1 : 0), (a.stash || []).length);
+  // Tout commit cité par une étiquette ou un parent existe
+  [...Object.values(a.refs), ...a.commits.flatMap(c => c.parents)].forEach(id => { if (!a.commits.some(c => c.id === id)) bad(`le commit ${id} est cité mais n'existe pas`); });
+}
+
 // Dessine le film à plusieurs instants et vérifie qu'aucune valeur n'est absurde
 function check(where, scene, ctx) {
   let film;
@@ -97,7 +125,7 @@ MODULES.forEach(({ id, create, tool, short, ending: check1 }) => all.find(m => m
     const film = check(where, scene, ctx);
     if (!film || !s.cmd) return;
     commands++;
-    if (film.chapters.some(c => c.text === 'La fiche suit ce qui vient de se passer.')) errors.push(`${where} : un changement n'est pas raconté`);
+    if (film.chapters.some(c => /^La (fiche|scène) suit ce qui vient de se passer\.$/.test(c.text))) errors.push(`${where} : un changement n'est pas raconté`);
     if (film.chapters.length < 2 && !short.test(s.cmd)) errors.push(`${where} : un seul chapitre pour « ${s.cmd} »`);
     // Chaque option a une explication, et les essais libres se jouent
     const words = scene.decor.words(s.cmd, ctx);

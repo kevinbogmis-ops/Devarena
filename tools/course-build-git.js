@@ -150,4 +150,6 @@ const have = new Map(mod.lessons.map(l => [l.id, l]));
 mod.sections = spec.sections.map(([title, ids]) => ({ title, lessons: ids.filter(i => have.has(i)) }));
 mod.lessons = mod.sections.flatMap(s => s.lessons.map(i => have.get(i)));
 if (mod.lessons.length !== have.size) throw new Error('une leçon n’est rangée dans aucune section');
+mod.scene = 'git';
+mod.lessons.forEach(l => spec.states(l.id, l.steps).forEach((state, i) => { l.steps[i].state = state; }));
 fs.writeFileSync(COURSES, JSON.stringify(file, null, 2) + '\n');

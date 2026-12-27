@@ -234,6 +234,8 @@ git switch -q main; printf '# App\\n' > README.md; c "Ajoute la doc"`, title: 'L
 ];
 
 module.exports = {
+  module: { id: 'git', scene: 'git' },
+  states: require('./git-states.js'),
   sub: URL_SUB,
   lessons: [...lessons, ...gitB({ REMOTE, REMOTE_ENV, THREE })],
   sections: [
