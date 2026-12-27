@@ -40,7 +40,7 @@
           <label class="input-label" for="admin-token-input">$ export ADMIN_TOKEN=</label>
           <input type="password" id="admin-token-input" class="input-field" placeholder="••••••••••••" autocomplete="off">
         </div>
-        <div id="admin-login-error" class="admin-error" style="display: none;"></div>
+        <div id="admin-login-error" role="alert" class="admin-error" style="display: none;"></div>
         <button id="admin-login-btn" class="btn btn-primary" style="width: 100%; margin-top: 12px;">Se connecter</button>
       </div>
     </section>
@@ -91,7 +91,7 @@
           <button type="button" id="admin-import-cancel" class="btn btn-secondary">Annuler</button>
         </div>
 
-        <div id="admin-list-feedback" class="admin-feedback" style="display: none;"></div>
+        <div id="admin-list-feedback" role="status" class="admin-feedback" style="display: none;"></div>
 
         <!-- Liste des questions -->
         <div id="admin-question-list" class="admin-question-list"></div>
@@ -187,7 +187,7 @@
           </select>
           <button id="admin-lab-new-btn" class="btn btn-cyber">+ Nouveau lab</button>
         </div>
-        <div id="admin-lab-feedback" class="admin-feedback" style="display: none;"></div>
+        <div id="admin-lab-feedback" role="status" class="admin-feedback" style="display: none;"></div>
         <div id="admin-lab-list" class="admin-question-list"></div>
       </div>
     </section>
@@ -267,7 +267,7 @@
           <div id="admin-lab-try-result" class="admin-lab-try-result" style="display: none;"></div>
         </div>
 
-        <div id="admin-lab-form-error" class="admin-error" style="display: none;"></div>
+        <div id="admin-lab-form-error" role="alert" class="admin-error" style="display: none;"></div>
 
         <div style="display: flex; gap: 12px; margin-top: 24px;">
           <button id="admin-lab-save-btn" class="btn btn-primary" style="flex: 1;"><i data-icon="save"></i> Enregistrer</button>

@@ -70,8 +70,6 @@ async function run() {
   player.disconnect();
   console.log('\n✅ PERSISTANCE POSTGRESQL VALIDÉE !');
   process.exit(0); // le serveur tourne dans ce processus
-  // Pas de process.exit(0) : on laisse la boucle d'événements se vider naturellement
-  // (process.exit avec des sockets en fermeture déclenche une assertion libuv sous Windows)
 }
 
 run().catch(err => {

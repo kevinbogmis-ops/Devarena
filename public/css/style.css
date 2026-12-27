@@ -19,7 +19,7 @@
   /* Texte : trois rôles */
   --text-main: #eef0f5;
   --text-secondary: #a3a9b8;
-  --text-muted: #7a8296;
+  --text-muted: #8c94a8; /* 4,5:1 au moins, même sur les puces */
   --text-code: #c9d1e3;
 
   /* Accent unique (sélection, focus, chiffre clé) */
@@ -78,6 +78,14 @@ body {
 code, pre, kbd { font-family: var(--font-mono); }
 
 .icon { flex-shrink: 0; vertical-align: -0.125em; }
+
+/* Pas de zoom au double appui sur les touches ; le zoom à deux doigts reste possible */
+button, a, input, label { touch-action: manipulation; }
+.player-main { display: contents; }
+
+::placeholder { color: var(--text-muted); opacity: 1; }
+
+:where(a) { color: var(--accent); } /* un lien sans classe n'est jamais bleu navigateur */
 
 :focus-visible {
   outline: 2px solid var(--accent);
@@ -390,6 +398,7 @@ code, pre, kbd { font-family: var(--font-mono); }
 
 .input-field:focus {
   border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
 }
 
 .input-field::placeholder { color: var(--text-muted); }
@@ -631,8 +640,10 @@ code, pre, kbd { font-family: var(--font-mono); }
 .joker-chip.affordable:hover { background-color: var(--bg-panel-secondary); }
 .joker-chip.affordable:active { transform: scale(0.97); }
 
+.joker-chip.disabled .joker-icon { opacity: 0.4; }
+
 .joker-chip.disabled {
-  opacity: 0.35;
+  background-color: transparent; /* le coût reste lisible : c'est l'objectif à atteindre */
   cursor: not-allowed;
 }
 
@@ -922,7 +933,7 @@ body.infected {
 
 .rank-badge.top-1 { color: #c9a84c; }
 .rank-badge.top-2 { color: #9aa3b2; }
-.rank-badge.top-3 { color: #a8704a; }
+.rank-badge.top-3 { color: #bd825a; }
 
 .player-info {
   display: flex;
@@ -1796,7 +1807,6 @@ body.infected {
 .rev-chip-hint {
   text-transform: none;
   letter-spacing: 0;
-  opacity: 0.8;
 }
 
 .rev-filter-summary {
@@ -2378,6 +2388,7 @@ body.infected {
 .vote.key-c { --k: 217, 164, 65; }
 .vote.key-d { --k: 76, 195, 138; }
 .vote:not(.is-correct) { --k: 92, 100, 120; }
+.vote:not(.is-correct) .key-badge { color: var(--text-main); }
 .vote-body { flex: 1; min-width: 0; }
 .vote-text { font-size: clamp(1rem, 1.25vw, 1.35rem); line-height: 1.35; color: var(--text-secondary); margin-bottom: 8px; }
 .is-correct .vote-text { color: var(--text-main); font-weight: 500; }
@@ -2661,7 +2672,7 @@ body.infected {
    ========================================================================== */
 .viz { position: relative; }
 .sc-caption { min-height: 1.5em; margin-bottom: 12px; font-size: 0.9rem; color: var(--text-main); }
-.sc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.sc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .sc-repo, .sc-remote { grid-column: 1 / -1; }
 .sc-zone { border: 1px dashed var(--border-color); border-radius: 12px; padding: 12px 16px; background: var(--bg-deep); transition: border-color 0.3s var(--ease), background-color 0.3s var(--ease); }
 .sc-zone.is-active { border-style: solid; border-color: rgba(90, 209, 192, 0.55); background: rgba(90, 209, 192, 0.04); }
@@ -2671,6 +2682,7 @@ body.infected {
 .sc-body { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-height: 36px; }
 .sc-repo-body { display: block; overflow-x: auto; overflow-y: hidden; }
 .sc-graph { position: relative; }
+.sc-repo-body { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; } /* petit écran : le graphe défile dans sa zone */
 .sc-edges { position: absolute; inset: 0; overflow: visible; }
 .sc-edge { fill: none; stroke: var(--text-muted); stroke-width: 1.5; opacity: 0.55; }
 .sc-edge.is-new { stroke: #3ecf8e; opacity: 1; stroke-width: 2.5; }
@@ -2693,7 +2705,7 @@ body.infected {
 .sc-fly { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
 .sc-flyer { position: absolute; display: flex; align-items: center; justify-content: center; border-radius: 8px; border: 1px solid #3ecf8e; background: rgba(62, 207, 142, 0.3); color: var(--text-main); font-family: var(--font-mono); font-size: 0.85rem; box-shadow: 0 6px 18px rgba(62, 207, 142, 0.25); white-space: nowrap; overflow: hidden; }
 .mark-new.sc-arrive { animation: sc-arrive 0.7s var(--ease), mark-pulse-new 1.4s var(--ease); }
-@media (max-width: 560px) { .sc-grid { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .sc-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .sc-node, .sc-ref { transition: none; } .sc-arrive, .sc-node.sc-arrive .sc-dot { animation: none; } }
 
 /* Cours : puces, retours et quiz */
@@ -2710,7 +2722,7 @@ body.infected {
 .viz-file-staged { border-color: rgba(62, 207, 142, 0.55); }
 @keyframes viz-pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .viz-remote-commit { padding: 4px 10px; border-radius: 6px; background: var(--bg-panel-secondary); font-family: var(--font-mono); font-size: 0.8rem; animation: viz-pop 0.35s var(--ease); }
-.viz-term { margin: 12px 0 0; padding: 12px 16px; border-radius: 10px; background: var(--bg-deep); border: 1px solid var(--border-color); font-size: 0.85rem; line-height: 1.6; color: var(--text-muted); white-space: pre-wrap; min-height: 3em; }
+.viz-term { margin: 12px 0 0; padding: 12px 16px; border-radius: 10px; background: var(--bg-deep); border: 1px solid var(--border-color); font-size: 0.85rem; line-height: 1.6; color: var(--text-muted); white-space: pre-wrap; overflow-wrap: anywhere; min-height: 3em; }
 .viz-prompt { color: var(--accent); }
 .lesson-end { max-width: 760px; margin: 20px auto 0; }
 .quiz-options { display: flex; flex-direction: column; gap: 8px; }

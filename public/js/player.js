@@ -126,7 +126,9 @@ function renderJokersBar() {
   if (!jokersBar) return;
   jokersBar.innerHTML = '';
   jokersCatalog.forEach(j => {
-    const chip = document.createElement('div');
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.dataset.joker = j.id;
     const isUsedActive = !!activeJokerBadges[j.id];
     const isBlocked = hasAnsweredThisQuestion || jokersUsedLocal[j.type] || myEnergy < j.cost;
 
@@ -136,7 +138,9 @@ function renderJokersBar() {
       <span class="joker-cost">${isUsedActive ? 'actif' : j.cost}</span>
     `;
     chip.title = `${j.name} : ${j.desc}`;
-    chip.setAttribute('aria-label', `${j.name}, ${j.cost} d'énergie`);
+    chip.setAttribute('aria-label', `Joker ${j.name}, ${isUsedActive ? 'actif' : `${j.cost} d'énergie`}`);
+    // aria-disabled plutôt que disabled : le joker reste lisible au clavier et au lecteur d'écran
+    chip.setAttribute('aria-disabled', String(isBlocked || isUsedActive));
 
     chip.addEventListener('click', () => {
       if (isBlocked || isUsedActive) return;
@@ -148,17 +152,28 @@ function renderJokersBar() {
   });
 }
 
+const playerMain = document.querySelector('.player-main');
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeJokerConfirm(); });
+
 function openJokerConfirm(joker) {
   pendingJokerId = joker.id;
   if (jokerConfirmCmd) jokerConfirmCmd.textContent = `$ ./${joker.name.replace(/\s+/g, '_')}`;
   if (jokerConfirmDesc) jokerConfirmDesc.textContent = joker.desc;
   if (jokerConfirmCost) jokerConfirmCost.textContent = `Coût : ${joker.cost} d'énergie (disponible : ${myEnergy})`;
-  if (jokerOverlay) jokerOverlay.style.display = 'flex';
+  if (jokerOverlay) {
+    jokerOverlay.style.display = 'flex';
+    playerMain.inert = true; // le clavier reste dans la fenêtre
+    jokerConfirmRun.focus({ preventScroll: true });
+  }
 }
 
 function closeJokerConfirm() {
+  if (!pendingJokerId) return;
+  const chip = document.querySelector(`[data-joker="${pendingJokerId}"]`);
   pendingJokerId = null;
   if (jokerOverlay) jokerOverlay.style.display = 'none';
+  playerMain.inert = false;
+  if (chip) chip.focus({ preventScroll: true });
 }
 
 if (jokerConfirmRun) {

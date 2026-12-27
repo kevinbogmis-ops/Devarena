@@ -230,6 +230,7 @@ function createScene(root) {
       const height = y0 + (lanes - 1) * SCENE_LANE + (lanes > 1 ? 96 + (stackDown - 1) * 26 : 66);
       graph.style.width = width + 'px';
       graph.style.height = height + 'px';
+      body('repo').scrollLeft = width; // montre les commits les plus récents
       edgesSvg.setAttribute('width', width);
       edgesSvg.setAttribute('height', height);
       const pos = {};
