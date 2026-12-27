@@ -8,14 +8,15 @@ const assert = require('assert');
 const box = vm.createContext({ console, TextEncoder, window: {}, localStorage: { getItem: () => null, setItem() {} } });
 const load = f => vm.runInContext(fs.readFileSync(path.join(__dirname, 'public/js', f), 'utf8'), box, { filename: f });
 vm.runInContext('const escapeHtmlCommon = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");', box);
-['scene.js', 'scene3d.js', 'scene-docker.js', 'scene-docker-films.js', 'scene-docker-play.js', 'scene-k8s.js', 'scene-k8s-films.js', 'scene-k8s-play.js', 'scene-git.js', 'scene-git-films.js', 'scene-git-play.js', 'scene-linux-sim.js', 'scene-linux.js', 'scene-linux-films.js', 'scene-linux-play.js'].forEach(load);
+['scene.js', 'scene3d.js', 'scene-docker.js', 'scene-docker-films.js', 'scene-docker-play.js', 'scene-k8s.js', 'scene-k8s-films.js', 'scene-k8s-play.js', 'scene-git.js', 'scene-git-films.js', 'scene-git-play.js', 'scene-linux-sim.js', 'scene-linux.js', 'scene-linux-films.js', 'scene-linux-play.js', 'scene-net-sim.js', 'scene-net.js', 'scene-net-films.js', 'scene-net-play.js'].forEach(load);
 const get = n => vm.runInContext(n, box);
 const Scene3d = get('Scene3d');
 const MODULES = [
   { id: 'docker', create: get('createDockerScene'), tool: 'docker', short: /compose version|^ls$|^echo/, ending: dockerEnding },
   { id: 'kubernetes', create: get('createK8sScene'), tool: 'kubectl', short: /^$/, ending: k8sEnding },
   { id: 'git', create: get('createGitScene'), tool: 'git', short: /^$/, ending: gitEnding },
-  { id: 'linux', create: get('createLinuxScene'), tool: '', short: /^$/, ending: linuxEnding }
+  { id: 'linux', create: get('createLinuxScene'), tool: '', short: /^$/, ending: linuxEnding },
+  { id: 'reseau', create: get('createNetScene'), tool: '', short: /^$/, ending: netEnding }
 ];
 
 const all = JSON.parse(fs.readFileSync(path.join(__dirname, 'courses.json'), 'utf8')).modules;
@@ -108,6 +109,22 @@ function linuxEnding(film, ctx, bad) {
   S.pipes.forEach((p, i) => { if (on('pl:' + i, 1)) p.stages.forEach((s, k) => { if (end(`run:m:${i}:${k}`, 1) < 1) bad(`${s.name} n'a pas fini son travail`); }); });
   // La commande de la leçon, rejouée par le petit shell de la page, rend la vraie sortie
   if (ctx.cmd && !ctx.free) { const r = Sim.run(ctx.cmd, ctx.before); if (r.exact && r.out.join('\n') !== ctx.out.join('\n')) bad('le shell simulé ne rend pas la vraie sortie'); }
+}
+
+// Les valeurs qui changent d'une exécution à l'autre (durées, identifiants, adresses de lien local)
+const loose = l => l.replace(/fe80\S+/g, '').replace(/time[= ]\S+( ?ms)?/g, '').replace(/^rtt.*/, 'rtt').replace(/\bid \d+/g, 'id').replace(/link-netns.*/, '').replace(/0\.\d+ ?s(econds)?/, '').replace(/xx:\S+/g, '').replace(/\s+/g, ' ').trim();
+function netEnding(film, ctx, bad) {
+  const Sim = get('NetSim'), S = film.world;
+  S.keys.forEach(k => { const now = S.has(k), end = film.val(k, film.total, now ? 1 : 0); if ((end > 0.5) !== now) bad(`${k} ${now ? 'manque' : 'reste'} à la fin`); if (S.had(k) !== now && !film.tracks.has(k)) bad(`${k} change sans être raconté`); });
+  if (film.untold) bad(`un changement n'est pas raconté (${film.untold})`);
+  ctx.after.hosts.forEach(h => h.ifs.forEach(i => { const v = film.val(`mtu:${h.id}/${i.n}`, film.total, i.mtu || 1500); if (v !== (i.mtu || 1500)) bad(`la MTU de ${i.n} est fausse à la fin`); }));
+  if (film.val('spy', film.total, 0) > 0 || film.val('fence:hit', film.total, 0) > 0) bad('la loupe ou le pare-feu reste allumé à la fin');
+  film.pk.forEach(p => { if (/undefined|null|NaN/.test(p.label) || !(p.t1 > p.t0) || p.path.flat().some(v => !Number.isFinite(v))) bad(`paquet invalide « ${p.label} »`); });
+  // La commande de la leçon, rejouée par le petit réseau de la page, rend la vraie sortie
+  if (ctx.cmd && !ctx.free) {
+    const r = Sim.run(ctx.cmd, ctx.before), a = r.out.map(loose).filter(Boolean), b = ctx.out.map(loose).filter(Boolean);
+    if (r.exact ? a.join('\n') !== b.join('\n') : r.part && a.some(l => !b.includes(l))) bad('le réseau simulé ne rend pas la vraie sortie');
+  }
 }
 
 // Dessine le film à plusieurs instants et vérifie qu'aucune valeur n'est absurde

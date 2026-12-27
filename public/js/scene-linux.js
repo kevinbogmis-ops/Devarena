@@ -9,9 +9,9 @@
 // ==========================================================================
 
 const LinuxWorld = (() => {
-  const { iso, mix, tint, clamp, ease } = Scene3d;
+  const { iso, mix, tint, clamp, ease, slab, wall, quad, laptop } = Scene3d;
   const Sim = LinuxSim, base = Sim.base;
-  const WALL = 1.5, RH = 0.36, FONT = 10.5, CH = 0.187, Z0 = 0.35, MAX = 8, WIDE = 34;   // les panneaux de texte
+  const WALL = 1.5, RH = 0.36, CH = 0.187, Z0 = 0.35, MAX = 8, WIDE = 34;   // les panneaux de texte
   const USERS = { root: '#ea6b6f', student: '#5ad1c0', alice: '#9d8df1', bob: '#5b9cf5' };
   const color = u => USERS[u] || '#c9cfdd';
   const BACK = -2.5;                                            // bord avant du disque
@@ -115,33 +115,6 @@ const LinuxWorld = (() => {
     return G;
   }
 
-  // --- Formes de base ---
-  function slab(g, depth, x, y, w, d, name, fill, id, o = 1) {
-    g.box(depth, x, y, -0.5, w, d, 0.5, fill, { line: 1.5, id, o });
-    for (let i = 1; i < w; i += 2) g.line(depth + 0.1, [[x + i, y, 0.01], [x + i, y + d, 0.01]], '#eef0f5', 0.6, 0.045 * o);
-    for (let i = 1; i < d; i += 2) g.line(depth + 0.1, [[x, y + i, 0.01], [x + w, y + i, 0.01]], '#eef0f5', 0.6, 0.045 * o);
-    g.floor(depth + 0.2, x + 0.2, y + d - 0.14, 0.02, name, 11.5, '#8c94a8', 0.9 * o);
-  }
-  // Texte sur un mur face à nous. hot : [début, fin] d'un morceau éclairé
-  function wall(g, depth, x, y, z, text, col, o = 1, hot = null, size = FONT, bold = false) {
-    if (o <= 0.02 || !text) return;
-    const p = iso(x, y, z), e = escapeHtmlCommon;
-    const inner = hot ? `${e(text.slice(0, hot[0]))}<tspan fill="#f3d08a">${e(text.slice(hot[0], hot[1]))}</tspan>${e(text.slice(hot[1]))}` : e(text);
-    g.raw(depth, `<text xml:space="preserve" transform="matrix(0.866,0.5,0,1,${p[0].toFixed(1)},${p[1].toFixed(1)})" font-size="${size}"${bold ? ' font-weight="500"' : ''} fill="${col}" fill-opacity="${o.toFixed(2)}" class="fs-floor">${inner}</text>`);
-  }
-  const quad = (x, y, z, w, h) => [iso(x, y, z), iso(x + w, y, z), iso(x + w, y, z + h), iso(x, y, z + h)];
-
-  function laptop(g, G, S, v) {
-    const [x, y] = G.cli, lit = g.lit('cli');
-    g.box(near(x, y) - 1, x, y, 0, 2.2, 3, 0.16, '#3a4152', { id: 'cli' });
-    const n = v('typed', 1);
-    const lines = [0, 1, 2].map(i => {
-      const a = iso(x - 0.4, y + 2.6, 1.75 - i * 0.35), b = iso(x - 0.4, y + 2.6 - [1.9, 1.1, 1.5][i] * (i ? 1 : n), 1.75 - i * 0.35);
-      return `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${i ? '#4a5266' : '#5ad1c0'}" stroke-width="2.4" stroke-linecap="round"/>`;
-    }).join('');
-    g.raw(near(x, y) - 2, `<g data-id="cli" class="fs-hit">${g.poly([iso(x, y, 0.16), iso(x, y + 3, 0.16), iso(x - 0.5, y + 3, 2.1), iso(x - 0.5, y, 2.1)], '#0e1118', 1, `stroke="${lit > 0.05 ? '#5ad1c0' : '#5b6478'}" stroke-width="1.4"`)}${lines}</g>`);
-    g.tag('cli', [x + 0.4, y + 1.4, 2.7], 'Ton terminal', '', 6);
-  }
   function gate(g, G, v) {
     const [x, y] = G.gate, bad = v('gate:bad', 0), ok = v('gate:ok', 0), c = bad > 0.3 ? '#ea6b6f' : ok > 0.3 ? '#76d275' : '#7f8aa6', d = -60;
     [0, 1.85].forEach((k, i) => g.box(d + i, x + k, y - 0.1, 0, 0.18, 0.22, 1.45, tint(c, 0.7), { id: 'gate' }));
@@ -397,7 +370,7 @@ const LinuxWorld = (() => {
     slab(g, -50, 0, 0, G.RW, 4, '', '#171c29', 'bench');
     g.floor(-49, 0.6 + 2.3 * Math.max(1, S.procs.length + S.vars.length), 3.86, 0.02, 'programmes en cours (mémoire)', 11.5, '#8c94a8', 0.9);
     gate(g, G, v);
-    laptop(g, G, S, v);
+    laptop(g, ...G.cli, v);
     pipes(g, G, S, v);
     residents(g, G, S, v);
     const cr = v('crate', 0);
