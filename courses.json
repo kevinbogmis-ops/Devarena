@@ -18842,7 +18842,7 @@
               },
               "cmd": "echo $HOME $USER",
               "out": [
-                "/home/student"
+                "/home/student student"
               ],
               "title": "Variables du système"
             },
@@ -19094,7 +19094,7 @@
               "cmd": "systemctl status nginx",
               "out": [
                 "○ nginx.service - A high performance web server and a reverse proxy server",
-                "     Loaded: loaded (/lib/systemd/system/nginx.service; enabled; preset: enabled)",
+                "     Loaded: loaded (/lib/systemd/system/nginx.service; disabled; preset: enabled)",
                 "     Active: inactive (dead)"
               ],
               "title": "L'état"
@@ -35601,7 +35601,7 @@
               "title": "Un 3e pod"
             },
             {
-              "say": "**Piège** : un Service sans endpoints (liste vide) indique presque toujours un **sélecteur qui ne correspond à aucun pod**, ou des pods pas encore `Ready`. Vérifie `kubectl get endpoints` avant tout autre diagnostic.",
+              "say": "**Piège** : un Service sans endpoints (liste vide) indique presque toujours un **sélecteur qui ne correspond à aucun pod**, ou des pods pas encore `Ready`. Vérifie `kubectl get endpoints` avant tout autre diagnostic. (Cette ressource est dépréciée depuis Kubernetes 1.33 : sa remplaçante s'affiche avec `kubectl get endpointslices`.)",
               "state": {
                 "zones": {
                   "manifest": [],
@@ -36082,7 +36082,7 @@
               "title": "Le calendrier"
             },
             {
-              "say": "**Piège** : pense à `concurrencyPolicy` (que faire si l'exécution précédente tourne encore ?) et `successfulJobsHistoryLimit` : sans limite, les anciens Jobs et leurs pods s'accumulent.",
+              "say": "**Piège** : pense à `concurrencyPolicy` (que faire si l'exécution précédente tourne encore ?) et à l'historique : un CronJob garde par défaut 3 Jobs réussis et 1 échoué (`successfulJobsHistoryLimit`, `failedJobsHistoryLimit`). Un Job créé à la main, lui, reste jusqu'à ce qu'on le supprime, sauf avec `ttlSecondsAfterFinished`.",
               "state": {
                 "zones": {
                   "manifest": [],
@@ -38939,7 +38939,7 @@
               "title": "404"
             },
             {
-              "say": "**Piège** : l'Ingress n'expose que du **HTTP(S)**, et les annotations propres à chaque contrôleur ne sont pas portables. Le projet recommande désormais l'**API Gateway** pour les nouveaux besoins, mais l'Ingress reste très répandu.",
+              "say": "**Piège** : l'Ingress n'expose que du **HTTP(S)**, et les annotations propres à chaque contrôleur ne sont pas portables. Le projet recommande désormais la **Gateway API** pour les nouveaux besoins, mais l'Ingress reste très répandu.",
               "state": {
                 "zones": {
                   "manifest": [],
@@ -42893,7 +42893,7 @@
               "title": "Le certificat"
             },
             {
-              "say": "Le certificat contient le **nom** (CN et SAN), l'**émetteur** et la **période de validité**. Si le nom ne correspond pas à l'adresse demandée, ou si la date est dépassée, le client refuse.",
+              "say": "Le certificat contient le **nom** du site (dans le champ SAN ; les clients modernes ignorent l'ancien champ CN), l'**émetteur** et la **période de validité**. Si le nom ne correspond pas à l'adresse demandée, ou si la date est dépassée, le client refuse.",
               "state": {
                 "zones": {
                   "machine": [],
@@ -43054,7 +43054,7 @@
               "title": "L'empreinte"
             },
             {
-              "say": "Pour se connecter : `ssh utilisateur@serveur`. Le serveur ajoute la clé publique à `~/.ssh/authorized_keys` ; ensuite plus de mot de passe. Voici l'option utile pour déboguer : `-v` ; et sans serveur ici, on regarde l'erreur d'une connexion refusée.",
+              "say": "Pour se connecter : `ssh utilisateur@serveur`. Tu ajoutes d'abord ta clé publique dans `~/.ssh/authorized_keys` sur le serveur (`ssh-copy-id` le fait pour toi) ; ensuite plus de mot de passe. Voici l'option utile pour déboguer : `-v` ; et sans serveur ici, on regarde l'erreur d'une connexion refusée.",
               "state": {
                 "zones": {
                   "machine": [],
@@ -43399,7 +43399,7 @@
               "title": "Rétablir"
             },
             {
-              "say": "**Piège** : l'**ordre** compte, et la **politique par défaut** de la chaîne (`ACCEPT` ou `DROP`) s'applique à ce qu'aucune règle ne couvre. Ne modifie jamais un pare-feu distant sans avoir prévu un moyen de revenir (une connexion SSH coupée par une mauvaise règle est irrécupérable).",
+              "say": "**Piège** : l'**ordre** compte, et la **politique par défaut** de la chaîne (`ACCEPT` ou `DROP`) s'applique à ce qu'aucune règle ne couvre. Ne modifie jamais un pare-feu distant sans avoir prévu un moyen de revenir (si une mauvaise règle coupe ta connexion SSH, il ne reste que la console de la machine).",
               "state": {
                 "zones": {
                   "machine": [
@@ -47930,7 +47930,7 @@
           "goal": "Rendre un sous-réseau public en le reliant à Internet.",
           "steps": [
             {
-              "say": "Un VPC se découpe en **sous-réseaux**, chacun dans **une zone de disponibilité** (un centre de données). Un sous-réseau est **public** s'il possède une route vers une **passerelle Internet** ; sinon il est **privé**. On place les serveurs web en public, les bases de données en privé.",
+              "say": "Un VPC se découpe en **sous-réseaux**, chacun dans **une zone de disponibilité** (un ou plusieurs centres de données proches). Un sous-réseau est **public** s'il possède une route vers une **passerelle Internet** ; sinon il est **privé**. On place les serveurs web en public, les bases de données en privé.",
               "state": {
                 "zones": {
                   "compte": [],
@@ -61232,7 +61232,7 @@
               "title": "Usurpation refusée"
             },
             {
-              "say": "**Piège** : `update` demande `using` **et** `with check` (sinon on pourrait « donner » une ligne à quelqu'un d'autre), et une politique `select` est nécessaire pour qu'un `update` ou `delete` retrouve ses lignes. Teste **toujours** les politiques en se faisant passer pour chaque rôle, y compris `anon`. N'ajoute jamais une branche `or auth.uid() is null` « pour laisser passer » les visiteurs : elle rend **toute la table** lisible par n'importe qui sans identité. Précise toujours le rôle avec `to authenticated`.",
+              "say": "**Piège** : dans une politique `update`, `using` choisit les lignes modifiables et `with check` contrôle la ligne **après** modification. Sans `with check`, PostgreSQL réutilise la condition de `using` : écris les deux pour que l'intention soit claire (sinon une condition `using` trop large laisserait « donner » une ligne à quelqu'un d'autre), et une politique `select` est nécessaire pour qu'un `update` ou `delete` retrouve ses lignes. Teste **toujours** les politiques en se faisant passer pour chaque rôle, y compris `anon`. N'ajoute jamais une branche `or auth.uid() is null` « pour laisser passer » les visiteurs : elle rend **toute la table** lisible par n'importe qui sans identité. Précise toujours le rôle avec `to authenticated`.",
               "state": {
                 "zones": {
                   "projet": [],
@@ -64404,7 +64404,7 @@
               "title": "Les cibles"
             },
             {
-              "say": "L'interface web est sur `http://localhost:9090` : l'onglet **Graph** pour tester des requêtes, **Status → Targets** pour l'état des cibles. **Piège** : par défaut les données sont gardées **15 jours** et rien n'est protégé par un mot de passe ; on règle la rétention avec `--storage.tsdb.retention.time` et on place un proxy ou un `web.config` devant.",
+              "say": "L'interface web est sur `http://localhost:9090` : l'onglet **Query** pour tester des requêtes, **Status → Target health** pour l'état des cibles (« Graph » et « Targets » avant la version 3). **Piège** : par défaut les données sont gardées **15 jours** et rien n'est protégé par un mot de passe ; on règle la rétention avec `--storage.tsdb.retention.time` et on place un proxy ou un `web.config` devant.",
               "state": {
                 "zones": {
                   "cibles": [
@@ -64568,7 +64568,7 @@
               "title": "Une requête sur une durée"
             },
             {
-              "say": "**Piège** : l'API répond toujours en HTTP 200 avec un champ `status` ; une requête invalide renvoie `\"status\":\"error\"` avec un message. Vérifie `status` plutôt que le code HTTP seul dans tes scripts.",
+              "say": "**Piège** : une requête invalide renvoie un code **400** (paramètre incorrect) ou **422** (expression impossible à calculer), et un corps JSON `\"status\":\"error\"` avec un message. Autre surprise : une requête valide qui ne trouve **rien** réussit, avec une liste vide. Un nom de métrique mal écrit ne provoque donc aucune erreur.",
               "state": {
                 "zones": {
                   "cibles": [
@@ -66227,7 +66227,7 @@
               "title": "Disque en %"
             },
             {
-              "say": "**Piège** : le `CPU %` ci-dessus ignore le **vol de temps** (`steal`) sur machine virtuelle et les `iowait` : une machine peut sembler peu chargée alors qu'elle attend le disque. Garde la requête `rate(node_cpu_seconds_total{mode=\"iowait\"}[5m])` sous la main. Et pour une alerte, ne te base jamais sur un seul instantané : utilise `for:` (leçon sur les alertes).",
+              "say": "**Piège** : le `CPU %` ci-dessus compte **tout** ce qui n'est pas `idle`, y compris l'attente du disque (`iowait`) et le temps pris par les autres machines virtuelles (`steal`) : une machine peut sembler occupée alors qu'elle ne fait qu'attendre. Garde la requête `rate(node_cpu_seconds_total{mode=\"iowait\"}[5m])` sous la main. Et pour une alerte, ne te base jamais sur un seul instantané : utilise `for:` (leçon sur les alertes).",
               "state": {
                 "zones": {
                   "cibles": [
@@ -67003,7 +67003,7 @@
               "title": "Séries supprimées"
             },
             {
-              "say": "**Piège** : le relabeling **avant** collecte (`relabel_configs`) agit sur les **cibles** et leurs labels `__meta_*` ; le relabeling **après** (`metric_relabel_configs`) agit sur les **séries** reçues. Les confondre est l'erreur classique. Un label qui commence par `__` disparaît une fois la collecte terminée.",
+              "say": "**Piège** : le relabeling **avant** collecte (`relabel_configs`) agit sur les **cibles** et leurs labels `__meta_*` ; le relabeling **après** (`metric_relabel_configs`) agit sur les **séries** reçues. Les confondre est l'erreur classique. Un label qui commence par `__` est retiré dès que le relabeling des cibles est terminé.",
               "state": {
                 "zones": {
                   "cibles": [
