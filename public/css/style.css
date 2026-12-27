@@ -2772,12 +2772,78 @@ body.infected {
 @media (max-width: 860px) {
   .lesson-grid.has-live-scene { grid-template-columns: minmax(0, 1fr); }
   .has-live-scene .visual-body { padding: 12px; }
-  .fs-stage { height: 340px; }
-  .fs-say { min-height: 7em; }
+  .fs { min-height: min(calc(100dvh - 16px), 720px); }
+  .fs-stage { flex: 1 0 200px; height: auto; }
+  .fs-say { min-height: 6.4em; }
+  .fs-cmd:not(:has([aria-expanded="true"])) { max-height: 84px; }
+  /* Une seule ligne d'essais, à faire glisser ; « Étape suivante » reste visible */
+  .fs-tries { position: relative; flex-wrap: nowrap; padding-top: 26px; overflow-x: auto; scrollbar-width: none; }
+  .fs-tries > * { flex: none; }
+  .fs-tries > span { position: absolute; top: 0; left: 0; }
+  .fs-tries .fs-next { position: sticky; right: 0; margin-left: auto; }
   .fs-tag { padding: 3px 7px; font-size: 0.72rem; }
   .fs-tag small { display: none; }
   .fs-card { top: auto; bottom: 8px; right: 8px; width: calc(100% - 16px); padding: 12px; }
   .is-ready .fs-next { display: inline-flex; border-color: var(--accent); color: var(--accent); }
+}
+
+/* Une leçon à scène vivante tient dans la fenêtre : la scène prend toute la place libre, rien à faire défiler */
+#viz { scroll-margin-top: 8px; }
+.fs-cmd:not(:has([aria-expanded="true"])) { max-height: 112px; overflow-y: auto; } /* très longue commande */
+@media (min-width: 861px) and (min-height: 640px), (min-width: 1200px) and (min-height: 520px) {
+  body.is-lesson-fit { height: 100dvh; overflow: hidden; }
+  .is-lesson-fit .app-header { padding-block: 6px; }
+  .is-lesson-fit .app-footer { display: none; }
+  .is-lesson-fit .courses-page { flex: 1; min-height: 0; max-width: 1680px; padding: 12px 16px 16px; }
+  .is-lesson-fit #view-lesson { height: 100%; display: grid; grid-template: auto minmax(0, 1fr) / auto auto minmax(0, 1fr); gap: 12px 16px; align-items: center; }
+  .is-lesson-fit .lesson-title { margin: 0; font-size: 1.25rem; }
+  .is-lesson-fit .lesson-goal { display: -webkit-box; margin: 0; overflow: hidden; font-size: 0.88rem; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .is-lesson-fit .lesson-grid { grid-column: 1 / -1; grid-template-columns: minmax(300px, 3fr) minmax(0, 7fr); grid-template-rows: minmax(0, 1fr); gap: 16px; height: 100%; align-items: stretch; }
+  .is-lesson-fit .terminal-window { min-height: 0; }
+  .is-lesson-fit .lesson-text .terminal-header, .is-lesson-fit .lesson-visual .terminal-header { flex: none; padding-block: 8px; }
+  .is-lesson-fit .lesson-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 16px; overflow-y: auto; }
+  .is-lesson-fit .lesson-body > * { flex: none; }
+  .is-lesson-fit .step-dots { margin-bottom: 16px; }
+  .is-lesson-fit .step-say { min-height: 0; line-height: 1.6; }
+  .is-lesson-fit .step-form { margin-top: 16px; }
+  .is-lesson-fit .viz-term { flex: 0 1 auto; min-height: 72px; overflow-y: auto; font-size: 0.8rem; line-height: 1.5; }
+  .is-lesson-fit .lesson-actions { position: sticky; bottom: -16px; margin: auto -16px -16px; padding: 12px 16px 16px; background: var(--bg-panel); }
+  .is-lesson-fit .lesson-actions .btn { flex: 1; min-width: 0; padding-inline: 12px; white-space: nowrap; }
+  .is-lesson-fit .visual-body { flex: 1; min-height: 0; padding: 12px; }
+  .is-lesson-fit .viz, .is-lesson-fit .fs { height: 100%; }
+  .is-lesson-fit .fs-say { min-height: 4.6em; }
+  .is-lesson-fit .fs-stage { flex: 1; min-height: 0; height: auto; }
+}
+/* Assez large : l'explication et les essais passent à côté de la scène, qui gagne en hauteur */
+@media (min-width: 1200px) and (min-height: 520px) {
+  .is-lesson-fit .fs { display: grid; grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr) clamp(250px, 18vw, 320px); gap: 12px 16px; }
+  .is-lesson-fit .fs-cmd { grid-column: 1 / -1; }
+  .is-lesson-fit .fs-stage { grid-area: 2 / 1 / 4 / 2; }
+  .is-lesson-fit .fs-time { grid-area: 4 / 1; }
+  .is-lesson-fit .fs-say { grid-area: 2 / 2; min-height: 0; overflow-y: auto; }
+  .is-lesson-fit .fs-tries { grid-area: 3 / 2 / 5 / 3; align-self: end; }
+  .is-lesson-fit .fs-tries > span { flex: 1 0 100%; }
+  .is-lesson-fit .fs-tries .fs-try { max-width: 100%; white-space: normal; text-align: left; }
+}
+/* Fenêtre basse : on resserre pour laisser la hauteur à la scène */
+@media (min-width: 861px) and (min-height: 640px) and (max-height: 700px), (min-width: 1200px) and (min-height: 520px) and (max-height: 700px) {
+  .is-lesson-fit .fs { row-gap: 8px; }
+  .is-lesson-fit .fs-try { min-height: 34px; padding: 5px 12px; }
+  .is-lesson-fit .fs-cmd { padding: 4px 10px; }
+  .is-lesson-fit .lesson-visual .terminal-header, .is-lesson-fit .lesson-text .terminal-header { padding-block: 4px; }
+  .is-lesson-fit .fs-say span { font-size: 0.88rem; line-height: 1.45; }
+  .is-lesson-fit .fs-say { min-height: 4.2em; }
+  .is-lesson-fit .step-title { margin-bottom: 6px; font-size: 1.05rem; }
+  .is-lesson-fit .step-say { font-size: 0.92rem; line-height: 1.5; }
+  .is-lesson-fit .step-dots { margin-bottom: 10px; }
+  .is-lesson-fit .step-form { margin-block: 10px 0; }
+  .is-lesson-fit .step-form-label { margin-bottom: 4px; }
+  .is-lesson-fit .step-form .lab-prompt { padding-block: 2px; }
+  .is-lesson-fit .step-feedback { margin-top: 4px; }
+  .is-lesson-fit .viz-term { min-height: 58px; margin-top: 8px; padding: 8px 12px; font-size: 0.76rem; }
+  .is-lesson-fit .lesson-actions .btn { min-height: 38px; padding-block: 6px; }
+  .is-lesson-fit .courses-page { padding-block: 8px; }
+  .is-lesson-fit #view-lesson { row-gap: 8px; }
 }
 
 /* Catalogue des cours et sections d'un module */

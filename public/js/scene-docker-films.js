@@ -157,7 +157,7 @@ const DockerFilms = (() => {
     for (let k = 0; k < n; k++) c.cue('read', (k + 0.5) / n, n - k);
     c.glow('i:' + im.name, 0, 1);
     if (leak) c.cue('deny', 0.9);
-    answer(X, leak ? 'JETON en clair' : 'historique', leak ? 'Le secret est dedans' : 'La réponse revient', leak ? 'Le jeton fait partie de l\'historique : il voyage avec l\'image, et tous ceux qui la téléchargent peuvent le lire.' : secret ? 'Le compte est à zéro : le jeton n\'apparaît nulle part dans l\'image.' : 'La ligne du haut est la dernière instruction, celle du bas l\'image de départ.');
+    answer(X, leak ? 'JETON en clair' : inspect ? 'configuration' : 'historique', leak ? 'Le secret est dedans' : 'La réponse revient', leak ? 'Le jeton fait partie de l\'historique : il voyage avec l\'image, et tous ceux qui la téléchargent peuvent le lire.' : secret ? 'Le compte est à zéro : le jeton n\'apparaît nulle part dans l\'image.' : inspect ? '`ENTRYPOINT` d\'abord, `CMD` ensuite : le programme fixe, puis son argument par défaut. Le conteneur lance les deux bout à bout.' : 'La ligne du haut est la dernière instruction, celle du bas l\'image de départ.');
     F.home = ['i:' + im.name, 420];
   }
 

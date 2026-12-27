@@ -295,6 +295,7 @@ const Scene3d = (() => {
           shownLines = n;
           term.style.display = ctx.cmd ? '' : 'none';
           term.innerHTML = ctx.cmd ? `<span class="viz-prompt">$</span> ${esc(ctx.shown || ctx.cmd)}` + (n ? '\n' + ctx.out.slice(0, n).map(esc).join('\n') : '') : '';
+          term.scrollTop = playing ? term.scrollHeight : 0; // sortie longue : on suit la dernière ligne pendant le film
         }
       }
     }
@@ -378,7 +379,7 @@ const Scene3d = (() => {
     function paintTries() {
       const list = decor.tries(film.after, ctx), box = el('tries');
       box.innerHTML = (list.length ? '<span>À toi de jouer</span>' : '') + list.map((t, i) => `<button type="button" class="fs-try" data-try="${i}">${esc(t.label)}</button>`).join('')
-        + (onNext ? `<button type="button" class="fs-try fs-next">Étape suivante ${icon('arrow-right', 14)}</button>` : '');
+        + (onNext ? `<button type="button" class="fs-try fs-next" aria-label="Étape suivante">Suivant ${icon('arrow-right', 14)}</button>` : '');
       box.querySelectorAll('[data-try]').forEach(b => b.addEventListener('click', () => attempt(list[b.dataset.try])));
       const next = box.querySelector('.fs-next');
       if (next) next.addEventListener('click', onNext);

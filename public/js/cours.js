@@ -276,7 +276,7 @@ function completeStep(typed) {
 // Petit écran : la scène est sous le texte, on l'amène à l'écran quand elle s'anime
 function revealScene() {
   const r = $('viz').getBoundingClientRect();
-  if (r.top < 0 || r.top + Math.min(r.height, 420) > innerHeight) $('viz').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  if (r.top < 0 || r.bottom > innerHeight) $('viz').scrollIntoView({ block: 'start', behavior: 'smooth' });
 }
 
 function goNext() {
@@ -316,9 +316,20 @@ async function openLesson(id) {
   $('lesson-goal').innerHTML = fmt(lesson.goal);
   $('lesson-steps-view').style.display = '';
   $('lesson-end').style.display = 'none';
+  fitLesson();
   document.title = `DevArena | ${lesson.title}`;
   showStep(0, false);
   window.scrollTo(0, 0);
+}
+
+// Grand écran : la leçon tient dans la fenêtre, sans défiler. La sortie du terminal va sous la commande tapée,
+// la scène garde toute la hauteur libre. Sur téléphone, la sortie reste sous la scène.
+const WIDE = window.matchMedia('(min-width: 861px) and (min-height: 640px), (min-width: 1200px) and (min-height: 520px)');
+function fitLesson() {
+  const fit = !!(scene && scene.live) && $('lesson-steps-view').style.display !== 'none';
+  document.body.classList.toggle('is-lesson-fit', fit);
+  const term = $('viz-term'), left = fit && WIDE.matches;
+  if (left) $('step-form').after(term); else $('viz').after(term);
 }
 
 // Une scène vivante a une boucle d'animation : on l'arrête en quittant la leçon
@@ -331,6 +342,7 @@ function closeLesson() {
   stopScene();
   lesson = null;
   lessonModule = null;
+  fitLesson();
   $('view-lesson').style.display = 'none';
   $('view-list').style.display = '';
   renderList();
@@ -343,6 +355,7 @@ function shuffle(a) {
 
 function showEnd() {
   $('lesson-steps-view').style.display = 'none';
+  fitLesson();
   $('lesson-end').style.display = '';
   $('recap-list').innerHTML = lesson.recap.map(r => `<li>${fmt(r)}</li>`).join('');
   quizOrder = lesson.quiz.map((_, i) => i);
@@ -460,6 +473,7 @@ async function init() {
     playSound('playClick');
     if (quizPos + 1 < lesson.quiz.length) { quizPos++; showQuestion(); } else finishLesson();
   });
+  WIDE.addEventListener('change', fitLesson);
   $('lesson-again').addEventListener('click', () => openLesson(lesson.id));
   $('lesson-following').addEventListener('click', () => {
     const list = lessonModule.lessons;
