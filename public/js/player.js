@@ -815,7 +815,7 @@ socket.on('game:game_over', ({ fullRanking }) => {
     }
     if (finalScoreBadge) finalScoreBadge.textContent = `${me.score} pts (${me.accuracy}% de réussite)`;
     // Pluie de confettis pour le champion de l'arène
-    if (me.rank === 1 && window.fx) {
+    if (me.rank === 1 && me.score > 0 && window.fx) {
       window.fx.confetti({ durationMs: 4000 });
     }
   }

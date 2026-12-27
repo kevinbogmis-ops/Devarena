@@ -2,7 +2,7 @@ module.exports = {
   module: {
     category: 'Cisco',
     title: 'Cisco IOS : configurer routeurs et commutateurs',
-    intro: "Modes du CLI, interfaces, VLAN, trunk, STP, EtherChannel, routage statique, RIP, OSPF, DHCP, NAT, ACL, SSH et dépannage. Aucun équipement Cisco n'était disponible pour rejouer ces commandes : toutes les sorties sont des SORTIES D'EXEMPLE écrites à la main au format IOS, à confirmer sur un simulateur (Packet Tracer, GNS3) ou un vrai équipement. Chaque leçon dure moins de 5 minutes.",
+    intro: "Modes du CLI, interfaces, VLAN, trunk, STP, EtherChannel, routage statique, RIP, OSPF, DHCP, NAT, ACL, SSH et dépannage. Aucun équipement Cisco n'était disponible pour rejouer ces commandes : les sorties sont des exemples, avec des adresses fictives. La mise en forme des principales a été alignée sur de vrais relevés d'équipements (projet public ntc-templates) ; l'affichage exact varie selon le modèle et la version d'IOS. Chaque leçon dure moins de 5 minutes.",
     more: { label: 'Cisco chez Stéphane Robert', url: 'https://www.stephane-robert.info/docs/' },
     zones: [
       { id: 'equip', title: 'Équipements', hint: 'configuration en cours', wide: true },

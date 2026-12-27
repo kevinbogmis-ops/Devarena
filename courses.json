@@ -48897,7 +48897,7 @@
       "category": "Cisco",
       "scene": "zones",
       "title": "Cisco IOS : configurer routeurs et commutateurs",
-      "intro": "Modes du CLI, interfaces, VLAN, trunk, STP, EtherChannel, routage statique, RIP, OSPF, DHCP, NAT, ACL, SSH et dépannage. Aucun équipement Cisco n'était disponible pour rejouer ces commandes : toutes les sorties sont des SORTIES D'EXEMPLE écrites à la main au format IOS, à confirmer sur un simulateur (Packet Tracer, GNS3) ou un vrai équipement. Chaque leçon dure moins de 5 minutes.",
+      "intro": "Modes du CLI, interfaces, VLAN, trunk, STP, EtherChannel, routage statique, RIP, OSPF, DHCP, NAT, ACL, SSH et dépannage. Aucun équipement Cisco n'était disponible pour rejouer ces commandes : les sorties sont des exemples, avec des adresses fictives. La mise en forme des principales a été alignée sur de vrais relevés d'équipements (projet public ntc-templates) ; l'affichage exact varie selon le modèle et la version d'IOS. Chaque leçon dure moins de 5 minutes.",
       "more": {
         "label": "Cisco chez Stéphane Robert",
         "url": "https://www.stephane-robert.info/docs/"
@@ -49192,7 +49192,7 @@
               "cmd": "shw ip route",
               "out": [
                 "shw ip route",
-                "^",
+                " ^",
                 "% Invalid input detected at '^' marker."
               ],
               "title": "Invalide"
@@ -49807,13 +49807,18 @@
               ],
               "out": [
                 "GigabitEthernet0/0 is up, line protocol is up",
-                "  Hardware is CN Gigabit Ethernet, address is 0011.2233.4401",
+                "  Hardware is iGbE, address is 0011.2233.4401 (bia 0011.2233.4401)",
                 "  Internet address is 192.168.1.1/24",
-                "  MTU 1500 bytes, BW 1000000 Kbit/sec",
-                "  Full-duplex, 1000Mb/s",
+                "  MTU 1500 bytes, BW 1000000 Kbit/sec, DLY 10 usec,",
+                "     reliability 255/255, txload 1/255, rxload 1/255",
+                "  Encapsulation ARPA, loopback not set",
+                "  Keepalive set (10 sec)",
                 "  5 minute input rate 1000 bits/sec, 2 packets/sec",
-                "     0 input errors, 0 CRC, 0 frame",
-                "     0 output errors, 0 collisions"
+                "     324 packets input, 48614 bytes, 0 no buffer",
+                "     0 runts, 0 giants, 0 throttles",
+                "     0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored",
+                "     703 packets output, 62737 bytes, 0 underruns",
+                "     0 output errors, 0 collisions, 2 interface resets"
               ],
               "title": "Détail"
             },
@@ -49830,10 +49835,13 @@
               },
               "cmd": "show version",
               "out": [
-                "Cisco IOS Software, Version 15.7(3)M",
-                "ROM: System Bootstrap",
+                "Cisco IOS Software, C2900 Software (C2900-UNIVERSALK9-M), Version 15.7(3)M, RELEASE SOFTWARE (fc2)",
+                "Technical Support: http://www.cisco.com/techsupport",
+                "",
                 "R1 uptime is 3 hours, 12 minutes",
-                "System image file is \"flash:c2900-universalk9-mz.SPA.157-3.M.bin\"",
+                "System returned to ROM by power-on",
+                "System image file is \"flash0:c2900-universalk9-mz.SPA.157-3.M.bin\"",
+                "",
                 "Cisco CISCO2911/K9 (revision 1.0) with 491520K/32768K bytes of memory.",
                 "3 Gigabit Ethernet interfaces",
                 "Configuration register is 0x2102"
@@ -50197,7 +50205,10 @@
                 "1    default                          active    Fa0/2, Fa0/3, Fa0/4, Gi0/1",
                 "10   COMPTA                           active    Fa0/1",
                 "20   SERVEURS                         active",
-                "1002 fddi-default                     act/unsup"
+                "1002 fddi-default                     act/unsup",
+                "1003 token-ring-default               act/unsup",
+                "1004 fddinet-default                  act/unsup",
+                "1005 trnet-default                    act/unsup"
               ],
               "title": "Vérifier"
             },
@@ -50355,6 +50366,9 @@
                 "Gi0/1       on           802.1q         trunking      99",
                 "",
                 "Port        Vlans allowed on trunk",
+                "Gi0/1       10,20",
+                "",
+                "Port        Vlans allowed and active in management domain",
                 "Gi0/1       10,20",
                 "",
                 "Port        Vlans in spanning tree forwarding state and not pruned",
@@ -50544,10 +50558,12 @@
                 "show ip route connected"
               ],
               "out": [
-                "C    192.168.10.0/24 is directly connected, GigabitEthernet0/0.10",
-                "L    192.168.10.1/32 is directly connected, GigabitEthernet0/0.10",
-                "C    192.168.20.0/24 is directly connected, GigabitEthernet0/0.20",
-                "L    192.168.20.1/32 is directly connected, GigabitEthernet0/0.20"
+                "      192.168.10.0/24 is variably subnetted, 2 subnets, 2 masks",
+                "C        192.168.10.0/24 is directly connected, GigabitEthernet0/0.10",
+                "L        192.168.10.1/32 is directly connected, GigabitEthernet0/0.10",
+                "      192.168.20.0/24 is variably subnetted, 2 subnets, 2 masks",
+                "C        192.168.20.0/24 is directly connected, GigabitEthernet0/0.20",
+                "L        192.168.20.1/32 is directly connected, GigabitEthernet0/0.20"
               ],
               "title": "Vérifier"
             },
@@ -50629,7 +50645,7 @@
               }
             },
             {
-              "say": "`show spanning-tree` montre la racine et le rôle/l'état de chaque port.",
+              "say": "`show spanning-tree` montre la racine (`Root ID`), ce switch (`Bridge ID`) et le rôle/l'état de chaque port. Ici, `Gi0/3` mène à la racine et `Gi1/0` est en **blocage** (`Altn BLK`).",
               "state": {
                 "zones": {
                   "equip": [
@@ -50642,20 +50658,26 @@
               "cmd": "show spanning-tree vlan 1",
               "out": [
                 "VLAN0001",
-                "  Spanning tree enabled protocol rstp",
-                "  Root ID    Priority    24577",
-                "             Address     0011.2233.4400",
-                "             This bridge is the root",
+                "  Spanning tree enabled protocol ieee",
+                "  Root ID    Priority    32769",
+                "             Address     fa16.3e57.336f",
+                "             Cost        8",
+                "             Port        4 (GigabitEthernet0/3)",
+                "             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec",
                 "",
-                "Interface        Role Sts Cost      Prio.Nbr Type",
-                "---------------- ---- --- --------- -------- ----",
-                "Fa0/1            Desg FWD 19        128.1    P2p",
-                "Fa0/2            Desg FWD 19        128.2    P2p"
+                "  Bridge ID  Priority    32769  (priority 32768 sys-id-ext 1)",
+                "             Address     fa16.3e77.b50c",
+                "",
+                "Interface           Role Sts Cost      Prio.Nbr Type",
+                "------------------- ---- --- --------- -------- --------------------------------",
+                "Gi0/2               Desg FWD 4         128.3    Shr",
+                "Gi0/3               Root FWD 4         128.4    Shr",
+                "Gi1/0               Altn BLK 4         128.5    Shr"
               ],
               "title": "Lire STP"
             },
             {
-              "say": "Sur un autre switch, un port peut être en **blocage** (`Altn BLK`).",
+              "say": "Le résumé compte les ports par état, et rappelle le mode : `pvst`, l'ancienne version lente.",
               "state": {
                 "zones": {
                   "equip": [
@@ -50667,11 +50689,12 @@
               },
               "cmd": "show spanning-tree summary",
               "out": [
-                "Switch is in rapid-pvst mode",
+                "Switch is in pvst mode",
                 "Root bridge for: none",
-                "Name       Blocking Listening Learning Forwarding STP Active",
-                "---------- -------- --------- -------- ---------- ----------",
-                "VLAN0001          1         0        0          2          3"
+                "",
+                "Name                   Blocking Listening Learning Forwarding STP Active",
+                "---------------------- -------- --------- -------- ---------- ----------",
+                "VLAN0001                     1         0        0          2          3"
               ],
               "title": "Résumé"
             },
@@ -50849,10 +50872,17 @@
               },
               "cmd": "do show etherchannel summary",
               "out": [
+                "Flags:  D - down        P - bundled in port-channel",
+                "        I - stand-alone s - suspended",
+                "        R - Layer3      S - Layer2",
+                "        U - in use      N - not in use, no aggregation",
+                "",
                 "Number of channel-groups in use: 1",
+                "Number of aggregators:           1",
+                "",
                 "Group  Port-channel  Protocol    Ports",
-                "------+-------------+-----------+----------------------------",
-                "1      Po1(SU)         LACP      Gi0/1(P)    Gi0/2(P)"
+                "------+-------------+-----------+-----------------------------------------------",
+                "1      Po1(SU)         LACP      Gi0/1(P)       Gi0/2(P)"
               ],
               "title": "Vérifier"
             },
@@ -51027,8 +51057,12 @@
               },
               "cmd": "show ip route connected",
               "out": [
+                "      10.0.0.0/8 is variably subnetted, 2 subnets, 2 masks",
                 "C        10.0.0.0/30 is directly connected, GigabitEthernet0/1",
-                "C        192.168.1.0/24 is directly connected, GigabitEthernet0/0"
+                "L        10.0.0.1/32 is directly connected, GigabitEthernet0/1",
+                "      192.168.1.0/24 is variably subnetted, 2 subnets, 2 masks",
+                "C        192.168.1.0/24 is directly connected, GigabitEthernet0/0",
+                "L        192.168.1.1/32 is directly connected, GigabitEthernet0/0"
               ],
               "title": "Filtrer"
             },
@@ -51140,8 +51174,7 @@
                 "show ip route static"
               ],
               "out": [
-                "      172.16.0.0/16 is variably subnetted, 1 subnets, 1 masks",
-                "S        172.16.0.0/16 [1/0] via 10.0.0.2"
+                "S     172.16.0.0/16 [1/0] via 10.0.0.2"
               ],
               "title": "Vérifier"
             },
@@ -51319,13 +51352,15 @@
                 "S*    0.0.0.0/0 [1/0] via 203.0.113.2",
                 "      192.168.1.0/24 is variably subnetted, 2 subnets, 2 masks",
                 "C        192.168.1.0/24 is directly connected, GigabitEthernet0/0",
-                "      203.0.113.0/30 is subnetted, 1 subnets",
-                "C        203.0.113.0/30 is directly connected, GigabitEthernet0/1"
+                "L        192.168.1.1/32 is directly connected, GigabitEthernet0/0",
+                "      203.0.113.0/24 is variably subnetted, 2 subnets, 2 masks",
+                "C        203.0.113.0/30 is directly connected, GigabitEthernet0/1",
+                "L        203.0.113.1/32 is directly connected, GigabitEthernet0/1"
               ],
               "title": "Vérifier"
             },
             {
-              "say": "Le routeur applique toujours la route **la plus précise** (plus long préfixe) : la route par défaut ne sert qu'en dernier recours.",
+              "say": "Le routeur applique toujours la route **la plus précise** (plus long préfixe) : la route par défaut ne sert qu'en dernier recours. Une adresse sans route précise répond donc `% Network not in table` : le paquet partira quand même, par la passerelle de dernier recours.",
               "state": {
                 "zones": {
                   "equip": [
@@ -51341,11 +51376,7 @@
               },
               "cmd": "show ip route 8.8.8.8",
               "out": [
-                "Routing entry for 0.0.0.0/0, supernet",
-                "  Known via \"static\", distance 1, metric 0, candidate default path",
-                "  Routing Descriptor Blocks:",
-                "  * 203.0.113.2",
-                "      Route metric is 0, traffic share count is 1"
+                "% Network not in table"
               ],
               "title": "Quelle route pour 8.8.8.8 ?"
             },
@@ -51366,6 +51397,7 @@
               },
               "cmd": "ping 8.8.8.8",
               "out": [
+                "Type escape sequence to abort.",
                 "Sending 5, 100-byte ICMP Echos to 8.8.8.8, timeout is 2 seconds:",
                 "!!!!!",
                 "Success rate is 100 percent (5/5), round-trip min/avg/max = 8/9/12 ms"
@@ -51500,7 +51532,7 @@
               },
               "cmd": "show ip route static",
               "out": [
-                "S        172.16.0.0/16 [1/0] via 10.0.0.2"
+                "S     172.16.0.0/16 [1/0] via 10.0.0.2"
               ],
               "title": "Une seule route active"
             },
@@ -51517,7 +51549,7 @@
               },
               "cmd": "show ip route static",
               "out": [
-                "S        172.16.0.0/16 [200/0] via 10.1.0.2"
+                "S     172.16.0.0/16 [200/0] via 10.1.0.2"
               ],
               "title": "Après la panne"
             },
@@ -51671,8 +51703,9 @@
                 "show ip route rip"
               ],
               "out": [
-                "R        10.0.0.0/30 [120/1] via 192.168.1.2, 00:00:12, GigabitEthernet0/0",
-                "R        172.16.0.0/16 [120/2] via 192.168.1.2, 00:00:12, GigabitEthernet0/0"
+                "      10.0.0.0/30 is subnetted, 1 subnets",
+                "R        10.0.0.0 [120/1] via 192.168.1.2, 00:00:12, GigabitEthernet0/0",
+                "R     172.16.0.0/16 [120/2] via 192.168.1.2, 00:00:12, GigabitEthernet0/0"
               ],
               "title": "Routes apprises"
             },
@@ -51895,8 +51928,9 @@
                 "show ip route ospf"
               ],
               "out": [
-                "O        172.16.0.0/16 [110/2] via 10.0.0.2, 00:01:05, GigabitEthernet0/1",
-                "O        10.1.0.0/30 [110/2] via 10.0.0.2, 00:01:05, GigabitEthernet0/1"
+                "      10.0.0.0/8 is variably subnetted, 3 subnets, 2 masks",
+                "O        10.1.0.0/30 [110/2] via 10.0.0.2, 00:01:05, GigabitEthernet0/1",
+                "O     172.16.0.0/16 [110/2] via 10.0.0.2, 00:01:05, GigabitEthernet0/1"
               ],
               "title": "Routes OSPF"
             },
@@ -51983,7 +52017,7 @@
               "cmd": "show ip ospf neighbor",
               "out": [
                 "Neighbor ID     Pri   State           Dead Time   Address         Interface",
-                "2.2.2.2          1   FULL/DR         00:00:33    10.0.0.2        GigabitEthernet0/1"
+                "2.2.2.2           1   FULL/DR         00:00:33    10.0.0.2        GigabitEthernet0/1"
               ],
               "title": "Les voisins"
             },
@@ -52224,10 +52258,11 @@
               ],
               "out": [
                 "Bindings from all pools not associated with VRF:",
-                "IP address       Client-ID/              Lease expiration        Type",
-                "                 Hardware address",
-                "192.168.1.21     0100.5079.6668.00       Dec 11 2026 12:04 PM    Automatic",
-                "192.168.1.22     0100.5079.6668.01       Dec 11 2026 12:06 PM    Automatic"
+                "IP address          Client-ID/              Lease expiration        Type",
+                "                    Hardware address/",
+                "                    User name",
+                "192.168.1.21        0100.5079.6668.00       Dec 11 2026 12:04 PM    Automatic",
+                "192.168.1.22        0100.5079.6668.01       Dec 11 2026 12:06 PM    Automatic"
               ],
               "title": "Les baux"
             },
@@ -53106,8 +53141,12 @@
                 "Port Security              : Enabled",
                 "Port Status                : Secure-up",
                 "Violation Mode             : Shutdown",
+                "Aging Time                 : 0 mins",
+                "Aging Type                 : Absolute",
+                "SecureStatic Address Aging : Disabled",
                 "Maximum MAC Addresses      : 1",
                 "Total MAC Addresses        : 1",
+                "Configured MAC Addresses   : 0",
                 "Sticky MAC Addresses       : 1",
                 "Last Source Address:Vlan   : 0050.7966.6800:1",
                 "Security Violation Count   : 0"
@@ -53216,7 +53255,7 @@
               "out": [
                 "Type escape sequence to abort.",
                 "Tracing the route to 172.16.0.10",
-                "",
+                "VRF info: (vrf in name/id, vrf out name/id)",
                 "  1 192.168.1.2 4 msec 1 msec 1 msec",
                 "  2 10.0.0.2 4 msec 4 msec 3 msec",
                 "  3 172.16.0.10 8 msec 7 msec 8 msec"
@@ -53239,11 +53278,12 @@
                 "show cdp neighbor"
               ],
               "out": [
-                "Capability Codes: R - Router, S - Switch",
+                "Capability Codes: R - Router, T - Trans Bridge, B - Source Route Bridge",
+                "                  S - Switch, H - Host, I - IGMP, r - Repeater, P - Phone",
                 "",
-                "Device ID    Local Intrfce   Holdtme  Capability  Platform  Port ID",
-                "SW1          Gig 0/0         148      S I         WS-C2960  Fas 0/24",
-                "R2           Gig 0/1         162      R B         CISCO2911 Gig 0/1"
+                "Device ID        Local Intrfce     Holdtme    Capability  Platform  Port ID",
+                "SW1              Gig 0/0           148              S I   WS-C2960  Fas 0/24",
+                "R2               Gig 0/1           162            R S I   CISCO2911 Gig 0/1"
               ],
               "title": "CDP"
             },
@@ -53264,8 +53304,12 @@
                 "Device ID: R2",
                 "Entry address(es):",
                 "  IP address: 10.0.0.2",
-                "Platform: cisco CISCO2911/K9,  Capabilities: Router Switch IGMP",
-                "Interface: GigabitEthernet0/1,  Port ID (outgoing port): GigabitEthernet0/1"
+                "Platform: Cisco CISCO2911/K9,  Capabilities: Router Switch IGMP",
+                "Interface: GigabitEthernet0/1,  Port ID (outgoing port): GigabitEthernet0/1",
+                "Holdtime : 162 sec",
+                "",
+                "Version :",
+                "Cisco IOS Software, C2900 Software (C2900-UNIVERSALK9-M), Version 15.7(3)M, RELEASE SOFTWARE (fc2)"
               ],
               "title": "Détail"
             },
@@ -53282,8 +53326,14 @@
               },
               "cmd": "show lldp neighbors",
               "out": [
+                "Capability codes:",
+                "    (R) Router, (B) Bridge, (T) Telephone, (C) DOCSIS Cable Device",
+                "    (W) WLAN Access Point, (P) Repeater, (S) Station, (O) Other",
+                "",
                 "Device ID           Local Intf     Hold-time  Capability      Port ID",
-                "SW1                 Gi0/0          120        B               Fa0/24"
+                "SW1                 Gi0/0          120        B               Fa0/24",
+                "",
+                "Total entries displayed: 1"
               ],
               "title": "LLDP"
             },
@@ -53628,13 +53678,15 @@
                 "  State is Active",
                 "    2 state changes, last state change 00:04:12",
                 "  Virtual IP address is 192.168.10.1",
-                "  Active virtual MAC address is 0000.0c07.ac01",
+                "  Active virtual MAC address is 0000.0c07.ac01 (MAC In Use)",
                 "    Local virtual MAC address is 0000.0c07.ac01 (v1 default)",
                 "  Hello time 3 sec, hold time 10 sec",
+                "    Next hello sent in 0.344 secs",
                 "  Preemption enabled",
                 "  Active router is local",
-                "  Standby router is 192.168.10.3, priority 100 (expires in 8 sec)",
-                "  Priority 110 (configured 110)"
+                "  Standby router is 192.168.10.3, priority 100 (expires in 8.240 sec)",
+                "  Priority 110 (configured 110)",
+                "  Group name is \"hsrp-Gi0/1-1\" (default)"
               ],
               "title": "Le détail"
             },
@@ -54230,7 +54282,7 @@
                 "show logging | include Logging to"
               ],
               "out": [
-                "    Logging to 10.0.0.6  (udp port 514, audit disabled, link up), 3 message lines logged"
+                "        Logging to 10.0.0.6  (udp port 514, audit disabled,"
               ],
               "title": "Contrôler Syslog"
             },
@@ -54395,7 +54447,7 @@
                 "show ipv6 interface brief"
               ],
               "out": [
-                "GigabitEthernet0/1       [up/up]",
+                "GigabitEthernet0/1     [up/up]",
                 "    FE80::C801:1AFF:FE2C:8",
                 "    2001:DB8:10::1"
               ],
