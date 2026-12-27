@@ -6,6 +6,8 @@
 // ==========================================================================
 
 const PROGRESS_KEY = 'devarena_courses_progress';
+// Modules à scène vivante (décor en relief, un film par commande)
+const LIVE_SCENES = { docker: createDockerScene, k8s: createK8sScene };
 const $ = id => document.getElementById(id);
 
 let course = null;      // catalogue { modules: [...] } : leçons sans leur contenu
@@ -305,7 +307,7 @@ async function openLesson(id) {
   stepRan = [];
   stopScene();
   scene = mod.scene === 'zones' ? createZonesScene($('viz'), mod.zones)
-    : mod.scene === 'docker' ? createDockerScene($('viz'), lesson, { term: $('viz-term'), onNext: () => { goNext(); $('view-lesson').scrollIntoView({ block: 'start' }); } })
+    : LIVE_SCENES[mod.scene] ? LIVE_SCENES[mod.scene]($('viz'), lesson, { term: $('viz-term'), onNext: () => { goNext(); $('view-lesson').scrollIntoView({ block: 'start' }); } })
       : createScene($('viz'));
   $('viz-legend').style.display = scene.live ? 'none' : '';
   $('lesson-steps-view').classList.toggle('has-live-scene', !!scene.live);

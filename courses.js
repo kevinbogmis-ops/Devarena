@@ -58,6 +58,7 @@ function lessonErrors(l, m, labIds) {
     const s = st.state;
     const scene = s && typeof s === 'object' && (m.scene === 'zones'
       ? s.zones && typeof s.zones === 'object' && Object.keys(s.zones).every(z => (m.zones || []).some(d => d.id === z))
+      : m.scene === 'k8s' ? !s.zones && ['pods', 'objects', 'files', 'spaces', 'addons'].every(k => s[k] === undefined || Array.isArray(s[k]))
       : m.scene === 'docker' ? Array.isArray(s.images) && Array.isArray(s.containers) : Array.isArray(s.work) && Array.isArray(s.commits));
     if (!scene) errors.push(`${at} : scène invalide.`);
     if (st.out !== undefined && (!Array.isArray(st.out) || st.out.some(x => typeof x !== 'string'))) errors.push(`${at} : la sortie doit être une liste de lignes.`);

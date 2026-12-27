@@ -8,14 +8,54 @@ const assert = require('assert');
 const box = vm.createContext({ console, window: {}, localStorage: { getItem: () => null, setItem() {} } });
 const load = f => vm.runInContext(fs.readFileSync(path.join(__dirname, 'public/js', f), 'utf8'), box, { filename: f });
 vm.runInContext('const escapeHtmlCommon = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");', box);
-['scene.js', 'scene3d.js', 'scene-docker.js', 'scene-docker-films.js', 'scene-docker-play.js'].forEach(load);
+['scene.js', 'scene3d.js', 'scene-docker.js', 'scene-docker-films.js', 'scene-docker-play.js', 'scene-k8s.js', 'scene-k8s-films.js', 'scene-k8s-play.js'].forEach(load);
 const get = n => vm.runInContext(n, box);
-const Scene3d = get('Scene3d'), createDockerScene = get('createDockerScene');
+const Scene3d = get('Scene3d');
+const MODULES = [
+  { id: 'docker', create: get('createDockerScene'), tool: 'docker', short: /compose version|^ls$|^echo/, ending: dockerEnding },
+  { id: 'kubernetes', create: get('createK8sScene'), tool: 'kubectl', short: /^$/, ending: k8sEnding }
+];
 
-const docker = JSON.parse(fs.readFileSync(path.join(__dirname, 'courses.json'), 'utf8')).modules.find(m => m.id === 'docker');
+const all = JSON.parse(fs.readFileSync(path.join(__dirname, 'courses.json'), 'utf8')).modules;
 const soundNames = new Set([...fs.readFileSync(path.join(__dirname, 'public/js/sound.js'), 'utf8').split('playScene(')[1].split('// --- Sons de jokers')[0].matchAll(/case '(\w+)'/g)].map(m => m[1]));
 const errors = [];
-let films = 0, commands = 0, tries = 0, longest = 0;
+let films = 0, commands = 0, tries = 0, longest = 0, ending = null;
+
+// À la fin du film, on doit voir exactement l'état de la leçon
+function dockerEnding(film, ctx, bad) {
+  film.world.containers.forEach(c => {
+    const now = ctx.after.containers.find(x => x.name === c.name), v = (k, d) => film.val(`c:${c.name}:${k}`, film.total, d);
+    const seen = v('vis', c.base) > 0.5;
+    if (seen !== !!now) bad(`le conteneur ${c.name} ${now ? 'manque' : 'reste'} à la fin`);
+    if (now && (v('on', c.run ? 1 : 0) > 0.5) !== (now.status !== 'exited')) bad(`le conteneur ${c.name} a le mauvais état à la fin`);
+  });
+  ctx.after.images.forEach(n => { if (film.val('i:' + n, film.total, 1) < 1) bad(`l'image ${n} manque à la fin`); });
+  (ctx.after.volumes || []).forEach(n => { if (film.val('v:' + n, film.total, 1) < 1) bad(`le volume ${n} manque à la fin`); });
+}
+function k8sEnding(film, ctx, bad) {
+  const K = get('K8sWorld'), end = (k, d) => film.val(k, film.total, d), now = k => ctx.after[k] || [];
+  film.world.pods.forEach(p => {
+    const q = now('pods').find(x => x.name === p.name), v = (k, d) => end(`p:${p.name}:${k}`, d) > 0.5;
+    if (v('vis', p.base) !== !!q) bad(`le pod ${p.name} ${q ? 'manque' : 'reste'} à la fin`);
+    if (!q) return;
+    if (v('at', p.placed) !== (q.status !== 'Pending')) bad(`le pod ${p.name} est au mauvais endroit à la fin`);
+    if (v('run', K.RUNS(p) ? 1 : 0) !== K.RUNS(q)) bad(`le pod ${p.name} (${q.status || 'Running'}) a le mauvais état à la fin`);
+    if (v('rd', p.isReady ? 1 : 0) !== K.isReady(q)) bad(`le voyant du pod ${p.name} est faux à la fin`);
+    if (v('done', q.status === 'Completed' ? 1 : 0) !== (q.status === 'Completed')) bad(`le pod ${p.name} n'est pas terminé comme il faut`);
+    if (v('bad', K.BAD[q.status] ? 1 : 0) !== !!K.BAD[q.status]) bad(`la panne du pod ${p.name} est mal montrée à la fin`);
+    const same = now('pods').filter(x => x.name !== q.name && film.world.pods.find(y => y.name === x.name).slot === p.slot && (x.node || 0) === (q.node || 0));
+    if (same.length) bad(`les pods ${q.name} et ${same[0].name} sont à la même place`);
+  });
+  film.world.objects.forEach(o => {
+    const id = K.key(o), q = now('objects').find(x => K.key(x) === id);
+    if ((end('o:' + id, o.base) > 0.5) !== !!q) bad(`la fiche ${id} ${q ? 'manque' : 'reste'} à la fin`);
+    if (q && end('rev:' + id, 1) < 1) bad(`la fiche ${id} montre son ancienne version à la fin`);
+    if (q && q.kind === 'PersistentVolumeClaim' && (end('v:' + q.name, q.status === 'Bound' ? 1 : 0) > 0.5) !== (q.status === 'Bound')) bad(`le disque ${q.name} est faux à la fin`);
+  });
+  now('files').forEach(f => { if (end('f:' + f, 1) < 1) bad(`le fichier ${f} manque à la fin`); });
+  const n = ctx.after.node || {};
+  if ((end('barrier', n.cordon || n.taint ? 1 : 0) > 0.5) !== !!(n.cordon || n.taint)) bad('la barrière du nœud est fausse à la fin');
+}
 
 // Dessine le film à plusieurs instants et vérifie qu'aucune valeur n'est absurde
 function check(where, scene, ctx) {
@@ -44,30 +84,24 @@ function check(where, scene, ctx) {
     if (/NaN|undefined|Infinity/.test(svg)) { bad(`dessin invalide à ${T.toFixed(1)} s`); break; }
     if (i === 12) g.tags.forEach(t => { const info = scene.decor.info(t.id, film, true); if (!info || !info.title || !info.text || /undefined/.test(info.title + info.text + info.code)) bad(`fiche incomplète pour ${t.id}`); });
   }
-  // À la fin du film, on doit voir exactement l'état de la leçon
-  film.world.containers.forEach(c => {
-    const now = ctx.after.containers.find(x => x.name === c.name), v = (k, d) => film.val(`c:${c.name}:${k}`, film.total, d);
-    const seen = v('vis', c.base) > 0.5;
-    if (seen !== !!now) bad(`le conteneur ${c.name} ${now ? 'manque' : 'reste'} à la fin`);
-    if (now && (v('on', c.run ? 1 : 0) > 0.5) !== (now.status !== 'exited')) bad(`le conteneur ${c.name} a le mauvais état à la fin`);
-  });
-  ctx.after.images.forEach(n => { if (film.val('i:' + n, film.total, 1) < 1) bad(`l'image ${n} manque à la fin`); });
-  (ctx.after.volumes || []).forEach(n => { if (film.val('v:' + n, film.total, 1) < 1) bad(`le volume ${n} manque à la fin`); });
+  ending(film, ctx, bad);
   return film;
 }
 
-docker.lessons.forEach(l => {
-  const scene = createDockerScene(null, l);
+MODULES.forEach(({ id, create, tool, short, ending: check1 }) => all.find(m => m.id === id).lessons.forEach(l => {
+  const scene = create(null, l);
+  ending = check1;
   l.steps.forEach((s, i) => {
     const where = `${l.id} étape ${i + 1}`, ctx = scene.context(i, false);
     if (s.cmd) check(where + ' (avant)', scene, scene.context(i, true));
     const film = check(where, scene, ctx);
     if (!film || !s.cmd) return;
     commands++;
-    if (film.chapters.length < 2 && !/compose version|^ls$|^echo/.test(s.cmd)) errors.push(`${where} : un seul chapitre pour « ${s.cmd} »`);
+    if (film.chapters.some(c => c.text === 'La fiche suit ce qui vient de se passer.')) errors.push(`${where} : un changement n'est pas raconté`);
+    if (film.chapters.length < 2 && !short.test(s.cmd)) errors.push(`${where} : un seul chapitre pour « ${s.cmd} »`);
     // Chaque option a une explication, et les essais libres se jouent
     const words = scene.decor.words(s.cmd, ctx);
-    if (s.cmd.startsWith('docker') && words.map(w => w.text).join(' ') !== s.cmd) errors.push(`${where} : commande mal découpée « ${words.map(w => w.text).join(' ')} »`);
+    if (s.cmd.startsWith(tool) && words.map(w => w.text).join(' ') !== s.cmd) errors.push(`${where} : commande mal découpée « ${words.map(w => w.text).join(' ')} »`);
     words.filter(w => /^-/.test(w.text) && (!w.help || /undefined/.test(w.help))).forEach(w => errors.push(`${where} : ${w.text} sans explication`));
     const list = scene.decor.tries(ctx.after, ctx).map(t => ({ ...t, ...scene.decor.simulate(t.cmd, ctx.after, ctx), before: ctx.after })).concat(words.filter(w => w.drop).map(w => w.drop));
     list.forEach(t => {
@@ -77,7 +111,7 @@ docker.lessons.forEach(l => {
       scene.decor.tries(t.after, free).forEach(u => { tries++; check(`${where}, essai « ${t.cmd} » puis « ${u.cmd} »`, scene, { i, cmd: u.cmd, ...scene.decor.simulate(u.cmd, t.after, free), before: t.after, free: true }); });
     });
   });
-});
+}));
 
 // Le lecteur : une valeur suit ses pistes dans l'ordre, en avant comme en arrière
 const f = new Scene3d.Film();
@@ -88,6 +122,6 @@ assert.strictEqual(f.val('x', 1.2), 1);
 assert.strictEqual(f.val('x', 2), 0);
 assert.strictEqual(f.val('y', 1, 7), 7);
 
-console.log(`Scènes vivantes (Docker) : ${docker.lessons.length} leçons, ${commands} commandes, ${films} films, ${tries} essais libres, film le plus long ${longest.toFixed(1)} s`);
+console.log(`Scènes vivantes (${MODULES.map(m => m.id).join(', ')}) : ${MODULES.reduce((n, m) => n + all.find(x => x.id === m.id).lessons.length, 0)} leçons, ${commands} commandes, ${films} films, ${tries} essais libres, film le plus long ${longest.toFixed(1)} s`);
 if (errors.length) { console.error(`${errors.length} problème(s) :\n - ` + [...new Set(errors)].slice(0, 60).join('\n - ')); process.exit(1); }
 console.log('✓ Tous les films sont complets, finissent sur le bon état et se dessinent à tout instant');

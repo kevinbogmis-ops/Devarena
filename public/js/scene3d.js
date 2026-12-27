@@ -345,7 +345,7 @@ const Scene3d = (() => {
 
     // --- La commande : chaque morceau s'explique au toucher ---
     function paintCommand() {
-      const words = ctx.cmd ? decor.words(ctx.cmd, ctx) : [], box = el('cmd');
+      const found = ctx.cmd ? decor.words(ctx.cmd, ctx) : [], words = !found.length && ctx.free ? [{ text: ctx.cmd }] : found, box = el('cmd');
       box.hidden = !words.length;
       box.innerHTML = '<span class="viz-prompt">$</span>' + words.map((w, i) => w.help
         ? `<button type="button" data-w="${i}" aria-expanded="false">${esc(w.text)}</button>` : `<span>${esc(w.text)}</span>`).join('')
