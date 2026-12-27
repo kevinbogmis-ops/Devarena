@@ -15,10 +15,10 @@ module.exports = {
       { id: 'donnees', title: 'Base de données', hint: 'tables, règles, fonctions', wide: true },
       { id: 'services', title: 'Services', hint: 'API, Auth, Storage, Realtime', wide: true }
     ],
-    sections: [['Comprendre Supabase', 4], ['PostgreSQL au quotidien', 6], ['L\'API et les clients', 4], ['Authentification et sécurité (RLS)', 6], ['Fichiers, temps réel et fonctions', 4], ['Outillage et production', 2], ['SQL avancé', 5]]
+    sections: [['Comprendre Supabase', 4], ['PostgreSQL au quotidien', 6], ['L\'API et les clients', 4], ['Authentification et sécurité (RLS)', 6], ['Fichiers, temps réel et fonctions', 4], ['Outillage et production', 2], ['SQL avancé', 5], ['Aller en production', 1]]
   },
   sandbox: { exec: 'devarena-pg', shell: 'bash', pre: PRE },
   max: 22,
   sub: [[/^bash: line \d+: /, 'bash: ']],
-  lessons: [...require('./supabase-a.js'), ...require('./supabase-b.js'), ...require('./supabase-c.js')]
+  lessons: [...require('./supabase-a.js'), ...require('./supabase-b.js'), ...require('./supabase-c.js'), ...require('./supabase-d.js')]
 };

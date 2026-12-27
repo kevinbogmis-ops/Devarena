@@ -4532,5 +4532,206 @@
     ],
     "hint": "Une sous-commande de `git remote` qui change une adresse existante.",
     "explanation": "Une adresse https n'utilise jamais ta clé SSH. `git remote -v` permet de vérifier le résultat."
+  },
+  {
+    "id": 372,
+    "category": "Cisco",
+    "difficulty": "Débutant",
+    "mission": "Un switch de niveau 2 répond depuis son réseau, mais pas depuis les autres. Donne-lui la passerelle 192.168.99.254.",
+    "solution": "ip default-gateway 192.168.99.254",
+    "ignoreCase": true,
+    "hint": "Une commande de configuration globale, réservée aux équipements qui ne routent pas.",
+    "explanation": "`ip default-gateway` ne vaut que si le routage IP est désactivé. Avec `ip routing`, on utilise `ip route 0.0.0.0 0.0.0.0 192.168.99.254`."
+  },
+  {
+    "id": 373,
+    "category": "Cisco",
+    "difficulty": "Intermédiaire",
+    "mission": "Ouvre la configuration de l'interface virtuelle du VLAN 99, pour lui donner l'adresse d'administration du switch.",
+    "solution": "interface vlan 99",
+    "patterns": [
+      "^int(erface)? vlan ?99$"
+    ],
+    "ignoreCase": true,
+    "hint": "Une interface qui porte le numéro du VLAN.",
+    "explanation": "La SVI (*switched virtual interface*) porte l'adresse d'administration : les ports physiques d'un switch de niveau 2 n'en acceptent pas."
+  },
+  {
+    "id": 374,
+    "category": "Cisco",
+    "difficulty": "Avancé",
+    "mission": "Tu vas brancher un switch d'occasion sur le réseau. Remets d'abord sa révision VTP à zéro en changeant son mode.",
+    "solution": "vtp mode transparent",
+    "ignoreCase": true,
+    "hint": "Le mode dans lequel un switch gère ses VLAN seul.",
+    "explanation": "Le passage en mode transparent remet le numéro de révision à 0. Sinon, une révision plus haute que celle du réseau effacerait ses VLAN."
+  },
+  {
+    "id": 375,
+    "category": "Cisco",
+    "difficulty": "Avancé",
+    "mission": "Active l'inspection ARP dynamique sur le VLAN 10.",
+    "solution": "ip arp inspection vlan 10",
+    "ignoreCase": true,
+    "hint": "La commande commence par `ip arp`.",
+    "explanation": "Le switch compare chaque message ARP à la table du DHCP snooping, qui doit donc déjà être actif sur ce VLAN."
+  },
+  {
+    "id": 376,
+    "category": "Cisco",
+    "difficulty": "Expert",
+    "mission": "Affiche la base de données OSPF : tous les LSA, classés par type.",
+    "solution": "show ip ospf database",
+    "patterns": [
+      "^(do )?sh(ow)? ip ospf data(b(a(s(e)?)?)?)?$"
+    ],
+    "ignoreCase": true,
+    "hint": "Une sous-commande de `show ip ospf`.",
+    "explanation": "On y lit les LSA de type 1 (Router), 2 (Net) et 3 (Summary Net), émis par l'ABR."
+  },
+  {
+    "id": 377,
+    "category": "Cisco",
+    "difficulty": "Expert",
+    "mission": "Dans un VPN, les pages web se figent. La MTU du tunnel est de 1400 : fais réécrire le MSS des connexions TCP à la bonne valeur.",
+    "solution": "ip tcp adjust-mss 1360",
+    "ignoreCase": true,
+    "hint": "MTU moins 20 octets d'en-tête IP et 20 d'en-tête TCP.",
+    "explanation": "Le routeur modifie la valeur MSS annoncée à l'ouverture des connexions TCP : aucun segment ne dépasse alors la taille utile du tunnel."
+  },
+  {
+    "id": 378,
+    "category": "Linux",
+    "difficulty": "Intermédiaire",
+    "mission": "Le dossier `partage` est ouvert à tous. Donne-lui les droits 777 et le sticky bit, comme `/tmp`.",
+    "solution": "chmod 1777 partage",
+    "patterns": [
+      "^chmod (1777|a\\+rwx,\\+t|a=rwx,\\+t|a=rwxt) partage/?$"
+    ],
+    "hint": "Un quatrième chiffre, placé devant : 1, 2 ou 4 ?",
+    "explanation": "Le chiffre 1 pose le sticky bit : chacun peut écrire dans le dossier, mais ne supprime que ses propres fichiers."
+  },
+  {
+    "id": 379,
+    "category": "Linux",
+    "difficulty": "Avancé",
+    "mission": "Audit de sécurité : liste les programmes de `/usr/bin` qui portent le bit SUID.",
+    "solution": "find /usr/bin -perm -4000",
+    "patterns": [
+      "^find /usr/bin( -type f)? -perm (-|/)(4000|u=s|u\\+s)( -type f)?$"
+    ],
+    "hint": "`find` sait filtrer sur les droits avec `-perm`.",
+    "explanation": "Le tiret signifie « au moins ces bits ». Un programme SUID tourne avec l'identité de son propriétaire, souvent root."
+  },
+  {
+    "id": 380,
+    "category": "Linux",
+    "difficulty": "Intermédiaire",
+    "mission": "Un serveur affiche « Too many open files ». Affiche le nombre maximal de fichiers ouverts autorisé pour ton shell.",
+    "solution": "ulimit -n",
+    "patterns": [
+      "^ulimit (-n|-Sn|-S -n)$"
+    ],
+    "hint": "Une commande interne du shell qui affiche les limites.",
+    "explanation": "Chaque fichier, socket ou tube compte. Pour un service systemd, on règle `LimitNOFILE` dans son unité."
+  },
+  {
+    "id": 381,
+    "category": "Linux",
+    "difficulty": "Avancé",
+    "mission": "Affiche les descripteurs de fichiers ouverts par le processus 812, sans autre outil que `ls`.",
+    "solution": "ls /proc/812/fd",
+    "patterns": [
+      "^ls( -\\w+)* /proc/812/fd/?$"
+    ],
+    "hint": "Le noyau expose chaque processus dans un dossier virtuel.",
+    "explanation": "`/proc/<pid>/fd` contient un lien par descripteur. S'il grossit sans cesse, le programme oublie de fermer ses fichiers."
+  },
+  {
+    "id": 382,
+    "category": "Réseau",
+    "difficulty": "Expert",
+    "mission": "Sur un routeur FRR ou Cisco, affiche la table BGP pour voir quel chemin est retenu.",
+    "solution": "show ip bgp",
+    "patterns": [
+      "^(vtysh -c )?show (ip )?bgp( ipv4( unicast)?)?$"
+    ],
+    "hint": "Une commande `show`, avec le nom du protocole.",
+    "explanation": "Le signe `>` marque le meilleur chemin. `show ip bgp <réseau>` en donne la raison."
+  },
+  {
+    "id": 383,
+    "category": "Réseau",
+    "difficulty": "Intermédiaire",
+    "mission": "Affiche uniquement les adresses IPv6 de l'interface `eth0`.",
+    "solution": "ip -6 addr show dev eth0",
+    "patterns": [
+      "^ip -6 a(d|dd|ddr|ddress)?( s(h|ho|how)?)?( dev)? eth0$"
+    ],
+    "hint": "La commande `ip addr`, avec une option pour la version 6.",
+    "explanation": "On y repère l'adresse de lien local (`fe80::`), l'adresse globale et, si elles sont activées, les adresses temporaires."
+  },
+  {
+    "id": 384,
+    "category": "AWS",
+    "difficulty": "Avancé",
+    "mission": "La fonction Lambda `bonjour` sature ta base de données. Limite-la à 50 exécutions simultanées.",
+    "solution": "aws lambda put-function-concurrency --function-name bonjour --reserved-concurrent-executions 50",
+    "patterns": [
+      "^aws lambda put-function-concurrency --reserved-concurrent-executions 50 --function-name bonjour$"
+    ],
+    "hint": "La concurrence **réservée** est aussi un plafond.",
+    "explanation": "À ne pas confondre avec la concurrence provisionnée, qui garde des copies prêtes et se paie en permanence."
+  },
+  {
+    "id": 385,
+    "category": "AWS",
+    "difficulty": "Avancé",
+    "mission": "Midi approche : fais passer le groupe Auto Scaling `web` à 4 instances souhaitées.",
+    "solution": "aws autoscaling set-desired-capacity --auto-scaling-group-name web --desired-capacity 4",
+    "patterns": [
+      "^aws autoscaling set-desired-capacity --desired-capacity 4 --auto-scaling-group-name web( --(no-)?honor-cooldown)?$",
+      "^aws autoscaling update-auto-scaling-group --auto-scaling-group-name web --desired-capacity 4$"
+    ],
+    "hint": "Le service s'appelle `autoscaling`, et on règle la « desired capacity ».",
+    "explanation": "Le groupe lance ou arrête des instances pour atteindre ce nombre, entre son minimum et son maximum."
+  },
+  {
+    "id": 386,
+    "category": "AWS",
+    "difficulty": "Avancé",
+    "mission": "Fais passer le service ECS `web` du cluster `prod` à 4 tâches.",
+    "solution": "aws ecs update-service --cluster prod --service web --desired-count 4",
+    "patterns": [
+      "^aws ecs update-service --service web --cluster prod --desired-count 4$",
+      "^aws ecs update-service --desired-count 4 --cluster prod --service web$"
+    ],
+    "hint": "On met à jour le service, pas la tâche.",
+    "explanation": "ECS lance les tâches manquantes et maintient ensuite ce nombre, comme un Deployment Kubernetes."
+  },
+  {
+    "id": 387,
+    "category": "Ansible",
+    "difficulty": "Avancé",
+    "mission": "Lance `site.yml` en traitant 20 machines à la fois au lieu de 5.",
+    "solution": "ansible-playbook site.yml -f 20",
+    "patterns": [
+      "^ansible-playbook (site\\.yml (-f ?|--forks[= ])20|(-f ?|--forks[= ])20 site\\.yml)$"
+    ],
+    "hint": "Le nombre de processus parallèles s'appelle « forks ».",
+    "explanation": "`forks` règle le parallélisme ; `serial` découpe en lots ; `strategy: free` laisse chaque machine avancer à son rythme."
+  },
+  {
+    "id": 388,
+    "category": "Supabase",
+    "difficulty": "Intermédiaire",
+    "mission": "Affiche le nombre maximal de connexions acceptées par ta base (requête SQL).",
+    "solution": "show max_connections;",
+    "patterns": [
+      "^show max_connections$",
+      "^psql -c show max_connections;?$"
+    ],
+    "hint": "`show` affiche un réglage de PostgreSQL.",
+    "explanation": "Chaque connexion est un processus. Au-delà de cette limite : « too many clients already ». Le pooler évite d'y arriver."
   }
 ]

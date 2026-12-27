@@ -12,10 +12,10 @@ module.exports = {
       { id: 'reseau', title: 'Réseaux', hint: 'plages, routes, règles', wide: true },
       { id: 'flux', title: 'Échanges', hint: 'paquets et conversations', wide: true }
     ],
-    sections: [['Les adresses IP', 6], ['Tester, relier, router', 7], ['Les services du quotidien', 6], ['Filtrer et diagnostiquer', 4], ['Aller plus loin', 3], ['Approfondir', 8]]
+    sections: [['Les adresses IP', 6], ['Tester, relier, router', 7], ['Les services du quotidien', 6], ['Filtrer et diagnostiquer', 4], ['Aller plus loin', 3], ['Approfondir', 10]]
   },
   sandbox: { image: 'devarena-sb-reseau', shell: 'bash', args: ['--privileged', '--hostname', 'poste', '--sysctl', 'net.ipv6.conf.all.disable_ipv6=0'], pre: 'cd /root; export TERM=dumb' },
   max: 24,
   sub: [[/^bash: line \d+: /, 'bash: '], [/^(\S+): line \d+: /, '$1: ']],
-  lessons: [...all.filter(l => !drop.includes(l.t)), ...all.filter(l => restore.includes(l.t)), ...require('./reseau-mtu.js'), ...require('./reseau-c.js')]
+  lessons: [...all.filter(l => !drop.includes(l.t)), ...all.filter(l => restore.includes(l.t)), ...require('./reseau-mtu.js'), ...require('./reseau-c.js'), ...require('./reseau-d.js')]
 };

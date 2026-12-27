@@ -27,12 +27,12 @@ module.exports = {
       { id: 'play', title: 'Playbook', hint: 'ce qu\'on veut obtenir', wide: true },
       { id: 'hosts', title: 'Machines gérées', hint: 'ce qui a été appliqué', wide: true }
     ],
-    sections: [['Premiers pas', 6], ['Écrire des playbooks', 7], ['Organiser son code', 6], ['Exploiter et fiabiliser', 7], ['Aller plus loin', 6]]
+    sections: [['Premiers pas', 6], ['Écrire des playbooks', 7], ['Organiser son code', 6], ['Exploiter et fiabiliser', 7], ['Aller plus loin', 7]]
   },
   sandbox: { image: 'devarena-sb-ansible', shell: 'bash', args: ['--hostname', 'poste'], pre: PRE },
   max: 40,
   ignoreStepMax: true,
   drop: /^\[WARNING\]/,
   sub: [[/^bash: line \d+: /, 'bash: '], [/ansible-tmp-[0-9.-]+/g, 'ansible-tmp-1'], [/ansible-local-\w+\/\w+\//g, ''], [/— \d+ CPU/, '— 4 CPU'], [/^[|\/\\-]+(?=[A-Za-z])/, ''], [/^[|\/\\-]{4,}$/, ''], [/(Downloading https:\/\/\S+\.tar\.gz) to .*/, '$1 to ...'], [/"(delta|end|start)": "[^"]*"/g, '"$1": "..."']],
-  lessons: [...require('./ansible-a.js'), ...require('./ansible-b.js'), ...require('./ansible-c.js')]
+  lessons: [...require('./ansible-a.js'), ...require('./ansible-b.js'), ...require('./ansible-c.js'), ...require('./ansible-d.js')]
 };

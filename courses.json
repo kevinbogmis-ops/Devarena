@@ -20305,6 +20305,415 @@
           "labs": [
             289
           ]
+        },
+        {
+          "id": "linux-34",
+          "title": "Droits spéciaux : SUID, SGID et sticky bit",
+          "minutes": 4,
+          "goal": "Comprendre le s et le t qui remplacent parfois le x dans les droits.",
+          "steps": [
+            {
+              "say": "Au-delà de `r`, `w` et `x`, trois droits spéciaux existent. Un cas d'école : `/etc/shadow` n'est modifiable que par root, et pourtant chacun peut changer son mot de passe. Regarde les droits de la commande `passwd` : un **`s`** a pris la place du premier `x`.",
+              "state": {
+                "zones": {
+                  "ctx": [
+                    "utilisateur : student"
+                  ],
+                  "fs": [
+                    "partage/",
+                    "equipe/"
+                  ],
+                  "sys": []
+                }
+              },
+              "cmd": "ls -l /usr/bin/passwd /etc/shadow",
+              "out": [
+                "-rw-r----- 1 root shadow   528 Dec 27 02:43 /etc/shadow",
+                "-rwsr-xr-x 1 root root   68248 Dec 14  2025 /usr/bin/passwd"
+              ],
+              "title": "Un s à la place du x"
+            },
+            {
+              "say": "C'est le bit **SUID** : le programme s'exécute avec l'identité de son **propriétaire** (ici root), et non de celui qui le lance. Un programme SUID mal écrit donne donc les pleins pouvoirs à n'importe qui. Lister ceux de la machine est un contrôle de sécurité classique.",
+              "state": {
+                "zones": {
+                  "ctx": [
+                    "utilisateur : student"
+                  ],
+                  "fs": [
+                    "partage/",
+                    "equipe/"
+                  ],
+                  "sys": []
+                }
+              },
+              "cmd": "find /usr/bin -perm -4000",
+              "match": "^(sudo )?find /usr/bin( -type f)? -perm (-|/)(4000|u=s)( -type f)?$",
+              "out": [
+                "/usr/bin/passwd",
+                "/usr/bin/chfn",
+                "/usr/bin/gpasswd",
+                "/usr/bin/umount",
+                "/usr/bin/chsh",
+                "/usr/bin/newgrp",
+                "/usr/bin/su",
+                "/usr/bin/mount",
+                "/usr/bin/sudo"
+              ],
+              "title": "Lister les programmes SUID"
+            },
+            {
+              "say": "Deuxième bit : le **sticky bit**, noté `t` à la fin. `/tmp` est ouvert à tous en écriture (`rwx` partout) ; sans lui, chacun pourrait effacer les fichiers des autres.",
+              "state": {
+                "zones": {
+                  "ctx": [
+                    "utilisateur : student"
+                  ],
+                  "fs": [
+                    "partage/",
+                    "equipe/"
+                  ],
+                  "sys": []
+                }
+              },
+              "cmd": "ls -ld /tmp",
+              "out": [
+                "drwxrwxrwt 1 root root 4096 Dec 27 02:43 /tmp"
+              ],
+              "title": "Le t de /tmp"
+            },
+            {
+              "say": "Vérifions : l'utilisateur bob a créé `/tmp/notes-bob.txt`. Tu as le droit d'écrire dans `/tmp`, mais pas de supprimer **son** fichier : seuls le propriétaire du fichier, celui du dossier et root le peuvent.",
+              "state": {
+                "zones": {
+                  "ctx": [
+                    "utilisateur : student"
+                  ],
+                  "fs": [
+                    "partage/",
+                    "equipe/"
+                  ],
+                  "sys": []
+                }
+              },
+              "cmd": "rm -f /tmp/notes-bob.txt",
+              "out": [
+                "rm: cannot remove '/tmp/notes-bob.txt': Operation not permitted"
+              ],
+              "title": "Impossible d'effacer le fichier d'un autre"
+            },
+            {
+              "say": "En notation octale, ces bits forment un **quatrième chiffre**, placé devant : 4 = SUID, 2 = SGID, 1 = sticky. `1777` reproduit donc les droits de `/tmp`.",
+              "state": {
+                "zones": {
+                  "ctx": [
+                    "utilisateur : student"
+                  ],
+                  "fs": [
+                    "partage/ (1777, sticky)",
+                    "equipe/"
+                  ],
+                  "sys": []
+                }
+              },
+              "cmd": "chmod 1777 partage && stat -c '%a %A %n' partage",
+              "match": "^chmod (1777|a\\+rwx,\\+t) partage/? && stat -c .%a %A %n. partage/?$",
+              "out": [
+                "1777 drwxrwxrwt partage"
+              ],
+              "title": "Poser le sticky bit"
+            },
+            {
+              "say": "Le **SGID** sur un dossier (chiffre 2) fait hériter les nouveaux fichiers du **groupe du dossier**, au lieu du groupe de leur créateur : idéal pour un dossier d'équipe. Il se voit au `s` du groupe.",
+              "state": {
+                "zones": {
+                  "ctx": [
+                    "utilisateur : student"
+                  ],
+                  "fs": [
+                    "partage/ (1777, sticky)",
+                    "equipe/ (2775, SGID)"
+                  ],
+                  "sys": []
+                }
+              },
+              "cmd": "chmod 2775 equipe && stat -c '%a %A %n' equipe",
+              "match": "^chmod (2775|g\\+s) equipe/? && stat -c .%a %A %n. equipe/?$",
+              "out": [
+                "2775 drwxrwsr-x equipe"
+              ],
+              "title": "Un dossier d'équipe"
+            },
+            {
+              "say": "**Piège** : ne pose jamais SUID sur un script pour « contourner » un problème de droits. Linux ignore ce bit sur les scripts, et sur un vrai programme il ouvre une faille. Préfère une règle `sudo` précise. Un **`S`** ou un `T` majuscule signale que le `x` correspondant est absent : le réglage est probablement une erreur.",
+              "state": {
+                "zones": {
+                  "ctx": [
+                    "utilisateur : student"
+                  ],
+                  "fs": [
+                    "partage/ (1777, sticky)",
+                    "equipe/ (2775, SGID)"
+                  ],
+                  "sys": []
+                }
+              }
+            }
+          ],
+          "recap": [
+            "SUID (4) : le programme tourne avec l'identité de son propriétaire. Exemple : `passwd`.",
+            "SGID (2) sur un dossier : les nouveaux fichiers héritent de son groupe.",
+            "Sticky bit (1) sur un dossier : chacun ne supprime que ses propres fichiers. Exemple : `/tmp`."
+          ],
+          "quiz": [
+            {
+              "q": "Pourquoi `passwd` peut-il modifier `/etc/shadow` ?",
+              "options": [
+                "Il s'exécute avec les droits de root grâce au bit SUID",
+                "`/etc/shadow` est modifiable par tous",
+                "Il appelle sudo en secret",
+                "Il ne modifie pas ce fichier"
+              ],
+              "answer": 0,
+              "why": "Le propriétaire du binaire est root, et le `s` fait tourner le programme sous son identité."
+            },
+            {
+              "q": "Que garantit le `t` de `drwxrwxrwt` ?",
+              "options": [
+                "Le dossier est temporaire",
+                "Le dossier est vidé au démarrage",
+                "On ne supprime que ses propres fichiers",
+                "Personne ne peut y écrire"
+              ],
+              "answer": 2,
+              "why": "Le sticky bit protège les fichiers des autres dans un dossier ouvert à tous."
+            },
+            {
+              "q": "Quelle commande donne à `equipe/` l'héritage du groupe ?",
+              "options": [
+                "chmod 2775 equipe",
+                "chmod 1775 equipe",
+                "chmod 4775 equipe",
+                "chmod 0775 equipe"
+              ],
+              "answer": 0,
+              "why": "Le chiffre 2 devant les droits habituels pose le SGID."
+            }
+          ],
+          "labs": [
+            378,
+            379
+          ]
+        },
+        {
+          "id": "linux-35",
+          "title": "Limites d'un processus et dossier /proc",
+          "minutes": 4,
+          "goal": "Lire l'état du noyau dans /proc et comprendre « Too many open files ».",
+          "steps": [
+            {
+              "say": "Chaque fichier, connexion réseau ou tube ouvert par un programme occupe un **descripteur de fichier**. Le nombre de descripteurs par processus est plafonné : `ulimit -n` affiche ce plafond pour ton shell.",
+              "state": {
+                "zones": {
+                  "ctx": [
+                    "utilisateur : student"
+                  ],
+                  "fs": [],
+                  "sys": [
+                    "shell bash",
+                    "limite de fichiers ouverts : 1024"
+                  ]
+                }
+              },
+              "cmd": "ulimit -n",
+              "out": [
+                "1024"
+              ],
+              "title": "Le plafond actuel"
+            },
+            {
+              "say": "Provoquons la panne sans danger : dans un shell jetable limité à 6 descripteurs, `tee` tente d'ouvrir cinq fichiers. Trois passent (les descripteurs 0, 1 et 2 sont déjà pris), puis vient le message qu'on retrouve dans les journaux des serveurs très sollicités.",
+              "state": {
+                "zones": {
+                  "ctx": [
+                    "utilisateur : student"
+                  ],
+                  "fs": [],
+                  "sys": [
+                    "shell bash",
+                    "limite de fichiers ouverts : 1024"
+                  ]
+                }
+              },
+              "cmd": "bash -c 'ulimit -n 6; echo test | tee f1 f2 f3 f4 f5'",
+              "alt": [
+                "bash -c \"ulimit -n 6; echo test | tee f1 f2 f3 f4 f5\""
+              ],
+              "out": [
+                "tee: f4: Too many open files",
+                "tee: f5: Too many open files",
+                "test"
+              ],
+              "title": "Too many open files"
+            },
+            {
+              "say": "Il existe deux limites : la limite **souple** (celle qui s'applique) et la limite **dure**, le maximum jusqu'où un utilisateur peut relever la première. `/proc/self/limits` montre les deux pour le processus qui le lit.",
+              "state": {
+                "zones": {
+                  "ctx": [
+                    "utilisateur : student"
+                  ],
+                  "fs": [],
+                  "sys": [
+                    "shell bash",
+                    "limite de fichiers ouverts : 1024"
+                  ]
+                }
+              },
+              "cmd": "grep -E 'Limit|open files' /proc/self/limits",
+              "match": "^grep -E .Limit\\|open files. /proc/(self|\\$\\$)/limits$",
+              "out": [
+                "Limit                     Soft Limit           Hard Limit           Units",
+                "Max open files            1024                 1048576              files"
+              ],
+              "title": "Souple et dure"
+            },
+            {
+              "say": "`/proc` n'est pas un vrai dossier sur le disque : le **noyau fabrique son contenu** au moment où tu le lis. La preuve : ce fichier annonce une taille nulle, et pourtant il a un contenu.",
+              "state": {
+                "zones": {
+                  "ctx": [
+                    "utilisateur : student"
+                  ],
+                  "fs": [
+                    "/proc (virtuel, fourni par le noyau)"
+                  ],
+                  "sys": [
+                    "shell bash",
+                    "limite de fichiers ouverts : 1024"
+                  ]
+                }
+              },
+              "cmd": "stat -c '%s octets' /proc/meminfo; head -n 3 /proc/meminfo",
+              "match": "^stat -c .%s octets. /proc/meminfo ?(;|&&) ?head -n ?3 /proc/meminfo$",
+              "out": [
+                "0 octets",
+                "MemTotal:       16257080 kB",
+                "MemFree:        13688880 kB",
+                "MemAvailable:   15063776 kB"
+              ],
+              "title": "Un dossier virtuel"
+            },
+            {
+              "say": "Chaque processus y possède un dossier à son numéro. `$$` est le numéro de ton shell ; son sous-dossier `fd` liste ses descripteurs : 0 (entrée), 1 (sortie), 2 (erreurs)…",
+              "state": {
+                "zones": {
+                  "ctx": [
+                    "utilisateur : student"
+                  ],
+                  "fs": [
+                    "/proc (virtuel, fourni par le noyau)"
+                  ],
+                  "sys": [
+                    "shell bash",
+                    "limite de fichiers ouverts : 1024"
+                  ]
+                }
+              },
+              "cmd": "ls /proc/$$/fd",
+              "out": [
+                "0  1  10  11  2"
+              ],
+              "title": "Les fichiers ouverts par mon shell"
+            },
+            {
+              "say": "`status` résume un processus : son nom, son état, sa mémoire. Des outils comme `ps` et `top` ne font que lire ces fichiers et les mettre en forme.",
+              "state": {
+                "zones": {
+                  "ctx": [
+                    "utilisateur : student"
+                  ],
+                  "fs": [
+                    "/proc (virtuel, fourni par le noyau)"
+                  ],
+                  "sys": [
+                    "shell bash",
+                    "limite de fichiers ouverts : 1024"
+                  ]
+                }
+              },
+              "cmd": "grep -E '^(Name|State|Pid|VmRSS)' /proc/$$/status",
+              "match": "^grep -E .+ /proc/(\\$\\$|self)/status$",
+              "out": [
+                "Name:\tbash",
+                "State:\tS (sleeping)",
+                "Pid:\t1",
+                "VmRSS:\t    3312 kB"
+              ],
+              "title": "Ce que lit ps"
+            },
+            {
+              "say": "**Piège** : `ulimit -n 65535` ne vaut que pour le shell où tu le tapes et les programmes lancés depuis lui. Un service géré par **systemd** l'ignore : il faut `LimitNOFILE=65535` dans son unité. Et relever la limite ne corrige pas une **fuite** : si le nombre de fichiers dans `/proc/<pid>/fd` grimpe sans cesse, le programme oublie de les fermer.",
+              "state": {
+                "zones": {
+                  "ctx": [
+                    "utilisateur : student"
+                  ],
+                  "fs": [
+                    "/proc (virtuel, fourni par le noyau)"
+                  ],
+                  "sys": [
+                    "shell bash",
+                    "limite de fichiers ouverts : 1024"
+                  ]
+                }
+              }
+            }
+          ],
+          "recap": [
+            "`ulimit -n` : nombre maximal de descripteurs ouverts par processus ; dépassé, c'est « Too many open files ».",
+            "`/proc` est un système de fichiers virtuel : l'état du noyau et des processus, calculé à la lecture.",
+            "`/proc/<pid>/fd`, `limits` et `status` : fichiers ouverts, plafonds et résumé d'un processus."
+          ],
+          "quiz": [
+            {
+              "q": "Que limite `ulimit -n` ?",
+              "options": [
+                "Le nombre de processus",
+                "La taille des fichiers",
+                "La mémoire utilisable",
+                "Le nombre de descripteurs ouverts par processus"
+              ],
+              "answer": 3,
+              "why": "Fichiers, sockets et tubes comptent tous."
+            },
+            {
+              "q": "Où sont stockés les fichiers de `/proc` ?",
+              "options": [
+                "Sur la partition racine",
+                "Nulle part : le noyau les génère à la lecture",
+                "Dans /tmp",
+                "Dans la mémoire d'échange"
+              ],
+              "answer": 1,
+              "why": "C'est un système de fichiers virtuel."
+            },
+            {
+              "q": "Un service systemd affiche « Too many open files ». Que régler ?",
+              "options": [
+                "ulimit -n dans ton terminal",
+                "chmod sur /proc",
+                "La taille du disque",
+                "LimitNOFILE dans son unité"
+              ],
+              "answer": 3,
+              "why": "Le réglage du terminal ne concerne que ce qu'il lance."
+            }
+          ],
+          "labs": [
+            380,
+            381
+          ]
         }
       ],
       "sections": [
@@ -20368,7 +20777,9 @@
             "linux-30",
             "linux-31",
             "linux-32",
-            "linux-33"
+            "linux-33",
+            "linux-34",
+            "linux-35"
           ]
         }
       ]
@@ -32420,6 +32831,270 @@
           "labs": [
             201
           ]
+        },
+        {
+          "id": "ansible-33",
+          "title": "Stratégies d'exécution : linear, free, serial",
+          "minutes": 4,
+          "goal": "Choisir comment un playbook avance quand il vise plusieurs machines.",
+          "steps": [
+            {
+              "say": "Quand un playbook vise dix machines, dans quel ordre avancent-elles ? C'est la **stratégie** qui en décide. Voici un playbook de deux tâches ; la première prend 3 secondes sur web1 et rien sur web2, pour rendre la différence visible.",
+              "state": {
+                "zones": {
+                  "inv": [
+                    "web1 (lente)",
+                    "web2 (rapide)",
+                    "db1"
+                  ],
+                  "play": [
+                    "ordre.yml",
+                    "libre.yml",
+                    "vagues.yml"
+                  ],
+                  "hosts": []
+                }
+              },
+              "cmd": "cat ordre.yml",
+              "out": [
+                "---",
+                "- hosts: web",
+                "  gather_facts: false",
+                "  tasks:",
+                "    - name: Préparer",
+                "      ansible.builtin.command: \"sleep {{ 3 if inventory_hostname == 'web1' else 0 }}\"",
+                "      changed_when: false",
+                "    - name: Terminer",
+                "      ansible.builtin.debug:",
+                "        msg: \"{{ inventory_hostname }} a fini\""
+              ],
+              "title": "Le playbook"
+            },
+            {
+              "say": "Par défaut, la stratégie est **`linear`** : Ansible exécute une tâche sur **toutes** les machines, attend la plus lente, puis passe à la suivante. web2 a donc attendu web1 avant de terminer.",
+              "state": {
+                "zones": {
+                  "inv": [
+                    "web1 (lente)",
+                    "web2 (rapide)",
+                    "db1"
+                  ],
+                  "play": [
+                    "ordre.yml",
+                    "libre.yml",
+                    "vagues.yml"
+                  ],
+                  "hosts": [
+                    "web1 et web2 avancent ensemble, tâche par tâche"
+                  ]
+                }
+              },
+              "cmd": "ansible-playbook ordre.yml | grep -E 'TASK|ok:|msg'",
+              "match": "^ansible-playbook ordre\\.yml( \\| grep .+)?$",
+              "out": [
+                "TASK [Préparer] ****************************************************************",
+                "ok: [web2]",
+                "ok: [web1]",
+                "TASK [Terminer] ****************************************************************",
+                "ok: [web1] => {",
+                "    \"msg\": \"web1 a fini\"",
+                "ok: [web2] => {",
+                "    \"msg\": \"web2 a fini\""
+              ],
+              "title": "linear : on s'attend"
+            },
+            {
+              "say": "Une seule ligne change dans `libre.yml` : `strategy: free`, au niveau du play.",
+              "state": {
+                "zones": {
+                  "inv": [
+                    "web1 (lente)",
+                    "web2 (rapide)",
+                    "db1"
+                  ],
+                  "play": [
+                    "ordre.yml",
+                    "libre.yml",
+                    "vagues.yml"
+                  ],
+                  "hosts": [
+                    "web1 et web2 avancent ensemble, tâche par tâche"
+                  ]
+                }
+              },
+              "cmd": "diff ordre.yml libre.yml",
+              "out": [
+                "3a4",
+                ">   strategy: free"
+              ],
+              "title": "Demander free"
+            },
+            {
+              "say": "Avec **`free`**, chaque machine avance à son rythme : web2 termine ses deux tâches alors que web1 en est encore à la première. L'ensemble va plus vite, mais l'affichage est mélangé.",
+              "state": {
+                "zones": {
+                  "inv": [
+                    "web1 (lente)",
+                    "web2 (rapide)",
+                    "db1"
+                  ],
+                  "play": [
+                    "ordre.yml",
+                    "libre.yml",
+                    "vagues.yml"
+                  ],
+                  "hosts": [
+                    "web2 : terminé",
+                    "web1 : finit à son rythme"
+                  ]
+                }
+              },
+              "cmd": "ansible-playbook libre.yml | grep -E 'TASK|ok:|msg'",
+              "match": "^ansible-playbook libre\\.yml( \\| grep .+)?$",
+              "out": [
+                "TASK [Préparer] ****************************************************************",
+                "ok: [web2]",
+                "TASK [Terminer] ****************************************************************",
+                "ok: [web2] => {",
+                "    \"msg\": \"web2 a fini\"",
+                "TASK [Préparer] ****************************************************************",
+                "ok: [web1]",
+                "TASK [Terminer] ****************************************************************",
+                "ok: [web1] => {",
+                "    \"msg\": \"web1 a fini\""
+              ],
+              "title": "free : chacun son rythme"
+            },
+            {
+              "say": "Autre besoin : une mise à jour **sans coupure**. `serial: 1` ne change pas de stratégie, il découpe les machines en **lots** : le play entier se joue sur web1, puis sur web2. On peut aussi donner un pourcentage (`\"30%\"`) ou une liste croissante (`[1, 5, 10]`).",
+              "state": {
+                "zones": {
+                  "inv": [
+                    "web1 (lente)",
+                    "web2 (rapide)",
+                    "db1"
+                  ],
+                  "play": [
+                    "ordre.yml",
+                    "libre.yml",
+                    "vagues.yml"
+                  ],
+                  "hosts": [
+                    "lot 1 : web1",
+                    "lot 2 : web2"
+                  ]
+                }
+              },
+              "cmd": "ansible-playbook vagues.yml | grep -E 'PLAY |TASK|ok:'",
+              "match": "^ansible-playbook vagues\\.yml( \\| grep .+)?$",
+              "out": [
+                "PLAY [web] *********************************************************************",
+                "TASK [Préparer] ****************************************************************",
+                "ok: [web1]",
+                "TASK [Terminer] ****************************************************************",
+                "ok: [web1] => {",
+                "PLAY [web] *********************************************************************",
+                "TASK [Préparer] ****************************************************************",
+                "ok: [web2]",
+                "TASK [Terminer] ****************************************************************",
+                "ok: [web2] => {",
+                "PLAY RECAP *********************************************************************"
+              ],
+              "title": "serial : par lots"
+            },
+            {
+              "say": "Le nombre de machines traitées **en même temps** est un troisième réglage : les **forks**, 5 par défaut. Avec 50 serveurs, `-f 20` accélère nettement, si ta machine de contrôle suit.",
+              "state": {
+                "zones": {
+                  "inv": [
+                    "web1 (lente)",
+                    "web2 (rapide)",
+                    "db1"
+                  ],
+                  "play": [
+                    "ordre.yml",
+                    "libre.yml",
+                    "vagues.yml"
+                  ],
+                  "hosts": [
+                    "lot 1 : web1",
+                    "lot 2 : web2"
+                  ]
+                }
+              },
+              "cmd": "ansible-playbook ordre.yml -f 20 | tail -n 3",
+              "match": "^ansible-playbook (ordre\\.yml (-f|--forks) ?=?20|(-f|--forks) ?=?20 ordre\\.yml)( \\| tail .+)?$",
+              "out": [
+                "web1                       : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0",
+                "web2                       : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0"
+              ],
+              "title": "Plus de parallélisme"
+            },
+            {
+              "say": "**Piège** : `free` est à éviter quand une tâche dépend d'une autre **machine** (« la base doit être migrée avant de relancer les web ») : plus rien ne garantit l'ordre entre elles. Et avec `serial`, les échecs se comptent **par lot** : si toutes les machines d'un lot échouent, Ansible s'arrête avant de toucher aux suivantes, ce qui est justement le but.",
+              "state": {
+                "zones": {
+                  "inv": [
+                    "web1 (lente)",
+                    "web2 (rapide)",
+                    "db1"
+                  ],
+                  "play": [
+                    "ordre.yml",
+                    "libre.yml",
+                    "vagues.yml"
+                  ],
+                  "hosts": [
+                    "lot 1 : web1",
+                    "lot 2 : web2"
+                  ]
+                }
+              }
+            }
+          ],
+          "recap": [
+            "`linear` (défaut) : toutes les machines finissent une tâche avant la suivante.",
+            "`strategy: free` : chaque machine avance à son rythme.",
+            "`serial` découpe en lots (mise à jour progressive) ; `forks` (5 par défaut) règle le parallélisme."
+          ],
+          "quiz": [
+            {
+              "q": "Quelle est la stratégie par défaut ?",
+              "options": [
+                "free",
+                "linear",
+                "serial",
+                "debug"
+              ],
+              "answer": 1,
+              "why": "Toutes les machines terminent la tâche N avant la tâche N+1."
+            },
+            {
+              "q": "Comment mettre à jour 10 serveurs web deux par deux ?",
+              "options": [
+                "strategy: free",
+                "forks: 2 et strategy: free",
+                "throttle: 10",
+                "serial: 2"
+              ],
+              "answer": 3,
+              "why": "`serial` joue le play complet sur un lot avant de passer au suivant."
+            },
+            {
+              "q": "Quand éviter `strategy: free` ?",
+              "options": [
+                "Quand il y a plus de 5 machines",
+                "Quand l'ordre entre machines compte",
+                "Quand on utilise des rôles",
+                "Quand on utilise Vault"
+              ],
+              "answer": 1,
+              "why": "Avec free, une machine peut avoir fini avant qu'une autre ait commencé."
+            }
+          ],
+          "labs": [
+            387
+          ]
         }
       ],
       "sections": [
@@ -32477,7 +33152,8 @@
             "ansible-29",
             "ansible-30",
             "ansible-31",
-            "ansible-32"
+            "ansible-32",
+            "ansible-33"
           ]
         }
       ]
@@ -43964,6 +44640,480 @@
           "labs": [
             312
           ]
+        },
+        {
+          "id": "reseau-35",
+          "title": "BGP : choisir entre deux routes",
+          "minutes": 4,
+          "goal": "Lire une table BGP et savoir quel critère départage deux chemins.",
+          "steps": [
+            {
+              "say": "Internet est un assemblage de réseaux indépendants, les **systèmes autonomes** (AS), chacun avec son numéro : un opérateur, un hébergeur, une grande entreprise. **BGP** est le protocole par lequel ils s'annoncent leurs adresses. Ici, r1 (AS 65001) a deux voisins, r2 et r3 : c'est le cas d'une entreprise reliée à deux opérateurs.",
+              "state": {
+                "zones": {
+                  "machine": [
+                    "r1 (AS 65001)",
+                    "r2 (AS 65002)",
+                    "r3 (AS 65003)"
+                  ],
+                  "reseau": [
+                    "203.0.113.0/24 annoncé par r2 et r3"
+                  ],
+                  "flux": []
+                }
+              }
+            },
+            {
+              "say": "`show ip bgp summary` liste les voisins. Dans la colonne `State/PfxRcd`, un **nombre** veut dire que la session est établie, et combien de réseaux ont été reçus ; un mot (`Active`, `Connect`) signale une session en panne.",
+              "state": {
+                "zones": {
+                  "machine": [
+                    "r1 (AS 65001)",
+                    "r2 (AS 65002)",
+                    "r3 (AS 65003)"
+                  ],
+                  "reseau": [
+                    "203.0.113.0/24 annoncé par r2 et r3"
+                  ],
+                  "flux": [
+                    "sessions BGP établies avec r2 et r3"
+                  ]
+                }
+              },
+              "cmd": "vtysh -c 'show ip bgp summary'",
+              "out": [
+                "BGP router identifier 1.1.1.1, local AS number 65001 vrf-id 0",
+                "BGP table version 1",
+                "",
+                "Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc",
+                "192.0.2.2       4      65002         8         8        0    0    0 00:00:04            1        1 N/A",
+                "192.0.2.6       4      65003         8         8        0    0    0 00:00:04            1        1 N/A",
+                "",
+                "Total number of neighbors 2"
+              ],
+              "title": "Les voisins"
+            },
+            {
+              "say": "Les deux voisins annoncent le même réseau, `203.0.113.0/24`. BGP garde les deux chemins et en choisit **un seul**, marqué `>`. La colonne `Path` liste les AS traversés : par r2, un seul ; par r3, trois. À critères égaux, le chemin d'AS **le plus court** gagne.",
+              "state": {
+                "zones": {
+                  "machine": [
+                    "r1 (AS 65001)",
+                    "r2 (AS 65002)",
+                    "r3 (AS 65003)"
+                  ],
+                  "reseau": [
+                    "203.0.113.0/24 annoncé par r2 et r3"
+                  ],
+                  "flux": [
+                    "203.0.113.0/24 : meilleur chemin par r2 (AS_PATH plus court)"
+                  ]
+                }
+              },
+              "cmd": "vtysh -c 'show ip bgp'",
+              "out": [
+                "BGP table version is 1, local router ID is 1.1.1.1, vrf id 0",
+                "",
+                "   Network          Next Hop            Metric LocPrf Weight Path",
+                "*  203.0.113.0/24   192.0.2.6                0             0 65003 65003 65003 i",
+                "*>                  192.0.2.2                0             0 65002 i",
+                "",
+                "Displayed  1 routes and 2 total paths"
+              ],
+              "title": "Deux chemins, un gagnant"
+            },
+            {
+              "say": "Mais la longueur du chemin n'est pas le premier critère. L'ordre commence ainsi : **poids** (*weight*, le plus grand gagne), puis **local preference** (la plus grande), puis les routes créées **localement**, puis le chemin d'AS **le plus court**, puis l'origine et le MED. Le poids est une valeur **locale au routeur**, jamais transmise aux voisins ; c'est une invention de Cisco, reprise par FRR.",
+              "state": {
+                "zones": {
+                  "machine": [
+                    "r1 (AS 65001)",
+                    "r2 (AS 65002)",
+                    "r3 (AS 65003)"
+                  ],
+                  "reseau": [
+                    "203.0.113.0/24 annoncé par r2 et r3"
+                  ],
+                  "flux": [
+                    "203.0.113.0/24 : meilleur chemin par r2 (AS_PATH plus court)"
+                  ]
+                }
+              }
+            },
+            {
+              "say": "Imposons donc r3, plus fiable à nos yeux, en donnant un poids de 200 à tout ce qui vient de lui.",
+              "state": {
+                "zones": {
+                  "machine": [
+                    "r1 (AS 65001)",
+                    "r2 (AS 65002)",
+                    "r3 (AS 65003)"
+                  ],
+                  "reseau": [
+                    "203.0.113.0/24 annoncé par r2 et r3"
+                  ],
+                  "flux": [
+                    "203.0.113.0/24 : meilleur chemin par r2 (AS_PATH plus court)"
+                  ]
+                }
+              },
+              "cmd": "vtysh -c 'configure terminal' -c 'router bgp 65001' -c 'neighbor 192.0.2.6 weight 200'",
+              "match": "^vtysh -c .conf(igure)? t(erminal)?. -c .router bgp 65001. -c .neighbor 192\\.0\\.2\\.6 weight 200.$",
+              "title": "Donner du poids à r3"
+            },
+            {
+              "say": "Après avoir redemandé les routes au voisin (`clear ip bgp 192.0.2.6 soft in`), le `>` a changé de ligne : le chemin par r3 gagne **alors qu'il est plus long**, parce que le poids est examiné en premier.",
+              "state": {
+                "zones": {
+                  "machine": [
+                    "r1 (AS 65001)",
+                    "r2 (AS 65002)",
+                    "r3 (AS 65003)"
+                  ],
+                  "reseau": [
+                    "203.0.113.0/24 annoncé par r2 et r3"
+                  ],
+                  "flux": [
+                    "203.0.113.0/24 : meilleur chemin par r3 (poids 200)"
+                  ]
+                }
+              },
+              "cmd": "vtysh -c 'show ip bgp'",
+              "out": [
+                "BGP table version is 2, local router ID is 1.1.1.1, vrf id 0",
+                "",
+                "   Network          Next Hop            Metric LocPrf Weight Path",
+                "*> 203.0.113.0/24   192.0.2.6                0           200 65003 65003 65003 i",
+                "*                   192.0.2.2                0             0 65002 i",
+                "",
+                "Displayed  1 routes and 2 total paths"
+              ],
+              "title": "Le gagnant a changé"
+            },
+            {
+              "say": "Le détail d'un réseau donne la **raison** du choix, entre parenthèses après `best` : une aide précieuse pour comprendre une route surprenante.",
+              "state": {
+                "zones": {
+                  "machine": [
+                    "r1 (AS 65001)",
+                    "r2 (AS 65002)",
+                    "r3 (AS 65003)"
+                  ],
+                  "reseau": [
+                    "203.0.113.0/24 annoncé par r2 et r3"
+                  ],
+                  "flux": [
+                    "203.0.113.0/24 : meilleur chemin par r3 (poids 200)"
+                  ]
+                }
+              },
+              "cmd": "vtysh -c 'show ip bgp 203.0.113.0/24'",
+              "out": [
+                "BGP routing table entry for 203.0.113.0/24, version 2",
+                "Paths: (2 available, best #1, table default)",
+                "  Advertised to non peer-group peers:",
+                "  192.0.2.2 192.0.2.6",
+                "  65003 65003 65003",
+                "    192.0.2.6 from 192.0.2.6 (3.3.3.3)",
+                "      Origin IGP, metric 0, weight 200, valid, external, best (Weight)",
+                "  65002",
+                "    192.0.2.2 from 192.0.2.2 (2.2.2.2)",
+                "      Origin IGP, metric 0, valid, external"
+              ],
+              "title": "Pourquoi celui-là ?"
+            },
+            {
+              "say": "**Piège** : poids et *local preference* n'influencent que le trafic **sortant**. Pour orienter le trafic **entrant**, on agit sur ce que les autres voient, par exemple en rallongeant artificiellement son chemin d'AS (*prepend*), comme r3 le fait ici. Et n'annonce jamais un réseau qui n'est pas à toi : une fuite de routes peut couper des services dans le monde entier.",
+              "state": {
+                "zones": {
+                  "machine": [
+                    "r1 (AS 65001)",
+                    "r2 (AS 65002)",
+                    "r3 (AS 65003)"
+                  ],
+                  "reseau": [
+                    "203.0.113.0/24 annoncé par r2 et r3"
+                  ],
+                  "flux": [
+                    "203.0.113.0/24 : meilleur chemin par r3 (poids 200)"
+                  ]
+                }
+              }
+            }
+          ],
+          "recap": [
+            "BGP relie les systèmes autonomes (AS) ; `>` marque le meilleur chemin.",
+            "Ordre de choix : poids, local preference, route locale, chemin d'AS le plus court, origine, MED.",
+            "Le poids est propre au routeur et examiné en premier ; `show ip bgp <réseau>` donne la raison du choix."
+          ],
+          "quiz": [
+            {
+              "q": "Quel critère BGP est examiné en premier sur un routeur Cisco ?",
+              "options": [
+                "La longueur du chemin d'AS",
+                "Le MED",
+                "La local preference",
+                "Le poids (weight)"
+              ],
+              "answer": 3,
+              "why": "Attribut local au routeur : la plus grande valeur gagne."
+            },
+            {
+              "q": "À poids et local preference égaux, sans route locale, quel chemin gagne ?",
+              "options": [
+                "Le plus ancien",
+                "Celui qui traverse le moins d'AS",
+                "Celui du voisin au plus petit numéro d'AS",
+                "Celui qui a le plus grand MED"
+              ],
+              "answer": 1,
+              "why": "Le chemin d'AS le plus court est le critère suivant."
+            },
+            {
+              "q": "Un voisin affiche `Active` dans `State/PfxRcd`. Que comprendre ?",
+              "options": [
+                "Tout fonctionne",
+                "Il envoie beaucoup de routes",
+                "Il est le routeur principal",
+                "La session n'est pas établie"
+              ],
+              "answer": 3,
+              "why": "Seul un nombre indique une session établie."
+            }
+          ],
+          "labs": [
+            382
+          ]
+        },
+        {
+          "id": "reseau-36",
+          "title": "IPv6 : l'adresse que la machine se fabrique",
+          "minutes": 4,
+          "goal": "Comprendre SLAAC, le format EUI-64 et les adresses temporaires.",
+          "steps": [
+            {
+              "say": "En IPv6, une machine peut obtenir une adresse **sans serveur DHCP** : le routeur annonce régulièrement le préfixe du réseau, et la machine fabrique elle-même la seconde moitié. C'est **SLAAC**. Partons de l'adresse matérielle (MAC) de la carte.",
+              "state": {
+                "zones": {
+                  "machine": [
+                    "poste : carte 00:11:22:33:44:55"
+                  ],
+                  "reseau": [
+                    "2001:db8:10::/64"
+                  ],
+                  "flux": [
+                    "le routeur annonce son préfixe"
+                  ]
+                }
+              },
+              "cmd": "ip link show eth0",
+              "out": [
+                "2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP mode DEFAULT group default qlen 1000",
+                "    link/ether 00:11:22:33:44:55 brd ff:ff:ff:ff:ff:ff"
+              ],
+              "title": "L'adresse MAC"
+            },
+            {
+              "say": "Dès que la carte est active, une adresse **de lien local** (`fe80::`) apparaît, valable uniquement sur ce câble ou ce Wi-Fi. Compare sa fin avec la MAC : on reconnaît `11`, `22`, `33`, `44` et `55`.",
+              "state": {
+                "zones": {
+                  "machine": [
+                    "poste : carte 00:11:22:33:44:55",
+                    "fe80::211:22ff:fe33:4455 (lien local)"
+                  ],
+                  "reseau": [
+                    "2001:db8:10::/64"
+                  ],
+                  "flux": [
+                    "le routeur annonce son préfixe"
+                  ]
+                }
+              },
+              "cmd": "ip -6 addr show dev eth0 scope link",
+              "out": [
+                "2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default qlen 1000",
+                "    inet6 fe80::211:22ff:fe33:4455/64 scope link",
+                "       valid_lft forever preferred_lft forever"
+              ],
+              "title": "Le lien local"
+            },
+            {
+              "say": "La recette s'appelle **EUI-64** : 1) couper la MAC en deux, `00:11:22` et `33:44:55` ; 2) glisser **`ff:fe`** au milieu ; 3) **inverser le septième bit** du premier octet : `00` devient `02`. On obtient `0211:22ff:fe33:4455`, soit `211:22ff:fe33:4455` sans le zéro de tête.",
+              "state": {
+                "zones": {
+                  "machine": [
+                    "poste : carte 00:11:22:33:44:55",
+                    "fe80::211:22ff:fe33:4455 (lien local)"
+                  ],
+                  "reseau": [
+                    "2001:db8:10::/64"
+                  ],
+                  "flux": [
+                    "le routeur annonce son préfixe"
+                  ]
+                }
+              }
+            },
+            {
+              "say": "Le routeur annonce le préfixe `2001:db8:10::/64`. La machine colle la même fin derrière : voilà son adresse **globale**, marquée `dynamic` car elle vient d'une annonce et expire si celles-ci cessent.",
+              "state": {
+                "zones": {
+                  "machine": [
+                    "poste : carte 00:11:22:33:44:55",
+                    "fe80::211:22ff:fe33:4455 (lien local)",
+                    "2001:db8:10:0:211:22ff:fe33:4455 (globale)"
+                  ],
+                  "reseau": [
+                    "2001:db8:10::/64"
+                  ],
+                  "flux": [
+                    "le routeur annonce son préfixe"
+                  ]
+                }
+              },
+              "cmd": "ip -6 addr show dev eth0 scope global",
+              "out": [
+                "2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default qlen 1000",
+                "    inet6 2001:db8:10:0:211:22ff:fe33:4455/64 scope global dynamic mngtmpaddr",
+                "       valid_lft 2592000sec preferred_lft 604800sec"
+              ],
+              "title": "L'adresse globale"
+            },
+            {
+              "say": "L'annonce fournit aussi la **passerelle par défaut** : c'est l'adresse de lien local du routeur, apprise par `proto ra` (*router advertisement*).",
+              "state": {
+                "zones": {
+                  "machine": [
+                    "poste : carte 00:11:22:33:44:55",
+                    "fe80::211:22ff:fe33:4455 (lien local)",
+                    "2001:db8:10:0:211:22ff:fe33:4455 (globale)"
+                  ],
+                  "reseau": [
+                    "2001:db8:10::/64"
+                  ],
+                  "flux": [
+                    "le routeur annonce son préfixe"
+                  ]
+                }
+              },
+              "cmd": "ip -6 route show default",
+              "out": [
+                "default via fe80::20ce:f6ff:fe57:5f6a dev eth0 proto ra metric 1024 expires 8sec hoplimit 64 pref medium"
+              ],
+              "title": "La passerelle"
+            },
+            {
+              "say": "Inconvénient : la fin de l'adresse est la même partout, donc on peut **suivre une machine** d'un réseau à l'autre. Les systèmes récents ajoutent des adresses **temporaires**, tirées au hasard et renouvelées, pour les connexions sortantes.",
+              "state": {
+                "zones": {
+                  "machine": [
+                    "poste : carte 00:11:22:33:44:55",
+                    "fe80::211:22ff:fe33:4455 (lien local)",
+                    "2001:db8:10:0:211:22ff:fe33:4455 (globale)"
+                  ],
+                  "reseau": [
+                    "2001:db8:10::/64"
+                  ],
+                  "flux": [
+                    "le routeur annonce son préfixe"
+                  ]
+                }
+              },
+              "cmd": "sysctl -w net.ipv6.conf.eth0.use_tempaddr=2",
+              "out": [
+                "net.ipv6.conf.eth0.use_tempaddr = 2"
+              ],
+              "title": "Activer les adresses temporaires"
+            },
+            {
+              "say": "Après reconnexion, la carte a **deux** adresses globales : la temporaire, imprévisible, et celle dérivée de la MAC.",
+              "state": {
+                "zones": {
+                  "machine": [
+                    "poste : carte 00:11:22:33:44:55",
+                    "adresse temporaire (aléatoire)",
+                    "2001:db8:10:0:211:22ff:fe33:4455 (globale)"
+                  ],
+                  "reseau": [
+                    "2001:db8:10::/64"
+                  ],
+                  "flux": [
+                    "le routeur annonce son préfixe"
+                  ]
+                }
+              },
+              "cmd": "ip -6 addr show dev eth0 scope global",
+              "out": [
+                "2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default qlen 1000",
+                "    inet6 2001:db8:10:0:db4f:f50d:388d:4261/64 scope global temporary dynamic",
+                "       valid_lft 604798sec preferred_lft 86209sec",
+                "    inet6 2001:db8:10:0:211:22ff:fe33:4455/64 scope global dynamic mngtmpaddr",
+                "       valid_lft 2592000sec preferred_lft 604800sec"
+              ],
+              "title": "Deux adresses globales"
+            },
+            {
+              "say": "**Piège** : avec des adresses qui changent, une règle de pare-feu ou un enregistrement DNS qui vise l'adresse d'un poste finit par ne plus correspondre. Donne une adresse **fixe** aux serveurs. Et ne cherche pas toujours `ff:fe` : Windows, macOS et beaucoup de distributions Linux génèrent désormais une fin aléatoire mais stable, sans la MAC.",
+              "state": {
+                "zones": {
+                  "machine": [
+                    "poste : carte 00:11:22:33:44:55",
+                    "adresse temporaire (aléatoire)",
+                    "2001:db8:10:0:211:22ff:fe33:4455 (globale)"
+                  ],
+                  "reseau": [
+                    "2001:db8:10::/64"
+                  ],
+                  "flux": [
+                    "le routeur annonce son préfixe"
+                  ]
+                }
+              }
+            }
+          ],
+          "recap": [
+            "SLAAC : le routeur annonce le préfixe /64, la machine fabrique la fin de son adresse.",
+            "EUI-64 : MAC coupée en deux, `ff:fe` au milieu, septième bit inversé.",
+            "Les adresses temporaires évitent d'être suivi ; les serveurs gardent une adresse fixe."
+          ],
+          "quiz": [
+            {
+              "q": "Quelle fin d'adresse EUI-64 donne la MAC 00:11:22:33:44:55 ?",
+              "options": [
+                "11:22ff:fe33:4455",
+                "0011:2233:4455",
+                "211:22ff:fe33:4455",
+                "211:2233:4455:ffff"
+              ],
+              "answer": 2,
+              "why": "`ff:fe` au milieu, et `00` devient `02` par inversion du septième bit."
+            },
+            {
+              "q": "Que faut-il pour que SLAAC fonctionne ?",
+              "options": [
+                "Un routeur qui annonce le préfixe",
+                "Un serveur DHCP",
+                "Un serveur DNS",
+                "Une adresse IPv4"
+              ],
+              "answer": 0,
+              "why": "Les annonces de routeur (RA) suffisent."
+            },
+            {
+              "q": "À quoi servent les adresses temporaires ?",
+              "options": [
+                "À accélérer IPv6",
+                "À remplacer la passerelle",
+                "À éviter de suivre une machine d'un réseau à l'autre",
+                "À économiser des adresses"
+              ],
+              "answer": 2,
+              "why": "La fin de l'adresse change au lieu de révéler toujours la même MAC."
+            }
+          ],
+          "labs": [
+            383
+          ]
         }
       ],
       "sections": [
@@ -44028,7 +45178,9 @@
             "reseau-31",
             "reseau-32",
             "reseau-33",
-            "reseau-34"
+            "reseau-34",
+            "reseau-35",
+            "reseau-36"
           ]
         }
       ]
@@ -48826,6 +49978,617 @@
           "labs": [
             317
           ]
+        },
+        {
+          "id": "aws-32",
+          "title": "Lambda : exécuter du code sans serveur",
+          "minutes": 4,
+          "goal": "Déployer une fonction, comprendre sa facturation et le démarrage à froid.",
+          "steps": [
+            {
+              "say": "**Lambda** exécute une fonction quand un **événement** arrive (requête HTTP, fichier déposé dans S3, message SQS), sans serveur à gérer. AWS démarre autant de copies que nécessaire, et aucune quand il ne se passe rien. Le code reçoit l'événement en premier paramètre.",
+              "state": {
+                "zones": {
+                  "compte": [
+                    "rôle lambda-exec"
+                  ],
+                  "ressources": [
+                    "app.py, app.zip (sur ton poste)"
+                  ],
+                  "reseau": []
+                }
+              },
+              "cmd": "cat app.py",
+              "out": [
+                "def handler(event, context):",
+                "    return {\"message\": \"Bonjour \" + event[\"nom\"]}"
+              ],
+              "title": "La fonction"
+            },
+            {
+              "say": "On envoie l'archive du code avec quatre informations : le langage (`--runtime`), la fonction à appeler (`fichier.fonction`), l'archive et le **rôle IAM** dont elle prendra les droits. Par défaut : 128 Mo de mémoire et 3 secondes maximum.",
+              "state": {
+                "zones": {
+                  "compte": [
+                    "rôle lambda-exec"
+                  ],
+                  "ressources": [
+                    "Lambda bonjour (python3.12, 128 Mo, 3 s)"
+                  ],
+                  "reseau": []
+                }
+              },
+              "cmd": "aws lambda create-function --function-name bonjour --runtime python3.12 --handler app.handler --zip-file fileb://app.zip --role $ROLE --query '[FunctionName,Runtime,MemorySize,Timeout,State]' --output text",
+              "match": "^aws lambda create-function (?=.*--function-name bonjour)(?=.*--runtime python3\\.1\\d)(?=.*--handler app\\.handler)(?=.*--zip-file fileb://app\\.zip)(?=.*--role \\$ROLE).+$",
+              "out": [
+                "bonjour\tpython3.12\t128\t3\tActive"
+              ],
+              "title": "Créer la fonction"
+            },
+            {
+              "say": "On l'appelle avec un événement JSON ; la réponse arrive dans un fichier. (Avec la version 2 de l'AWS CLI, ajoute `--cli-binary-format raw-in-base64-out`.)",
+              "state": {
+                "zones": {
+                  "compte": [
+                    "rôle lambda-exec"
+                  ],
+                  "ressources": [
+                    "Lambda bonjour (python3.12, 128 Mo, 3 s)"
+                  ],
+                  "reseau": []
+                }
+              },
+              "cmd": "aws lambda invoke --function-name bonjour --payload '{\"nom\":\"Ada\"}' reponse.json && cat reponse.json",
+              "match": "^aws lambda invoke --function-name bonjour (--cli-binary-format raw-in-base64-out )?--payload .+ reponse\\.json( && cat reponse\\.json)?$",
+              "out": [
+                "{",
+                "    \"StatusCode\": 200,",
+                "    \"ExecutedVersion\": \"$LATEST\"",
+                "}",
+                "{\"message\": \"Bonjour Ada\"}"
+              ],
+              "title": "Appeler (exemple)"
+            },
+            {
+              "say": "La **facturation** compte deux choses : le nombre d'appels, et la **durée** d'exécution multipliée par la **mémoire** choisie (en Go-secondes, à la milliseconde). Le journal de chaque appel donne ces chiffres. Aucun appel, aucun coût d'exécution.",
+              "state": {
+                "zones": {
+                  "compte": [
+                    "rôle lambda-exec"
+                  ],
+                  "ressources": [
+                    "Lambda bonjour (python3.12, 128 Mo, 3 s)"
+                  ],
+                  "reseau": []
+                }
+              },
+              "cmd": "aws logs tail /aws/lambda/bonjour | grep REPORT",
+              "match": "^aws logs tail /aws/lambda/bonjour( \\| grep REPORT)?$",
+              "out": [
+                "REPORT RequestId: 8f5a…  Duration: 1.64 ms  Billed Duration: 98 ms  Memory Size: 128 MB  Max Memory Used: 36 MB  Init Duration: 95.71 ms",
+                "REPORT RequestId: c21d…  Duration: 1.12 ms  Billed Duration: 2 ms  Memory Size: 128 MB  Max Memory Used: 36 MB"
+              ],
+              "title": "Ce qui est facturé (exemple)"
+            },
+            {
+              "say": "Compare les deux lignes : la première porte un **`Init Duration`**. C'est le **démarrage à froid** (*cold start*) : aucune copie n'était prête, AWS a dû préparer l'environnement et charger le code. La suivante réutilise l'environnement encore chaud. Le délai s'allonge avec la taille du code et des bibliothèques.",
+              "state": {
+                "zones": {
+                  "compte": [
+                    "rôle lambda-exec"
+                  ],
+                  "ressources": [
+                    "Lambda bonjour (python3.12, 128 Mo, 3 s)"
+                  ],
+                  "reseau": []
+                }
+              }
+            },
+            {
+              "say": "Plus de mémoire donne aussi **plus de processeur** : une fonction deux fois plus grosse mais deux fois plus rapide coûte le même prix. On règle les deux ensemble avec le temps maximum.",
+              "state": {
+                "zones": {
+                  "compte": [
+                    "rôle lambda-exec"
+                  ],
+                  "ressources": [
+                    "Lambda bonjour (python3.12, 512 Mo, 10 s)"
+                  ],
+                  "reseau": []
+                }
+              },
+              "cmd": "aws lambda update-function-configuration --function-name bonjour --memory-size 512 --timeout 10 --query '[MemorySize,Timeout]' --output text",
+              "match": "^aws lambda update-function-configuration (?=.*--function-name bonjour)(?=.*--memory-size 512)(?=.*--timeout 10).+$",
+              "out": [
+                "512\t10"
+              ],
+              "title": "Mémoire et délai"
+            },
+            {
+              "say": "Sans limite, une fonction peut absorber toute la capacité du compte, ou écraser ta base de données sous les connexions. La **concurrence réservée** plafonne le nombre de copies simultanées.",
+              "state": {
+                "zones": {
+                  "compte": [
+                    "rôle lambda-exec"
+                  ],
+                  "ressources": [
+                    "Lambda bonjour (512 Mo, 10 s, 50 copies maximum)"
+                  ],
+                  "reseau": []
+                }
+              },
+              "cmd": "aws lambda put-function-concurrency --function-name bonjour --reserved-concurrent-executions 50",
+              "out": [
+                "{",
+                "    \"ReservedConcurrentExecutions\": 50",
+                "}"
+              ],
+              "title": "Plafonner"
+            },
+            {
+              "say": "**Piège** : ne confonds pas avec la concurrence **provisionnée**, qui garde des copies **prêtes à l'avance** : elle supprime le démarrage à froid, mais se paie même sans trafic. Et ne compte jamais sur la mémoire ou le disque local d'une copie pour conserver des données : l'environnement peut disparaître entre deux appels.",
+              "state": {
+                "zones": {
+                  "compte": [
+                    "rôle lambda-exec"
+                  ],
+                  "ressources": [
+                    "Lambda bonjour (512 Mo, 10 s, 50 copies maximum)"
+                  ],
+                  "reseau": []
+                }
+              }
+            }
+          ],
+          "recap": [
+            "Lambda exécute du code sur événement, sans serveur à gérer.",
+            "Prix : nombre d'appels, et durée multipliée par la mémoire.",
+            "Démarrage à froid : préparation d'un nouvel environnement ; la concurrence provisionnée l'évite, contre paiement."
+          ],
+          "quiz": [
+            {
+              "q": "Sur quoi porte la facturation d'une fonction Lambda ?",
+              "options": [
+                "Le nombre de serveurs",
+                "Le nombre de lignes de code",
+                "Les appels, et la durée multipliée par la mémoire",
+                "Un forfait mensuel"
+              ],
+              "answer": 2,
+              "why": "Sans appel, pas de coût d'exécution."
+            },
+            {
+              "q": "Qu'est-ce qu'un démarrage à froid ?",
+              "options": [
+                "Le temps de préparer un nouvel environnement d'exécution",
+                "Une panne de région",
+                "Un redémarrage planifié",
+                "Une fonction sans mémoire"
+              ],
+              "answer": 0,
+              "why": "Il se voit au `Init Duration` du journal."
+            },
+            {
+              "q": "Comment empêcher une fonction de lancer 1000 copies ?",
+              "options": [
+                "Concurrence provisionnée",
+                "Un timeout plus long",
+                "Concurrence réservée",
+                "Moins de mémoire"
+              ],
+              "answer": 2,
+              "why": "La concurrence réservée est aussi un plafond."
+            }
+          ],
+          "labs": [
+            384
+          ]
+        },
+        {
+          "id": "aws-33",
+          "title": "Auto Scaling et instances Spot",
+          "minutes": 4,
+          "goal": "Garder le bon nombre d'instances EC2 et payer moins cher celles qui peuvent s'arrêter.",
+          "steps": [
+            {
+              "say": "Un site a besoin de deux serveurs la nuit et de six à midi. Un **groupe Auto Scaling** (ASG) ajuste ce nombre pour toi et remplace les instances en panne. Il lui faut un moule : le **modèle de lancement**, qui décrit l'image et le type d'instance.",
+              "state": {
+                "zones": {
+                  "compte": [],
+                  "ressources": [
+                    "modèle web (t3.micro)"
+                  ],
+                  "reseau": [
+                    "eu-west-3a",
+                    "eu-west-3b"
+                  ]
+                }
+              },
+              "cmd": "aws ec2 create-launch-template --launch-template-name web --launch-template-data \"{\\\"ImageId\\\":\\\"$AMI\\\",\\\"InstanceType\\\":\\\"t3.micro\\\"}\" --query 'LaunchTemplate.[LaunchTemplateName,LatestVersionNumber]' --output text",
+              "match": "^aws ec2 create-launch-template (?=.*--launch-template-name web)(?=.*--launch-template-data ).+$",
+              "out": [
+                "web\t1"
+              ],
+              "title": "Le modèle de lancement"
+            },
+            {
+              "say": "Le groupe tient en trois nombres : **minimum**, **maximum** et **capacité souhaitée**. Réparti sur deux zones de disponibilité, il survit à la panne de l'une d'elles.",
+              "state": {
+                "zones": {
+                  "compte": [],
+                  "ressources": [
+                    "modèle web (t3.micro)",
+                    "groupe web : min 2, souhaité 2, max 6"
+                  ],
+                  "reseau": [
+                    "eu-west-3a",
+                    "eu-west-3b"
+                  ]
+                }
+              },
+              "cmd": "aws autoscaling create-auto-scaling-group --auto-scaling-group-name web --launch-template LaunchTemplateName=web --min-size 2 --max-size 6 --desired-capacity 2 --availability-zones eu-west-3a eu-west-3b",
+              "match": "^aws autoscaling create-auto-scaling-group (?=.*--auto-scaling-group-name web)(?=.*--min-size 2)(?=.*--max-size 6).+$",
+              "title": "Créer le groupe"
+            },
+            {
+              "say": "Les deux instances ont été lancées sans qu'on le demande.",
+              "state": {
+                "zones": {
+                  "compte": [],
+                  "ressources": [
+                    "modèle web (t3.micro)",
+                    "groupe web : min 2, souhaité 2, max 6"
+                  ],
+                  "reseau": [
+                    "eu-west-3a",
+                    "eu-west-3b"
+                  ]
+                }
+              },
+              "cmd": "aws autoscaling describe-auto-scaling-groups --query 'AutoScalingGroups[0].Instances[].[InstanceId,LifecycleState,HealthStatus]' --output text",
+              "match": "^aws autoscaling describe-auto-scaling-groups.*$",
+              "out": [
+                "i-7efabdd2c11d432ef\tInService\tHealthy",
+                "i-f39fe0bd3fac3ab06\tInService\tHealthy"
+              ],
+              "title": "Deux instances en service"
+            },
+            {
+              "say": "Simulons une panne en supprimant l'une d'elles (son identifiant est dans `$ID`).",
+              "state": {
+                "zones": {
+                  "compte": [],
+                  "ressources": [
+                    "modèle web (t3.micro)",
+                    "groupe web : 1 instance sur 2, remplacement en cours"
+                  ],
+                  "reseau": [
+                    "eu-west-3a",
+                    "eu-west-3b"
+                  ]
+                }
+              },
+              "cmd": "aws ec2 terminate-instances --instance-ids $ID --query 'TerminatingInstances[0].CurrentState.Name' --output text",
+              "match": "^aws ec2 terminate-instances --instance-ids \\$ID.*$",
+              "out": [
+                "shutting-down"
+              ],
+              "title": "Une instance tombe"
+            },
+            {
+              "say": "Le groupe a vu l'écart avec la capacité souhaitée et lancé une **remplaçante** : un nouvel identifiant est apparu. (Sur le vrai AWS, compte une à quelques minutes.)",
+              "state": {
+                "zones": {
+                  "compte": [],
+                  "ressources": [
+                    "modèle web (t3.micro)",
+                    "groupe web : min 2, souhaité 2, max 6"
+                  ],
+                  "reseau": [
+                    "eu-west-3a",
+                    "eu-west-3b"
+                  ]
+                }
+              },
+              "cmd": "aws autoscaling describe-auto-scaling-groups --query 'AutoScalingGroups[0].Instances[].[InstanceId,LifecycleState,HealthStatus]' --output text",
+              "match": "^aws autoscaling describe-auto-scaling-groups.*$",
+              "out": [
+                "i-f39fe0bd3fac3ab06\tInService\tHealthy",
+                "i-87e0c753ffafc946c\tInService\tHealthy"
+              ],
+              "title": "Remplacée toute seule"
+            },
+            {
+              "say": "Reste à suivre la charge. Une politique de **suivi de cible** fonctionne comme un thermostat : « garde le processeur moyen vers 50 % ». Le groupe ajoute ou retire des instances, toujours entre le minimum et le maximum.",
+              "state": {
+                "zones": {
+                  "compte": [],
+                  "ressources": [
+                    "modèle web (t3.micro)",
+                    "groupe web : min 2, max 6, cible 50 % de processeur"
+                  ],
+                  "reseau": [
+                    "eu-west-3a",
+                    "eu-west-3b"
+                  ]
+                }
+              },
+              "cmd": "aws autoscaling put-scaling-policy --auto-scaling-group-name web --policy-name cpu-50 --policy-type TargetTrackingScaling --target-tracking-configuration '{\"PredefinedMetricSpecification\":{\"PredefinedMetricType\":\"ASGAverageCPUUtilization\"},\"TargetValue\":50}'",
+              "match": "^aws autoscaling put-scaling-policy (?=.*--auto-scaling-group-name web)(?=.*--policy-type TargetTrackingScaling).+$",
+              "title": "Suivre la charge"
+            },
+            {
+              "say": "Les instances **Spot** utilisent la capacité inutilisée d'AWS, avec une forte remise (jusqu'à environ 90 % selon AWS). En échange, AWS peut les **reprendre avec deux minutes de préavis**. Idéal pour des calculs relançables, des tests ou une partie d'un groupe Auto Scaling, qui sait en redemander d'autres. Le préavis se lit depuis l'instance elle-même.",
+              "state": {
+                "zones": {
+                  "compte": [],
+                  "ressources": [
+                    "modèle web (t3.micro)",
+                    "groupe web : min 2, max 6, cible 50 % de processeur"
+                  ],
+                  "reseau": [
+                    "eu-west-3a",
+                    "eu-west-3b"
+                  ]
+                }
+              },
+              "cmd": "curl -s http://169.254.169.254/latest/meta-data/spot/instance-action",
+              "match": "^curl (-s )?http://169\\.254\\.169\\.254/latest/meta-data/spot/instance-action$",
+              "out": [
+                "{\"action\": \"terminate\", \"time\": \"2026-12-27T14:02:00Z\"}"
+              ],
+              "title": "Le préavis Spot (exemple)"
+            },
+            {
+              "say": "**Piège** : une instance d'un groupe peut disparaître à tout moment. Ne garde rien d'important dessus : sessions en base ou en cache, fichiers dans S3, journaux dans CloudWatch. Et ne mets jamais ta base de données sur une instance Spot unique.",
+              "state": {
+                "zones": {
+                  "compte": [],
+                  "ressources": [
+                    "modèle web (t3.micro)",
+                    "groupe web : min 2, max 6, cible 50 % de processeur"
+                  ],
+                  "reseau": [
+                    "eu-west-3a",
+                    "eu-west-3b"
+                  ]
+                }
+              }
+            }
+          ],
+          "recap": [
+            "ASG = modèle de lancement + minimum, maximum et capacité souhaitée ; il remplace les instances en panne.",
+            "Le suivi de cible ajuste le nombre d'instances comme un thermostat.",
+            "Spot : forte remise, mais reprise possible avec deux minutes de préavis."
+          ],
+          "quiz": [
+            {
+              "q": "Que fait un ASG quand une instance tombe ?",
+              "options": [
+                "Il baisse le minimum",
+                "Il en lance une autre",
+                "Il envoie seulement une alerte",
+                "Il redémarre la région"
+              ],
+              "answer": 1,
+              "why": "Il ramène le groupe à la capacité souhaitée."
+            },
+            {
+              "q": "Quelle charge convient aux instances Spot ?",
+              "options": [
+                "Une base de données unique",
+                "Un serveur de paiement sans secours",
+                "Un contrôleur de domaine",
+                "Un calcul par lots qu'on peut relancer"
+              ],
+              "answer": 3,
+              "why": "Elles peuvent être reprises avec deux minutes de préavis."
+            },
+            {
+              "q": "Que signifie « suivi de cible à 50 % de CPU » ?",
+              "options": [
+                "Chaque instance est bridée à 50 %",
+                "Le groupe ajuste le nombre d'instances pour rester vers 50 %",
+                "Le groupe s'arrête à 50 %",
+                "La moitié des instances sont Spot"
+              ],
+              "answer": 1,
+              "why": "C'est le principe du thermostat."
+            }
+          ],
+          "labs": [
+            385
+          ]
+        },
+        {
+          "id": "aws-34",
+          "title": "Conteneurs sur AWS : ECS, Fargate ou EKS",
+          "minutes": 4,
+          "goal": "Lancer un service de conteneurs et choisir le bon orchestrateur.",
+          "steps": [
+            {
+              "say": "Pour faire tourner des conteneurs, AWS propose deux chefs d'orchestre. **ECS** est le sien : simple, intégré à IAM et aux répartiteurs de charge, sans rien à installer. **EKS** est un **Kubernetes** géré : le même que partout ailleurs, avec tout son écosystème, et sa complexité. Commençons par ECS : un **cluster** est un simple regroupement.",
+              "state": {
+                "zones": {
+                  "compte": [],
+                  "ressources": [
+                    "cluster ECS prod"
+                  ],
+                  "reseau": [
+                    "un sous-réseau du VPC par défaut"
+                  ]
+                }
+              },
+              "cmd": "aws ecs create-cluster --cluster-name prod --query 'cluster.[clusterName,status]' --output text",
+              "match": "^aws ecs create-cluster --cluster-name prod.*$",
+              "out": [
+                "prod\tACTIVE"
+              ],
+              "title": "Un cluster ECS"
+            },
+            {
+              "say": "La **définition de tâche** joue le rôle du fichier Compose : image, ports, processeur et mémoire. `FARGATE` signifie qu'AWS fournit la machine : pas d'instance EC2 à gérer. `256` vaut un quart de processeur, `512` des mégaoctets.",
+              "state": {
+                "zones": {
+                  "compte": [],
+                  "ressources": [
+                    "cluster ECS prod",
+                    "définition web:1 (nginx, 0,25 vCPU, 512 Mo)"
+                  ],
+                  "reseau": [
+                    "un sous-réseau du VPC par défaut"
+                  ]
+                }
+              },
+              "cmd": "aws ecs register-task-definition --family web --requires-compatibilities FARGATE --network-mode awsvpc --cpu 256 --memory 512 --container-definitions '[{\"name\":\"web\",\"image\":\"nginx:1.27\",\"portMappings\":[{\"containerPort\":80}]}]' --query 'taskDefinition.[family,revision,cpu,memory]' --output text",
+              "match": "^aws ecs register-task-definition (?=.*--family web)(?=.*FARGATE)(?=.*nginx:1\\.27).+$",
+              "out": [
+                "web\t1\t256\t512"
+              ],
+              "title": "Décrire la tâche"
+            },
+            {
+              "say": "Le **service** maintient le nombre de copies voulu, comme un Deployment Kubernetes : une tâche qui s'arrête est relancée. `runningCount` vaut 0 juste après la création : les tâches démarrent.",
+              "state": {
+                "zones": {
+                  "compte": [],
+                  "ressources": [
+                    "cluster ECS prod",
+                    "définition web:1 (nginx, 0,25 vCPU, 512 Mo)",
+                    "service web : 2 tâches Fargate"
+                  ],
+                  "reseau": [
+                    "un sous-réseau du VPC par défaut"
+                  ]
+                }
+              },
+              "cmd": "aws ecs create-service --cluster prod --service-name web --task-definition web --desired-count 2 --launch-type FARGATE --network-configuration \"awsvpcConfiguration={subnets=[$SUBNET]}\" --query 'service.[serviceName,status,desiredCount,runningCount,launchType]' --output text",
+              "match": "^aws ecs create-service (?=.*--cluster prod)(?=.*--service-name web)(?=.*--desired-count 2).+$",
+              "out": [
+                "web\tACTIVE\t2\t0\tFARGATE"
+              ],
+              "title": "Le service"
+            },
+            {
+              "say": "Plus de trafic ? On change le nombre souhaité (ou on laisse Auto Scaling le faire).",
+              "state": {
+                "zones": {
+                  "compte": [],
+                  "ressources": [
+                    "cluster ECS prod",
+                    "définition web:1 (nginx, 0,25 vCPU, 512 Mo)",
+                    "service web : 4 tâches Fargate"
+                  ],
+                  "reseau": [
+                    "un sous-réseau du VPC par défaut"
+                  ]
+                }
+              },
+              "cmd": "aws ecs update-service --cluster prod --service web --desired-count 4 --query 'service.desiredCount'",
+              "match": "^aws ecs update-service (?=.*--cluster prod)(?=.*--service web)(?=.*--desired-count 4).+$",
+              "out": [
+                "4"
+              ],
+              "title": "Monter à quatre"
+            },
+            {
+              "say": "Côté **EKS**, AWS exploite le plan de contrôle de Kubernetes. Une fois le cluster créé, cette commande ajoute son adresse à ta configuration, et tu retrouves `kubectl`, les Deployments et les manifestes habituels.",
+              "state": {
+                "zones": {
+                  "compte": [],
+                  "ressources": [
+                    "cluster ECS prod",
+                    "définition web:1 (nginx, 0,25 vCPU, 512 Mo)",
+                    "service web : 4 tâches Fargate"
+                  ],
+                  "reseau": [
+                    "un sous-réseau du VPC par défaut"
+                  ]
+                }
+              },
+              "cmd": "aws eks update-kubeconfig --name k8s",
+              "match": "^aws eks update-kubeconfig (--region eu-west-3 )?--name k8s$",
+              "out": [
+                "Added new context arn:aws:eks:eu-west-3:123456789012:cluster/k8s to /root/.kube/config"
+              ],
+              "title": "Se brancher à EKS (exemple)"
+            },
+            {
+              "say": "**Comment choisir ?** ECS si tout ton projet vit sur AWS et que l'équipe est petite. EKS si tu utilises déjà Kubernetes, si tu veux rester **portable** d'un fournisseur à l'autre, ou si tu as besoin de son écosystème (Helm, opérateurs). Dans les deux cas, on peut fournir la capacité avec des instances EC2 ou avec **Fargate**.",
+              "state": {
+                "zones": {
+                  "compte": [],
+                  "ressources": [
+                    "cluster ECS prod",
+                    "définition web:1 (nginx, 0,25 vCPU, 512 Mo)",
+                    "service web : 4 tâches Fargate"
+                  ],
+                  "reseau": [
+                    "un sous-réseau du VPC par défaut"
+                  ]
+                }
+              }
+            },
+            {
+              "say": "**Piège** : un cluster EKS est facturé à l'heure, **même vide**, alors qu'un cluster ECS ne l'est pas : on ne paie que ce qui tourne. Pense à supprimer un cluster d'essai. Et `Fargate` n'est pas un troisième orchestrateur : c'est une façon de fournir les machines à ECS ou à EKS.",
+              "state": {
+                "zones": {
+                  "compte": [],
+                  "ressources": [
+                    "cluster ECS prod",
+                    "définition web:1 (nginx, 0,25 vCPU, 512 Mo)",
+                    "service web : 4 tâches Fargate"
+                  ],
+                  "reseau": [
+                    "un sous-réseau du VPC par défaut"
+                  ]
+                }
+              }
+            }
+          ],
+          "recap": [
+            "ECS : orchestrateur propre à AWS, simple. EKS : Kubernetes géré, portable.",
+            "ECS : cluster, définition de tâche, service (nombre de copies maintenu).",
+            "Fargate fournit la capacité sans instance à gérer, pour ECS comme pour EKS."
+          ],
+          "quiz": [
+            {
+              "q": "Quelle est la différence entre ECS et EKS ?",
+              "options": [
+                "ECS est propre à AWS, EKS est un Kubernetes géré",
+                "ECS est pour Windows, EKS pour Linux",
+                "ECS est gratuit, EKS est open source",
+                "Aucune, ce sont deux noms du même service"
+              ],
+              "answer": 0,
+              "why": "EKS apporte la portabilité et l'écosystème Kubernetes."
+            },
+            {
+              "q": "Qu'est-ce que Fargate ?",
+              "options": [
+                "Un registre d'images",
+                "Un orchestrateur concurrent d'ECS",
+                "Une capacité sans serveur à gérer pour ECS et EKS",
+                "Un pare-feu"
+              ],
+              "answer": 2,
+              "why": "AWS fournit les machines, tu décris seulement les conteneurs."
+            },
+            {
+              "q": "Que garantit un service ECS ?",
+              "options": [
+                "Le nombre de tâches souhaité tourne en permanence",
+                "Les images sont à jour",
+                "Les données sont sauvegardées",
+                "Le coût reste fixe"
+              ],
+              "answer": 0,
+              "why": "Une tâche arrêtée est relancée."
+            }
+          ],
+          "labs": [
+            386
+          ]
         }
       ],
       "sections": [
@@ -48888,6 +50651,14 @@
             "aws-29",
             "aws-30",
             "aws-31"
+          ]
+        },
+        {
+          "title": "Calcul sans serveur et conteneurs",
+          "lessons": [
+            "aws-32",
+            "aws-33",
+            "aws-34"
           ]
         }
       ]
@@ -54560,6 +56331,1006 @@
           "labs": [
             323
           ]
+        },
+        {
+          "id": "cisco-33",
+          "title": "Administrer un commutateur à distance",
+          "minutes": 4,
+          "goal": "Donner une adresse et une passerelle à un switch de niveau 2.",
+          "steps": [
+            {
+              "say": "Un commutateur de niveau 2 transmet des trames : il n'a **pas besoin d'adresse IP** pour cela. Mais pour l'administrer à distance (SSH, supervision), il lui en faut une. Comme ses ports n'acceptent pas d'adresse, on la donne à une interface **virtuelle**, liée à un VLAN : la **SVI**.",
+              "state": {
+                "zones": {
+                  "equip": [
+                    "SW1 : aucun accès distant"
+                  ],
+                  "liens": [
+                    "g0/1 → R1 (192.168.99.254)"
+                  ],
+                  "table": []
+                }
+              }
+            },
+            {
+              "say": "On crée d'abord un VLAN réservé à l'administration, séparé des utilisateurs.",
+              "state": {
+                "zones": {
+                  "equip": [
+                    "SW1 : aucun accès distant"
+                  ],
+                  "liens": [
+                    "g0/1 → R1 (192.168.99.254)"
+                  ],
+                  "table": []
+                }
+              },
+              "cmd": "vlan 99",
+              "title": "Le VLAN d'administration"
+            },
+            {
+              "say": "L'interface virtuelle porte le numéro du VLAN.",
+              "state": {
+                "zones": {
+                  "equip": [
+                    "SW1 : aucun accès distant"
+                  ],
+                  "liens": [
+                    "g0/1 → R1 (192.168.99.254)"
+                  ],
+                  "table": []
+                }
+              },
+              "cmd": "interface vlan 99",
+              "alt": [
+                "int vlan 99",
+                "interface vlan99"
+              ],
+              "title": "L'interface virtuelle"
+            },
+            {
+              "say": "On lui donne l'adresse du commutateur.",
+              "state": {
+                "zones": {
+                  "equip": [
+                    "SW1 : 192.168.99.2/24 (VLAN 99)"
+                  ],
+                  "liens": [
+                    "g0/1 → R1 (192.168.99.254)"
+                  ],
+                  "table": []
+                }
+              },
+              "cmd": "ip address 192.168.99.2 255.255.255.0",
+              "title": "L'adresse"
+            },
+            {
+              "say": "On l'active. Elle ne passe `up` que si le VLAN existe **et** qu'au moins un port de ce VLAN est actif.",
+              "state": {
+                "zones": {
+                  "equip": [
+                    "SW1 : 192.168.99.2/24 (VLAN 99)"
+                  ],
+                  "liens": [
+                    "g0/1 → R1 (192.168.99.254)"
+                  ],
+                  "table": []
+                }
+              },
+              "cmd": "no shutdown",
+              "alt": [
+                "no shut"
+              ],
+              "title": "Activer"
+            },
+            {
+              "say": "Le commutateur ne route pas : pour répondre à un poste d'un **autre** réseau, il lui faut une passerelle, comme à un ordinateur. La commande se tape en configuration **globale**.",
+              "state": {
+                "zones": {
+                  "equip": [
+                    "SW1 : 192.168.99.2/24 (VLAN 99)"
+                  ],
+                  "liens": [
+                    "g0/1 → R1 (192.168.99.254)"
+                  ],
+                  "table": [
+                    "passerelle : 192.168.99.254"
+                  ]
+                }
+              },
+              "cmd": "ip default-gateway 192.168.99.254",
+              "title": "La passerelle"
+            },
+            {
+              "say": "On vérifie l'adresse et l'état de l'interface virtuelle.",
+              "state": {
+                "zones": {
+                  "equip": [
+                    "SW1 : 192.168.99.2/24 (VLAN 99)"
+                  ],
+                  "liens": [
+                    "g0/1 → R1 (192.168.99.254)"
+                  ],
+                  "table": [
+                    "passerelle : 192.168.99.254"
+                  ]
+                }
+              },
+              "cmd": "do show ip interface brief",
+              "alt": [
+                "show ip interface brief",
+                "do sh ip int br"
+              ],
+              "out": [
+                "Interface              IP-Address      OK? Method Status                Protocol",
+                "Vlan1                  unassigned      YES NVRAM  administratively down down",
+                "Vlan99                 192.168.99.2    YES manual up                    up",
+                "FastEthernet0/1        unassigned      YES unset  up                    up",
+                "GigabitEthernet0/1     unassigned      YES unset  up                    up"
+              ],
+              "title": "Vérifier"
+            },
+            {
+              "say": "**Piège** : `ip default-gateway` ne sert que si le routage IP est **désactivé**. Sur un commutateur de niveau 3 où tu as tapé `ip routing`, elle est ignorée : utilise `ip route 0.0.0.0 0.0.0.0 192.168.99.254`. Symptôme typique d'un oubli : le switch répond depuis son propre réseau, mais pas depuis les autres.",
+              "state": {
+                "zones": {
+                  "equip": [
+                    "SW1 : 192.168.99.2/24 (VLAN 99)"
+                  ],
+                  "liens": [
+                    "g0/1 → R1 (192.168.99.254)"
+                  ],
+                  "table": [
+                    "passerelle : 192.168.99.254"
+                  ]
+                }
+              }
+            }
+          ],
+          "recap": [
+            "Un switch de niveau 2 reçoit son adresse sur une interface virtuelle : `interface vlan N`.",
+            "`ip default-gateway` lui permet de répondre aux autres réseaux.",
+            "Avec `ip routing` actif, on utilise une route par défaut à la place."
+          ],
+          "quiz": [
+            {
+              "q": "Où configurer l'adresse d'administration d'un switch de niveau 2 ?",
+              "options": [
+                "Sur chaque port",
+                "Sur une interface VLAN (SVI)",
+                "Sur le port console",
+                "Nulle part, c'est impossible"
+              ],
+              "answer": 1,
+              "why": "Les ports physiques d'un switch de niveau 2 n'acceptent pas d'adresse IP."
+            },
+            {
+              "q": "Le switch répond depuis son réseau mais pas depuis les autres. Que manque-t-il ?",
+              "options": [
+                "un trunk",
+                "le spanning tree",
+                "un pool DHCP",
+                "ip default-gateway"
+              ],
+              "answer": 3,
+              "why": "Sans passerelle, il ne sait pas renvoyer la réponse hors de son réseau."
+            },
+            {
+              "q": "Quand `ip default-gateway` est-elle ignorée ?",
+              "options": [
+                "Quand SSH est activé",
+                "Quand le routage IP est activé",
+                "Quand le VLAN 1 est éteint",
+                "Jamais"
+              ],
+              "answer": 1,
+              "why": "On configure alors une route par défaut avec `ip route`."
+            }
+          ],
+          "labs": [
+            372,
+            373
+          ]
+        },
+        {
+          "id": "cisco-34",
+          "title": "VTP : partager les VLAN, et le piège à connaître",
+          "minutes": 4,
+          "goal": "Lire l'état de VTP et brancher un switch sans effacer les VLAN du réseau.",
+          "steps": [
+            {
+              "say": "**VTP** (propre à Cisco) recopie la liste des VLAN d'un commutateur à l'autre à travers les trunks : on crée un VLAN une fois, il apparaît partout. Un **serveur** crée et diffuse, un **client** reçoit, un switch en mode **transparent** gère ses VLAN seul et se contente de relayer.",
+              "state": {
+                "zones": {
+                  "equip": [
+                    "SW1 : serveur VTP, révision 38, 20 VLAN",
+                    "SW-OCCASION : révision 52, 3 VLAN"
+                  ],
+                  "liens": [],
+                  "table": []
+                }
+              }
+            },
+            {
+              "say": "`show vtp status` résume la situation. Trois lignes comptent : le **domaine**, le **mode** et surtout le **numéro de révision**, augmenté à chaque modification.",
+              "state": {
+                "zones": {
+                  "equip": [
+                    "SW1 : serveur VTP, révision 38, 20 VLAN",
+                    "SW-OCCASION : révision 52, 3 VLAN"
+                  ],
+                  "liens": [],
+                  "table": []
+                }
+              },
+              "cmd": "show vtp status",
+              "alt": [
+                "sh vtp status",
+                "do show vtp status"
+              ],
+              "out": [
+                "VTP Version capable             : 1 to 3",
+                "VTP version running             : 1",
+                "VTP Domain Name                 : PROD",
+                "VTP Pruning Mode                : Disabled",
+                "VTP Traps Generation            : Disabled",
+                "Device ID                       : 0011.2233.4400",
+                "",
+                "Feature VLAN:",
+                "--------------",
+                "VTP Operating Mode                : Server",
+                "Maximum VLANs supported locally   : 1005",
+                "Number of existing VLANs          : 20",
+                "Configuration Revision            : 38"
+              ],
+              "title": "Lire l'état"
+            },
+            {
+              "say": "Le danger est là : la **révision la plus haute gagne**, quel que soit le rôle de l'équipement. Un switch d'occasion, même domaine, révision 52 et trois VLAN : dès son branchement, tous les autres adoptent **sa** liste. Les VLAN absents disparaissent, et tous les ports qui les utilisaient tombent.",
+              "state": {
+                "zones": {
+                  "equip": [
+                    "SW1 : serveur VTP, révision 38, 20 VLAN",
+                    "SW-OCCASION : révision 52, 3 VLAN"
+                  ],
+                  "liens": [],
+                  "table": []
+                }
+              }
+            },
+            {
+              "say": "Parade, **avant** de brancher un switch récupéré : le passer en mode transparent remet sa révision à **zéro**.",
+              "state": {
+                "zones": {
+                  "equip": [
+                    "SW1 : serveur VTP, révision 38, 20 VLAN",
+                    "SW-OCCASION : transparent, révision 0"
+                  ],
+                  "liens": [],
+                  "table": []
+                }
+              },
+              "cmd": "vtp mode transparent",
+              "out": [
+                "Setting device to VTP Transparent mode for VLANS."
+              ],
+              "title": "Neutraliser le nouveau venu"
+            },
+            {
+              "say": "On contrôle, câble réseau toujours débranché.",
+              "state": {
+                "zones": {
+                  "equip": [
+                    "SW1 : serveur VTP, révision 38, 20 VLAN",
+                    "SW-OCCASION : transparent, révision 0"
+                  ],
+                  "liens": [],
+                  "table": []
+                }
+              },
+              "cmd": "do show vtp status | include Revision|Operating",
+              "alt": [
+                "show vtp status | include Revision|Operating"
+              ],
+              "match": "^(do )?sh(ow)? vtp status \\| i(nclude)? (Revision(\\|Operating)?|Operating\\|Revision)$",
+              "out": [
+                "VTP Operating Mode                : Transparent",
+                "Configuration Revision            : 0"
+              ],
+              "title": "Contrôler"
+            },
+            {
+              "say": "Beaucoup d'équipes gardent **tous** leurs switchs en mode transparent (ou `vtp mode off` quand le modèle le permet) et créent leurs VLAN avec un outil d'automatisation : un peu plus de travail, mais aucun effacement en chaîne possible. La version 3 de VTP corrige aussi le défaut : seul un **serveur primaire** désigné peut modifier la liste.",
+              "state": {
+                "zones": {
+                  "equip": [
+                    "SW1 : serveur VTP, révision 38, 20 VLAN",
+                    "SW-OCCASION : transparent, révision 0"
+                  ],
+                  "liens": [],
+                  "table": []
+                }
+              }
+            },
+            {
+              "say": "**Piège** : changer le nom de domaine remet aussi la révision à zéro, mais effacer la configuration de démarrage **ne suffit pas** : sur un switch, les VLAN et l'état VTP sont dans un fichier à part, `vlan.dat`, en mémoire flash.",
+              "state": {
+                "zones": {
+                  "equip": [
+                    "SW1 : serveur VTP, révision 38, 20 VLAN",
+                    "SW-OCCASION : transparent, révision 0"
+                  ],
+                  "liens": [],
+                  "table": []
+                }
+              }
+            }
+          ],
+          "recap": [
+            "VTP recopie les VLAN entre switchs d'un même domaine, par les trunks.",
+            "La révision la plus haute écrase les autres : un switch récupéré peut effacer tous les VLAN.",
+            "Avant de le brancher : `vtp mode transparent`, puis vérifier que la révision vaut 0."
+          ],
+          "quiz": [
+            {
+              "q": "Quel switch impose sa liste de VLAN ?",
+              "options": [
+                "Celui au numéro de révision le plus élevé",
+                "Le plus ancien",
+                "Celui qui a le plus de VLAN",
+                "Celui qui a la plus petite adresse MAC"
+              ],
+              "answer": 0,
+              "why": "D'où le danger d'un switch récupéré à la révision élevée."
+            },
+            {
+              "q": "Que faire avant de brancher un switch d'occasion ?",
+              "options": [
+                "Lui donner une adresse IP",
+                "Activer PortFast",
+                "Le passer en mode transparent et vérifier la révision 0",
+                "Augmenter sa révision"
+              ],
+              "answer": 2,
+              "why": "Le mode transparent remet la révision à zéro."
+            },
+            {
+              "q": "Où sont enregistrés les VLAN d'un switch ?",
+              "options": [
+                "Dans vlan.dat, en flash",
+                "Dans la startup-config uniquement",
+                "Dans la table MAC",
+                "Sur le serveur DHCP"
+              ],
+              "answer": 0,
+              "why": "`erase startup-config` ne les efface donc pas."
+            }
+          ],
+          "labs": [
+            374
+          ]
+        },
+        {
+          "id": "cisco-35",
+          "title": "Inspection ARP dynamique (DAI)",
+          "minutes": 4,
+          "goal": "Empêcher un poste de se faire passer pour la passerelle.",
+          "steps": [
+            {
+              "say": "**ARP** demande « qui a l'adresse 192.168.10.1 ? » et croit la première réponse, sans rien vérifier. Un poste malveillant peut donc répondre « c'est moi » à la place de la passerelle et voir passer tout le trafic : c'est l'**empoisonnement ARP**. La **DAI** (*Dynamic ARP Inspection*) fait vérifier chaque message ARP par le commutateur.",
+              "state": {
+                "zones": {
+                  "equip": [
+                    "SW1 : DHCP snooping actif, VLAN 10"
+                  ],
+                  "liens": [
+                    "g0/1 → R1 (192.168.10.1)",
+                    "fa0/5 → poste",
+                    "fa0/7 → poste malveillant"
+                  ],
+                  "table": [
+                    "0050.7966.6805 = 192.168.10.21 (fa0/5)"
+                  ]
+                }
+              }
+            },
+            {
+              "say": "Vérifier, mais avec quoi ? Avec la table construite par le **DHCP snooping** (leçon 29) : quelle MAC a reçu quelle adresse, sur quel port. La DAI en dépend, il faut donc l'activer avant.",
+              "state": {
+                "zones": {
+                  "equip": [
+                    "SW1 : DHCP snooping actif, VLAN 10"
+                  ],
+                  "liens": [
+                    "g0/1 → R1 (192.168.10.1)",
+                    "fa0/5 → poste",
+                    "fa0/7 → poste malveillant"
+                  ],
+                  "table": [
+                    "0050.7966.6805 = 192.168.10.21 (fa0/5)"
+                  ]
+                }
+              },
+              "cmd": "show ip dhcp snooping binding",
+              "alt": [
+                "do show ip dhcp snooping binding"
+              ],
+              "out": [
+                "MacAddress          IpAddress        Lease(sec)  Type           VLAN  Interface",
+                "------------------  ---------------  ----------  -------------  ----  --------------------",
+                "00:50:79:66:68:05   192.168.10.21    84012       dhcp-snooping   10    FastEthernet0/5",
+                "00:50:79:66:68:07   192.168.10.37    85530       dhcp-snooping   10    FastEthernet0/7",
+                "Total number of bindings: 2"
+              ],
+              "title": "La table de référence"
+            },
+            {
+              "say": "On active l'inspection sur le VLAN des postes.",
+              "state": {
+                "zones": {
+                  "equip": [
+                    "SW1 : DHCP snooping et DAI actifs, VLAN 10"
+                  ],
+                  "liens": [
+                    "g0/1 → R1 (192.168.10.1)",
+                    "fa0/5 → poste",
+                    "fa0/7 → poste malveillant"
+                  ],
+                  "table": [
+                    "0050.7966.6805 = 192.168.10.21 (fa0/5)"
+                  ]
+                }
+              },
+              "cmd": "ip arp inspection vlan 10",
+              "title": "Activer la DAI"
+            },
+            {
+              "say": "Tous les ports sont alors **non fiables**. Le lien vers le routeur doit être déclaré fiable : la passerelle a une adresse fixe, elle n'est pas dans la table.",
+              "state": {
+                "zones": {
+                  "equip": [
+                    "SW1 : DHCP snooping et DAI actifs, VLAN 10"
+                  ],
+                  "liens": [
+                    "g0/1 → R1 (192.168.10.1)",
+                    "fa0/5 → poste",
+                    "fa0/7 → poste malveillant"
+                  ],
+                  "table": [
+                    "0050.7966.6805 = 192.168.10.21 (fa0/5)"
+                  ]
+                }
+              },
+              "cmd": "interface gigabitethernet0/1",
+              "alt": [
+                "interface g0/1",
+                "int g0/1"
+              ],
+              "title": "Le port du routeur"
+            },
+            {
+              "say": "Les messages ARP reçus par ce port ne seront pas contrôlés.",
+              "state": {
+                "zones": {
+                  "equip": [
+                    "SW1 : DHCP snooping et DAI actifs, VLAN 10"
+                  ],
+                  "liens": [
+                    "g0/1 → R1 (192.168.10.1), fiable",
+                    "fa0/5 → poste",
+                    "fa0/7 → poste malveillant"
+                  ],
+                  "table": [
+                    "0050.7966.6805 = 192.168.10.21 (fa0/5)"
+                  ]
+                }
+              },
+              "cmd": "ip arp inspection trust",
+              "title": "Port de confiance"
+            },
+            {
+              "say": "Le poste de fa0/7 prétend être `192.168.10.1`. Or la table lui attribue `192.168.10.37` : le message est jeté, et le journal donne le port, la MAC et l'adresse usurpée.",
+              "state": {
+                "zones": {
+                  "equip": [
+                    "SW1 : DHCP snooping et DAI actifs, VLAN 10"
+                  ],
+                  "liens": [
+                    "g0/1 → R1 (192.168.10.1), fiable",
+                    "fa0/5 → poste",
+                    "fa0/7 → poste malveillant"
+                  ],
+                  "table": [
+                    "0050.7966.6805 = 192.168.10.21 (fa0/5)"
+                  ]
+                }
+              },
+              "cmd": "do show logging | include DAI",
+              "alt": [
+                "show logging | include DAI"
+              ],
+              "out": [
+                "%SW_DAI-4-DHCP_SNOOPING_DENY: 1 Invalid ARPs (Res) on Fa0/7, vlan 10.([0050.7966.6807/192.168.10.1/0050.7966.6805/192.168.10.21/12:04:31 UTC Sun Dec 27 2026])"
+              ],
+              "title": "Une usurpation bloquée"
+            },
+            {
+              "say": "**Piège** : les machines à **adresse fixe** (imprimante, serveur) n'ont pas fait de demande DHCP, donc ne sont pas dans la table : la DAI les coupe. Déclare-les avec une ACL ARP, ou ajoute l'association à la main (`ip source binding`). Autre limite : la DAI plafonne les messages ARP des ports non fiables (15 par seconde par défaut) et met en `err-disabled` celui qui dépasse.",
+              "state": {
+                "zones": {
+                  "equip": [
+                    "SW1 : DHCP snooping et DAI actifs, VLAN 10"
+                  ],
+                  "liens": [
+                    "g0/1 → R1 (192.168.10.1), fiable",
+                    "fa0/5 → poste",
+                    "fa0/7 → poste malveillant"
+                  ],
+                  "table": [
+                    "0050.7966.6805 = 192.168.10.21 (fa0/5)"
+                  ]
+                }
+              }
+            }
+          ],
+          "recap": [
+            "Empoisonnement ARP : un poste se fait passer pour la passerelle et intercepte le trafic.",
+            "La DAI compare chaque ARP à la table du DHCP snooping, et jette ce qui ne correspond pas.",
+            "`ip arp inspection vlan N`, `ip arp inspection trust` vers le routeur ; penser aux adresses fixes."
+          ],
+          "quiz": [
+            {
+              "q": "Sur quoi s'appuie la DAI pour vérifier un message ARP ?",
+              "options": [
+                "La table de routage",
+                "Le spanning tree",
+                "Le DNS",
+                "La table du DHCP snooping"
+              ],
+              "answer": 3,
+              "why": "Elle connaît l'association MAC, adresse IP et port de chaque client DHCP."
+            },
+            {
+              "q": "Quel port déclare-t-on fiable ?",
+              "options": [
+                "Ceux des postes",
+                "Celui qui mène au routeur ou à un autre switch",
+                "Aucun",
+                "Tous"
+              ],
+              "answer": 1,
+              "why": "La passerelle a une adresse fixe, absente de la table."
+            },
+            {
+              "q": "Après activation, une imprimante à adresse fixe ne répond plus. Pourquoi ?",
+              "options": [
+                "Elle n'a pas de VLAN",
+                "Elle est trop lente",
+                "La DAI bloque l'impression",
+                "Elle n'est pas dans la table DHCP snooping"
+              ],
+              "answer": 3,
+              "why": "Il faut l'ajouter à la main ou par une ACL ARP."
+            }
+          ],
+          "labs": [
+            375
+          ]
+        },
+        {
+          "id": "cisco-36",
+          "title": "OSPF en plusieurs aires : les types de LSA",
+          "minutes": 4,
+          "goal": "Comprendre ce que les routeurs s'échangent et ce que l'ABR résume.",
+          "steps": [
+            {
+              "say": "Dans une aire OSPF, chaque routeur connaît la **carte complète**. Sur un grand réseau, cette carte devient lourde, et la moindre coupure oblige tout le monde à recalculer. On découpe donc en **aires**, reliées à l'aire 0. Un routeur à cheval sur deux aires est un **ABR** (*Area Border Router*).",
+              "state": {
+                "zones": {
+                  "equip": [
+                    "R1 : aire 0",
+                    "R2 (2.2.2.2) : ABR, aires 0 et 1",
+                    "R3 : aire 1"
+                  ],
+                  "liens": [
+                    "R1 ⇄ R2 (aire 0)",
+                    "R2 ⇄ R3 (aire 1)"
+                  ],
+                  "table": []
+                }
+              }
+            },
+            {
+              "say": "Les morceaux de carte s'appellent des **LSA**. R1 affiche les siens, classés par type.",
+              "state": {
+                "zones": {
+                  "equip": [
+                    "R1 : aire 0",
+                    "R2 (2.2.2.2) : ABR, aires 0 et 1",
+                    "R3 : aire 1"
+                  ],
+                  "liens": [
+                    "R1 ⇄ R2 (aire 0)",
+                    "R2 ⇄ R3 (aire 1)"
+                  ],
+                  "table": []
+                }
+              },
+              "cmd": "show ip ospf database",
+              "out": [
+                "            OSPF Router with ID (1.1.1.1) (Process ID 1)",
+                "",
+                "                Router Link States (Area 0)",
+                "",
+                "Link ID         ADV Router      Age         Seq#       Checksum Link count",
+                "1.1.1.1         1.1.1.1         214         0x80000004 0x00A1B2 2",
+                "2.2.2.2         2.2.2.2         215         0x80000005 0x0069BC 1",
+                "",
+                "                Net Link States (Area 0)",
+                "",
+                "Link ID         ADV Router      Age         Seq#       Checksum",
+                "10.0.0.2        2.2.2.2         215         0x80000001 0x004CB6",
+                "",
+                "                Summary Net Link States (Area 0)",
+                "",
+                "Link ID         ADV Router      Age         Seq#       Checksum",
+                "172.16.0.0      2.2.2.2         198         0x80000001 0x007A05"
+              ],
+              "title": "La base OSPF"
+            },
+            {
+              "say": "**Type 1** (*Router Link States*) : chaque routeur décrit ses propres liens. **Type 2** (*Net Link States*) : sur un segment Ethernet, le routeur désigné (**DR**) décrit qui y est branché. Ces deux types ne sortent **jamais** de leur aire.",
+              "state": {
+                "zones": {
+                  "equip": [
+                    "R1 : aire 0",
+                    "R2 (2.2.2.2) : ABR, aires 0 et 1",
+                    "R3 : aire 1"
+                  ],
+                  "liens": [
+                    "R1 ⇄ R2 (aire 0)",
+                    "R2 ⇄ R3 (aire 1)"
+                  ],
+                  "table": []
+                }
+              }
+            },
+            {
+              "say": "**Type 3** (*Summary Net Link States*) : l'**ABR** annonce les réseaux d'une aire dans l'autre, sans donner la carte. R1 sait donc que `172.16.0.0` est joignable **par 2.2.2.2**, rien de plus. C'est ce qui allège les calculs.",
+              "state": {
+                "zones": {
+                  "equip": [
+                    "R1 : aire 0",
+                    "R2 (2.2.2.2) : ABR, aires 0 et 1",
+                    "R3 : aire 1"
+                  ],
+                  "liens": [
+                    "R1 ⇄ R2 (aire 0)",
+                    "R2 ⇄ R3 (aire 1)"
+                  ],
+                  "table": []
+                }
+              }
+            },
+            {
+              "say": "Dans la table de routage, ces réseaux portent le code **`O IA`** (*inter area*), au lieu de `O` pour ceux de la même aire.",
+              "state": {
+                "zones": {
+                  "equip": [
+                    "R1 : aire 0",
+                    "R2 (2.2.2.2) : ABR, aires 0 et 1",
+                    "R3 : aire 1"
+                  ],
+                  "liens": [
+                    "R1 ⇄ R2 (aire 0)",
+                    "R2 ⇄ R3 (aire 1)"
+                  ],
+                  "table": [
+                    "O IA 172.16.0.0/16 via R2"
+                  ]
+                }
+              },
+              "cmd": "show ip route ospf",
+              "out": [
+                "O IA  172.16.0.0/16 [110/3] via 10.0.0.2, 00:01:05, GigabitEthernet0/1"
+              ],
+              "title": "Une route inter-aires"
+            },
+            {
+              "say": "Sur l'ABR, on peut aller plus loin et annoncer **un seul** grand réseau à la place de dizaines de petits : dans R2, sous `router ospf 1`.",
+              "state": {
+                "zones": {
+                  "equip": [
+                    "R1 : aire 0",
+                    "R2 (2.2.2.2) : ABR, aires 0 et 1",
+                    "R3 : aire 1"
+                  ],
+                  "liens": [
+                    "R1 ⇄ R2 (aire 0)",
+                    "R2 ⇄ R3 (aire 1)"
+                  ],
+                  "table": [
+                    "O IA 172.16.0.0/16 via R2"
+                  ]
+                }
+              },
+              "cmd": "area 1 range 172.16.0.0 255.255.0.0",
+              "title": "Résumer sur l'ABR"
+            },
+            {
+              "say": "Pour les routes venues d'**ailleurs** (une route par défaut, un autre protocole), le routeur qui les injecte est un **ASBR** : il émet des LSA de **type 5**, et l'ABR indique où le trouver par un **type 4**.",
+              "state": {
+                "zones": {
+                  "equip": [
+                    "R1 : aire 0",
+                    "R2 (2.2.2.2) : ABR, aires 0 et 1",
+                    "R3 : aire 1"
+                  ],
+                  "liens": [
+                    "R1 ⇄ R2 (aire 0)",
+                    "R2 ⇄ R3 (aire 1)"
+                  ],
+                  "table": [
+                    "O IA 172.16.0.0/16 via R2"
+                  ]
+                }
+              }
+            },
+            {
+              "say": "**Piège** : toutes les aires doivent toucher l'**aire 0**. Une aire reliée seulement à une autre aire reste isolée, même si les voisins sont en état `FULL`. Et un résumé trop large attire du trafic vers des réseaux qui n'existent pas.",
+              "state": {
+                "zones": {
+                  "equip": [
+                    "R1 : aire 0",
+                    "R2 (2.2.2.2) : ABR, aires 0 et 1",
+                    "R3 : aire 1"
+                  ],
+                  "liens": [
+                    "R1 ⇄ R2 (aire 0)",
+                    "R2 ⇄ R3 (aire 1)"
+                  ],
+                  "table": [
+                    "O IA 172.16.0.0/16 via R2"
+                  ]
+                }
+              }
+            }
+          ],
+          "recap": [
+            "Type 1 : les liens d'un routeur. Type 2 : un segment, décrit par le DR. Ils restent dans leur aire.",
+            "Type 3 : l'ABR annonce les réseaux d'une aire aux autres (routes `O IA`).",
+            "Type 5 : routes externes, émises par un ASBR ; type 4 : où trouver cet ASBR."
+          ],
+          "quiz": [
+            {
+              "q": "Quel LSA l'ABR produit-il pour annoncer les réseaux d'une autre aire ?",
+              "options": [
+                "Type 1",
+                "Type 2",
+                "Type 3",
+                "Type 5"
+              ],
+              "answer": 2,
+              "why": "Le résumé inter-aires, sans la carte détaillée."
+            },
+            {
+              "q": "Que signifie `O IA` dans la table de routage ?",
+              "options": [
+                "Une route OSPF venue d'une autre aire",
+                "Une route OSPF inactive",
+                "Une route externe",
+                "Une route par défaut"
+              ],
+              "answer": 0,
+              "why": "IA pour inter area."
+            },
+            {
+              "q": "Pourquoi découper en aires ?",
+              "options": [
+                "Pour chiffrer les échanges",
+                "Pour se passer de l'aire 0",
+                "Pour limiter la taille de la carte et des recalculs",
+                "Pour augmenter le débit"
+              ],
+              "answer": 2,
+              "why": "Une coupure dans une aire n'oblige pas les autres à tout recalculer."
+            }
+          ],
+          "labs": [
+            376
+          ]
+        },
+        {
+          "id": "cisco-37",
+          "title": "Tunnel, MTU et MSS : quand seuls les gros paquets échouent",
+          "minutes": 4,
+          "goal": "Reconnaître et corriger un problème de MTU sur un VPN.",
+          "steps": [
+            {
+              "say": "Un tunnel (GRE, IPsec) **enveloppe** chaque paquet dans un autre : l'enveloppe prend de la place. Le lien physique accepte 1500 octets (la **MTU**) ; une fois l'enveloppe retirée, il reste environ 1400 octets utiles. Un paquet de 1500 ne passe plus tel quel.",
+              "state": {
+                "zones": {
+                  "equip": [
+                    "R1 : tunnel0 (GRE + IPsec)"
+                  ],
+                  "liens": [
+                    "tunnel vers le site distant 10.255.0.2"
+                  ],
+                  "table": []
+                }
+              }
+            },
+            {
+              "say": "Le symptôme est déroutant : le ping répond, la connexion SSH s'ouvre, mais une page web **se fige** ou un transfert de fichier bloque. Les petits paquets passent, pas les gros.",
+              "state": {
+                "zones": {
+                  "equip": [
+                    "R1 : tunnel0 (GRE + IPsec)"
+                  ],
+                  "liens": [
+                    "tunnel vers le site distant 10.255.0.2"
+                  ],
+                  "table": []
+                }
+              }
+            },
+            {
+              "say": "On le prouve avec un gros ping et l'interdiction de fragmenter (`df-bit`) : il échoue.",
+              "state": {
+                "zones": {
+                  "equip": [
+                    "R1 : tunnel0 (GRE + IPsec)"
+                  ],
+                  "liens": [
+                    "tunnel vers le site distant 10.255.0.2"
+                  ],
+                  "table": []
+                }
+              },
+              "cmd": "ping 10.255.0.2 size 1500 df-bit",
+              "out": [
+                "Type escape sequence to abort.",
+                "Sending 5, 1500-byte ICMP Echos to 10.255.0.2, timeout is 2 seconds:",
+                "Packet sent with the DF bit set",
+                ".....",
+                "Success rate is 0 percent (0/5)"
+              ],
+              "title": "1500 octets : échec"
+            },
+            {
+              "say": "Avec 1400 octets, tout passe : c'est bien une question de taille.",
+              "state": {
+                "zones": {
+                  "equip": [
+                    "R1 : tunnel0 (GRE + IPsec)"
+                  ],
+                  "liens": [
+                    "tunnel vers le site distant 10.255.0.2"
+                  ],
+                  "table": []
+                }
+              },
+              "cmd": "ping 10.255.0.2 size 1400 df-bit",
+              "out": [
+                "Type escape sequence to abort.",
+                "Sending 5, 1400-byte ICMP Echos to 10.255.0.2, timeout is 2 seconds:",
+                "Packet sent with the DF bit set",
+                "!!!!!",
+                "Success rate is 100 percent (5/5), round-trip min/avg/max = 1/8/17 ms"
+              ],
+              "title": "1400 octets : succès"
+            },
+            {
+              "say": "On corrige sur l'interface du tunnel.",
+              "state": {
+                "zones": {
+                  "equip": [
+                    "R1 : tunnel0 (GRE + IPsec)"
+                  ],
+                  "liens": [
+                    "tunnel vers le site distant 10.255.0.2"
+                  ],
+                  "table": []
+                }
+              },
+              "cmd": "interface tunnel0",
+              "alt": [
+                "interface tunnel 0",
+                "int tunnel0",
+                "int tu0"
+              ],
+              "title": "L'interface tunnel"
+            },
+            {
+              "say": "On annonce d'abord la vraie taille utile.",
+              "state": {
+                "zones": {
+                  "equip": [
+                    "R1 : tunnel0 (MTU 1400)"
+                  ],
+                  "liens": [
+                    "tunnel vers le site distant 10.255.0.2"
+                  ],
+                  "table": []
+                }
+              },
+              "cmd": "ip mtu 1400",
+              "title": "La MTU du tunnel"
+            },
+            {
+              "say": "Puis on fait en sorte que TCP n'envoie jamais trop gros. À l'ouverture d'une connexion, chaque machine annonce son **MSS**, la quantité de données maximale par segment. Le routeur réécrit cette valeur au passage : 1400 moins 20 octets d'en-tête IP et 20 d'en-tête TCP, soit **1360**.",
+              "state": {
+                "zones": {
+                  "equip": [
+                    "R1 : tunnel0 (MTU 1400, MSS 1360)"
+                  ],
+                  "liens": [
+                    "tunnel vers le site distant 10.255.0.2"
+                  ],
+                  "table": []
+                }
+              },
+              "cmd": "ip tcp adjust-mss 1360",
+              "title": "Le MSS"
+            },
+            {
+              "say": "**Piège** : `adjust-mss` n'agit que sur **TCP**. Un flux UDP (voix, DNS volumineux, certains VPN) n'en profite pas. Et ne bloque pas tout l'ICMP dans tes ACL : les routeurs s'en servent pour prévenir qu'un paquet est trop gros (« fragmentation needed »). Le filtrer, c'est créer ce problème.",
+              "state": {
+                "zones": {
+                  "equip": [
+                    "R1 : tunnel0 (MTU 1400, MSS 1360)"
+                  ],
+                  "liens": [
+                    "tunnel vers le site distant 10.255.0.2"
+                  ],
+                  "table": []
+                }
+              }
+            }
+          ],
+          "recap": [
+            "Un tunnel réduit la taille utile : environ 1400 octets au lieu de 1500.",
+            "Test : `ping … size 1500 df-bit`, puis plus petit jusqu'à ce que ça passe.",
+            "Remède : `ip mtu 1400` et `ip tcp adjust-mss 1360` sur l'interface tunnel."
+          ],
+          "quiz": [
+            {
+              "q": "Le ping répond mais les pages web se figent dans un VPN. Première piste ?",
+              "options": [
+                "Le DNS",
+                "La MTU",
+                "Le mot de passe",
+                "Le spanning tree"
+              ],
+              "answer": 1,
+              "why": "Seuls les gros paquets sont perdus."
+            },
+            {
+              "q": "Pourquoi 1360 pour une MTU de 1400 ?",
+              "options": [
+                "C'est la moitié de la MTU physique",
+                "C'est une valeur au hasard",
+                "On retire l'en-tête Ethernet",
+                "On retire 20 octets d'en-tête IP et 20 d'en-tête TCP"
+              ],
+              "answer": 3,
+              "why": "Le MSS ne compte que les données transportées par TCP."
+            },
+            {
+              "q": "Sur quels flux `ip tcp adjust-mss` agit-elle ?",
+              "options": [
+                "UDP uniquement",
+                "TCP uniquement",
+                "Tous",
+                "ICMP uniquement"
+              ],
+              "answer": 1,
+              "why": "Le routeur réécrit une valeur propre à l'ouverture des connexions TCP."
+            }
+          ],
+          "labs": [
+            377
+          ]
         }
       ],
       "sections": [
@@ -54623,6 +57394,16 @@
             "cisco-30",
             "cisco-31",
             "cisco-32"
+          ]
+        },
+        {
+          "title": "Pièges d'exploitation",
+          "lessons": [
+            "cisco-33",
+            "cisco-34",
+            "cisco-35",
+            "cisco-36",
+            "cisco-37"
           ]
         }
       ]
@@ -59858,6 +62639,217 @@
           "labs": [
             328
           ]
+        },
+        {
+          "id": "supabase-32",
+          "title": "Le pooler : partager les connexions",
+          "minutes": 4,
+          "goal": "Savoir pourquoi et quand passer par le pooler plutôt que par la base directement.",
+          "steps": [
+            {
+              "say": "PostgreSQL consacre un **processus** à chaque connexion : robuste, mais coûteux en mémoire. Le nombre de connexions simultanées est donc plafonné.",
+              "state": {
+                "zones": {
+                  "projet": [
+                    "pooler.ini"
+                  ],
+                  "donnees": [
+                    "PostgreSQL (port 5432)"
+                  ],
+                  "services": [
+                    "pooler (port 6543)"
+                  ]
+                }
+              },
+              "cmd": "psql -c \"show max_connections\"",
+              "out": [
+                " max_connections",
+                "-----------------",
+                " 100",
+                "(1 row)"
+              ],
+              "title": "Le plafond"
+            },
+            {
+              "say": "Un site classique garde quelques connexions ouvertes. Une fonction **serverless**, elle, se multiplie : 120 visiteurs, 120 copies de la fonction, 120 connexions. Simulons-le avec `pgbench`, l'outil de charge de PostgreSQL : 120 clients en direct sur le port 5432.",
+              "state": {
+                "zones": {
+                  "projet": [
+                    "pooler.ini"
+                  ],
+                  "donnees": [
+                    "PostgreSQL (port 5432) : saturé à 100 connexions"
+                  ],
+                  "services": [
+                    "pooler (port 6543)"
+                  ]
+                }
+              },
+              "cmd": "pgbench -n -f requete.sql -c 120 -t 2 -p 5432 tp 2>&1 | tail -n 2",
+              "match": "^pgbench -n -f requete\\.sql -c 120 -t 2 -p 5432 tp( 2>&1)?( \\| tail .+)?$",
+              "out": [
+                "pgbench: error: connection to server at \"127.0.0.1\", port 5432 failed: FATAL:  sorry, too many clients already",
+                "pgbench: error: could not create connection for client 100"
+              ],
+              "title": "120 clients en direct"
+            },
+            {
+              "say": "Refusé : trop de clients. La solution est un **pooler**, un intermédiaire qui garde un petit nombre de vraies connexions et les **prête** à tour de rôle. Ici, PgBouncer accepte 1000 clients mais n'ouvre que **5** connexions vers la base.",
+              "state": {
+                "zones": {
+                  "projet": [
+                    "pooler.ini"
+                  ],
+                  "donnees": [
+                    "PostgreSQL (port 5432)"
+                  ],
+                  "services": [
+                    "pooler (port 6543)"
+                  ]
+                }
+              },
+              "cmd": "cat pooler.ini",
+              "out": [
+                "[databases]",
+                "tp = host=127.0.0.1 port=5432 dbname=tp",
+                "[pgbouncer]",
+                "listen_addr = 127.0.0.1",
+                "listen_port = 6543",
+                "pool_mode = transaction",
+                "default_pool_size = 5",
+                "max_client_conn = 1000"
+              ],
+              "title": "La configuration du pooler"
+            },
+            {
+              "say": "Même charge, mais par le port **6543**, celui du pooler : tout passe. Chaque client attend son tour quelques instants au lieu d'être refusé.",
+              "state": {
+                "zones": {
+                  "projet": [
+                    "pooler.ini"
+                  ],
+                  "donnees": [
+                    "PostgreSQL (port 5432) : 5 connexions suffisent"
+                  ],
+                  "services": [
+                    "pooler (port 6543) : 120 clients servis"
+                  ]
+                }
+              },
+              "cmd": "pgbench -n -f requete.sql -c 120 -t 2 -p 6543 tp 2>&1 | grep -E 'clients|processed|failed'",
+              "match": "^pgbench -n -f requete\\.sql -c 120 -t 2 -p 6543 tp( 2>&1)?( \\| grep .+)?$",
+              "out": [
+                "number of clients: 120",
+                "number of transactions actually processed: 240/240",
+                "number of failed transactions: 0 (0.000%)"
+              ],
+              "title": "120 clients par le pooler"
+            },
+            {
+              "say": "Vérifions côté base : combien de vraies connexions le pooler a-t-il ouvertes pour servir ces 120 clients ?",
+              "state": {
+                "zones": {
+                  "projet": [
+                    "pooler.ini"
+                  ],
+                  "donnees": [
+                    "PostgreSQL (port 5432) : 5 connexions suffisent"
+                  ],
+                  "services": [
+                    "pooler (port 6543) : 120 clients servis"
+                  ]
+                }
+              },
+              "cmd": "psql -p 5432 -c \"select count(*) as connexions from pg_stat_activity where datname = 'tp' and pid <> pg_backend_pid()\"",
+              "out": [
+                " connexions",
+                "------------",
+                "          5",
+                "(1 row)"
+              ],
+              "title": "Côté base"
+            },
+            {
+              "say": "Supabase fournit ce pooler (**Supavisor**, partagé) pour chaque projet. Le bouton **Connect** du tableau de bord donne les chaînes : port **5432** pour la connexion directe ou le mode *session*, port **6543** pour le mode *transaction*, prévu pour le serverless.",
+              "state": {
+                "zones": {
+                  "projet": [
+                    "pooler.ini"
+                  ],
+                  "donnees": [
+                    "PostgreSQL (port 5432) : 5 connexions suffisent"
+                  ],
+                  "services": [
+                    "pooler (port 6543) : 120 clients servis"
+                  ]
+                }
+              },
+              "cmd": "echo $DATABASE_URL",
+              "out": [
+                "postgresql://postgres.abcdefghijklmnop:[MOT-DE-PASSE]@aws-0-eu-west-3.pooler.supabase.com:6543/postgres"
+              ],
+              "title": "La chaîne de connexion (exemple)"
+            },
+            {
+              "say": "**Piège** : en mode transaction, la connexion est rendue après **chaque transaction**. Ce qui dépend de la session ne tient donc pas : `SET`, verrous de session, `LISTEN`, et les **requêtes préparées** avec le pooler partagé (à désactiver dans ta bibliothèque). Pour les migrations et `pg_dump`, utilise la connexion **directe**. Et depuis un navigateur, on ne se connecte jamais à PostgreSQL : on passe par l'API, protégée par la RLS.",
+              "state": {
+                "zones": {
+                  "projet": [
+                    "pooler.ini"
+                  ],
+                  "donnees": [
+                    "PostgreSQL (port 5432) : 5 connexions suffisent"
+                  ],
+                  "services": [
+                    "pooler (port 6543) : 120 clients servis"
+                  ]
+                }
+              }
+            }
+          ],
+          "recap": [
+            "Une connexion PostgreSQL = un processus : leur nombre est limité (`max_connections`).",
+            "Le pooler prête quelques vraies connexions à de nombreux clients ; indispensable en serverless.",
+            "Port 6543 = mode transaction (serverless) ; connexion directe pour les migrations et sauvegardes."
+          ],
+          "quiz": [
+            {
+              "q": "Pourquoi le serverless épuise-t-il vite les connexions ?",
+              "options": [
+                "Les fonctions sont trop lentes",
+                "La base refuse IPv4",
+                "Chaque copie de la fonction ouvre la sienne",
+                "Les requêtes ne sont pas chiffrées"
+              ],
+              "answer": 2,
+              "why": "Cent copies de la fonction, cent connexions, alors que la base en limite le nombre."
+            },
+            {
+              "q": "Que fait un pooler ?",
+              "options": [
+                "Il prête un petit nombre de connexions à beaucoup de clients",
+                "Il met les résultats en cache",
+                "Il réplique la base",
+                "Il chiffre les tables"
+              ],
+              "answer": 0,
+              "why": "Les clients attendent leur tour au lieu d'être refusés."
+            },
+            {
+              "q": "Quelle connexion choisir pour un `pg_dump` ?",
+              "options": [
+                "Le pooler en mode transaction",
+                "L'API REST",
+                "La connexion directe",
+                "Peu importe"
+              ],
+              "answer": 2,
+              "why": "Un export est une longue session, incompatible avec le mode transaction."
+            }
+          ],
+          "labs": [
+            388
+          ]
         }
       ],
       "sections": [
@@ -59925,6 +62917,12 @@
             "supabase-29",
             "supabase-30",
             "supabase-31"
+          ]
+        },
+        {
+          "title": "Aller en production",
+          "lessons": [
+            "supabase-32"
           ]
         }
       ]

@@ -132,7 +132,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 20,
-    "explanation": "Sur un switch Layer 2 (sans routage IP actif), la commande 'ip default-gateway <IP>' est nécessaire pour permettre au switch de communiquer avec des sous-réseaux distants (management SSH/SNMP)."
+    "explanation": "Sur un switch Layer 2 (sans routage IP actif), la commande 'ip default-gateway <IP>' est nécessaire pour permettre au switch de communiquer avec des sous-réseaux distants (management SSH/SNMP).",
+    "lesson": "cisco-33"
   },
   {
     "id": 9,
@@ -352,7 +353,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 30,
-    "explanation": "Les LSA Type 1 sont générés par tous les routeurs d'une zone, les LSA Type 2 par le DR. L'ABR (Area Border Router) convertit ces informations en LSA Type 3 (Summary LSA) pour les diffuser dans les autres aires."
+    "explanation": "Les LSA Type 1 sont générés par tous les routeurs d'une zone, les LSA Type 2 par le DR. L'ABR (Area Border Router) convertit ces informations en LSA Type 3 (Summary LSA) pour les diffuser dans les autres aires.",
+    "lesson": "cisco-36"
   },
   {
     "id": 22,
@@ -368,7 +370,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 30,
-    "explanation": "L'ordre de décision BGP chez Cisco est : 1. Weight (attribut propriétaire Cisco local, valeur max gagne), 2. Local_Pref (valeur max gagne), 3. Routes générées localement, 4. AS_Path le plus court, 5. Origin code (IGP < EGP < Incomplete), 6. MED le plus bas."
+    "explanation": "L'ordre de décision BGP chez Cisco est : 1. Weight (attribut propriétaire Cisco local, valeur max gagne), 2. Local_Pref (valeur max gagne), 3. Routes générées localement, 4. AS_Path le plus court, 5. Origin code (IGP < EGP < Incomplete), 6. MED le plus bas.",
+    "lesson": "reseau-35"
   },
   {
     "id": 23,
@@ -401,7 +404,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 30,
-    "explanation": "VTP synchronise sa base de données selon le numéro de révision le plus élevé. Un switch inséré avec un 'Revision Number' supérieur met à jour tous les autres switches du domaine, pouvant supprimer l'intégralité des VLANs de production !"
+    "explanation": "VTP synchronise sa base de données selon le numéro de révision le plus élevé. Un switch inséré avec un 'Revision Number' supérieur met à jour tous les autres switches du domaine, pouvant supprimer l'intégralité des VLANs de production !",
+    "lesson": "cisco-34"
   },
   {
     "id": 25,
@@ -417,7 +421,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 30,
-    "explanation": "Dynamic ARP Inspection (DAI) inspecte toutes les requêtes et réponses ARP sur les ports non approuvés (untrusted) et vérifie la correspondance IP/MAC dans la table DHCP Snooping pour bloquer le spoofing ARP."
+    "explanation": "Dynamic ARP Inspection (DAI) inspecte toutes les requêtes et réponses ARP sur les ports non approuvés (untrusted) et vérifie la correspondance IP/MAC dans la table DHCP Snooping pour bloquer le spoofing ARP.",
+    "lesson": "cisco-35"
   },
   {
     "id": 26,
@@ -484,7 +489,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 30,
-    "explanation": "'ip tcp adjust-mss <valeur>' intercepte les segments SYN TCP lors du 3-Way Handshake et réécrit la valeur MSS (Maximum Segment Size) pour éviter que les paquets ne dépassent le MTU une fois les en-têtes GRE/IPsec encapsulés."
+    "explanation": "'ip tcp adjust-mss <valeur>' intercepte les segments SYN TCP lors du 3-Way Handshake et réécrit la valeur MSS (Maximum Segment Size) pour éviter que les paquets ne dépassent le MTU une fois les en-têtes GRE/IPsec encapsulés.",
+    "lesson": "cisco-37"
   },
   {
     "id": 30,
@@ -1231,7 +1237,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 25,
-    "explanation": "Lambda est du serverless : facturation à la requête et à la durée (par ms, selon la mémoire allouée). Aucune infrastructure à gérer, mise à l'échelle automatique."
+    "explanation": "Lambda est du serverless : facturation à la requête et à la durée (par ms, selon la mémoire allouée). Aucune infrastructure à gérer, mise à l'échelle automatique.",
+    "lesson": "aws-32"
   },
   {
     "id": 74,
@@ -1723,7 +1730,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 35,
-    "explanation": "Le sticky bit (t final) sur un dossier accessible en écriture à tous empêche un utilisateur de supprimer les fichiers des autres — indispensable sur /tmp."
+    "explanation": "Le sticky bit (t final) sur un dossier accessible en écriture à tous empêche un utilisateur de supprimer les fichiers des autres — indispensable sur /tmp.",
+    "lesson": "linux-34"
   },
   {
     "id": 103,
@@ -2419,7 +2427,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 35,
-    "explanation": "Par défaut (linear), la tâche N+1 attend que tous les hôtes aient fini la tâche N. Avec 'strategy: free', les hôtes rapides terminent le play sans attendre les lents."
+    "explanation": "Par défaut (linear), la tâche N+1 attend que tous les hôtes aient fini la tâche N. Avec 'strategy: free', les hôtes rapides terminent le play sans attendre les lents.",
+    "lesson": "ansible-33"
   },
   {
     "id": 144,
@@ -2503,7 +2512,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 25,
-    "explanation": "L'ASG maintient un nombre d'instances entre min et max, en ajoutant/retirant selon des politiques (CPU, requêtes...). Il remplace aussi automatiquement les instances défaillantes."
+    "explanation": "L'ASG maintient un nombre d'instances entre min et max, en ajoutant/retirant selon des politiques (CPU, requêtes...). Il remplace aussi automatiquement les instances défaillantes.",
+    "lesson": "aws-33"
   },
   {
     "id": 149,
@@ -2587,7 +2597,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 30,
-    "explanation": "Les deux orchestrent des conteneurs. ECS est plus simple et intégré à AWS ; EKS fournit un plan de contrôle Kubernetes standard, portable et compatible avec tout l'écosystème K8s."
+    "explanation": "Les deux orchestrent des conteneurs. ECS est plus simple et intégré à AWS ; EKS fournit un plan de contrôle Kubernetes standard, portable et compatible avec tout l'écosystème K8s.",
+    "lesson": "aws-34"
   },
   {
     "id": 154,
@@ -2603,7 +2614,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 35,
-    "explanation": "Les Spot utilisent la capacité inutilisée d'AWS. Parfaites pour les charges interruptibles (batch, CI, rendu). L'interruption est signalée 2 minutes avant via les métadonnées d'instance."
+    "explanation": "Les Spot utilisent la capacité inutilisée d'AWS. Parfaites pour les charges interruptibles (batch, CI, rendu). L'interruption est signalée 2 minutes avant via les métadonnées d'instance.",
+    "lesson": "aws-33"
   },
   {
     "id": 155,
@@ -2636,7 +2648,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 35,
-    "explanation": "Quand aucune instance « chaude » n'existe, AWS doit provisionner l'environnement et charger le code : quelques centaines de ms à plusieurs secondes. Atténuation : provisioned concurrency, runtimes légers."
+    "explanation": "Quand aucune instance « chaude » n'existe, AWS doit provisionner l'environnement et charger le code : quelques centaines de ms à plusieurs secondes. Atténuation : provisioned concurrency, runtimes légers.",
+    "lesson": "aws-32"
   },
   {
     "id": 157,
@@ -2771,7 +2784,8 @@
     ],
     "correctIndex": 1,
     "timeLimit": 35,
-    "explanation": "Chaque connexion Postgres coûte cher (processus dédié). Des centaines de fonctions serverless épuiseraient vite max_connections : le pooler partage un petit pool de connexions réelles."
+    "explanation": "Chaque connexion Postgres coûte cher (processus dédié). Des centaines de fonctions serverless épuiseraient vite max_connections : le pooler partage un petit pool de connexions réelles.",
+    "lesson": "supabase-32"
   },
   {
     "id": 165,
@@ -2940,7 +2954,8 @@
     ],
     "correctIndex": 2,
     "timeLimit": 35,
-    "explanation": "Le bit SUID (rwsr-xr-x) fait tourner le programme avec l'identité de son propriétaire, pas celle de l'appelant. Puissant et dangereux : les binaires SUID sont une cible d'audit sécurité classique."
+    "explanation": "Le bit SUID (rwsr-xr-x) fait tourner le programme avec l'identité de son propriétaire, pas celle de l'appelant. Puissant et dangereux : les binaires SUID sont une cible d'audit sécurité classique.",
+    "lesson": "linux-34"
   },
   {
     "id": 175,
@@ -2956,7 +2971,8 @@
     ],
     "correctIndex": 0,
     "timeLimit": 35,
-    "explanation": "Chaque fichier, socket ou pipe ouvert consomme un descripteur. La limite (souvent 1024 par défaut) provoque l'erreur « Too many open files » sur les serveurs chargés — un classique des serveurs WebSocket !"
+    "explanation": "Chaque fichier, socket ou pipe ouvert consomme un descripteur. La limite (souvent 1024 par défaut) provoque l'erreur « Too many open files » sur les serveurs chargés — un classique des serveurs WebSocket !",
+    "lesson": "linux-35"
   },
   {
     "id": 176,
@@ -2972,7 +2988,8 @@
     ],
     "correctIndex": 3,
     "timeLimit": 35,
-    "explanation": "/proc n'existe pas sur disque : le noyau le génère à la volée. /proc/cpuinfo, /proc/meminfo, /proc/<pid>/... — les outils comme ps et top ne font que le lire."
+    "explanation": "/proc n'existe pas sur disque : le noyau le génère à la volée. /proc/cpuinfo, /proc/meminfo, /proc/<pid>/... — les outils comme ps et top ne font que le lire.",
+    "lesson": "linux-35"
   },
   {
     "id": 177,
