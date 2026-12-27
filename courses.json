@@ -14860,9 +14860,19 @@
               "say": "Un **registre** stocke des images pour les partager. Docker Hub est le registre public par défaut ; les entreprises ont souvent le leur. Pour s'entraîner sans compte, on lance un registre **sur ton ordinateur** (l'image officielle `registry`) sur le port 5000.",
               "state": {
                 "images": [
-                  "alpine:3.20"
+                  "alpine:3.20",
+                  "registry:3"
                 ],
-                "containers": [],
+                "containers": [
+                  {
+                    "name": "registry",
+                    "image": "registry:3",
+                    "status": "running",
+                    "ports": [
+                      "5000:5000"
+                    ]
+                  }
+                ],
                 "registry": []
               },
               "cmd": "docker run -d -p 5000:5000 --name registry registry:3",
@@ -14877,9 +14887,19 @@
               "state": {
                 "images": [
                   "alpine:3.20",
+                  "registry:3",
                   "localhost:5000/alpine:3.20"
                 ],
-                "containers": [],
+                "containers": [
+                  {
+                    "name": "registry",
+                    "image": "registry:3",
+                    "status": "running",
+                    "ports": [
+                      "5000:5000"
+                    ]
+                  }
+                ],
                 "registry": []
               },
               "cmd": "docker tag alpine:3.20 localhost:5000/alpine:3.20",
@@ -14890,9 +14910,19 @@
               "state": {
                 "images": [
                   "alpine:3.20",
+                  "registry:3",
                   "localhost:5000/alpine:3.20"
                 ],
-                "containers": [],
+                "containers": [
+                  {
+                    "name": "registry",
+                    "image": "registry:3",
+                    "status": "running",
+                    "ports": [
+                      "5000:5000"
+                    ]
+                  }
+                ],
                 "registry": [
                   "localhost:5000/alpine:3.20"
                 ]
@@ -14910,9 +14940,19 @@
               "state": {
                 "images": [
                   "alpine:3.20",
+                  "registry:3",
                   "localhost:5000/alpine:3.20"
                 ],
-                "containers": [],
+                "containers": [
+                  {
+                    "name": "registry",
+                    "image": "registry:3",
+                    "status": "running",
+                    "ports": [
+                      "5000:5000"
+                    ]
+                  }
+                ],
                 "registry": [
                   "localhost:5000/alpine:3.20"
                 ]
@@ -14932,9 +14972,19 @@
               "state": {
                 "images": [
                   "alpine:3.20",
+                  "registry:3",
                   "localhost:5000/alpine:3.20"
                 ],
-                "containers": [],
+                "containers": [
+                  {
+                    "name": "registry",
+                    "image": "registry:3",
+                    "status": "running",
+                    "ports": [
+                      "5000:5000"
+                    ]
+                  }
+                ],
                 "registry": [
                   "localhost:5000/alpine:3.20"
                 ]
@@ -14953,9 +15003,19 @@
               "state": {
                 "images": [
                   "alpine:3.20",
+                  "registry:3",
                   "localhost:5000/alpine:3.20"
                 ],
-                "containers": [],
+                "containers": [
+                  {
+                    "name": "registry",
+                    "image": "registry:3",
+                    "status": "running",
+                    "ports": [
+                      "5000:5000"
+                    ]
+                  }
+                ],
                 "registry": [
                   "localhost:5000/alpine:3.20"
                 ]
@@ -15020,7 +15080,15 @@
                 "images": [
                   "nginx:1.27"
                 ],
-                "containers": []
+                "containers": [
+                  {
+                    "name": "res-web",
+                    "image": "nginx:1.27",
+                    "status": "running",
+                    "ports": [],
+                    "data": "limite 128 Mo, 0,5 CPU"
+                  }
+                ]
               },
               "cmd": "docker run -d --name res-web --memory 128m --cpus 0.5 --restart unless-stopped nginx:1.27",
               "match": "^docker run -d --name res-web (--memory 128m --cpus 0\\.5|--cpus 0\\.5 --memory 128m) --restart unless-stopped nginx(:1\\.27)?$",

@@ -193,6 +193,68 @@ class SoundManager {
     this.noise({ at: 0.92, dur: 0.45, vol: 0.12, filterFreq: 7000, filterType: 'highpass' });
   }
 
+  // --- Scènes vivantes des cours : un geste, un bruit court et discret ---
+  // n : rang de l'objet (une couche plus haute, une cloison de plus = plus aigu)
+  playScene(name, n = 0) {
+    if (!this.ready()) return;
+    const up = f => f * Math.pow(2, Math.min(n, 10) * 2 / 12);
+    switch (name) {
+      case 'send': // une demande part
+        this.tone({ type: 'sine', freq: 420, slideTo: 760, dur: 0.16, vol: 0.06 });
+        this.noise({ dur: 0.12, vol: 0.02, filterFreq: 2400 });
+        break;
+      case 'arrive':
+        this.tone({ type: 'triangle', freq: 880, dur: 0.07, vol: 0.06 });
+        break;
+      case 'deny': // refusé
+        this.tone({ type: 'square', freq: 196, dur: 0.09, vol: 0.06 });
+        this.tone({ type: 'square', freq: 147, at: 0.1, dur: 0.14, vol: 0.06 });
+        break;
+      case 'land': // une couche, un fichier se pose
+        this.noise({ dur: 0.04, vol: 0.09, filterFreq: 700, filterType: 'lowpass' });
+        this.tone({ type: 'triangle', freq: up(130), slideTo: up(98), dur: 0.09, vol: 0.16 });
+        break;
+      case 'wall': // une cloison de verre monte
+        this.tone({ type: 'sine', freq: up(392), slideTo: up(588), dur: 0.38, vol: 0.05 });
+        this.tone({ type: 'sine', freq: up(1176), at: 0.3, dur: 0.22, vol: 0.025 });
+        break;
+      case 'plug': // une prise s'enfonce
+        this.noise({ dur: 0.025, vol: 0.12, filterFreq: 2800 });
+        this.tone({ type: 'triangle', freq: 210, slideTo: 90, at: 0.03, dur: 0.07, vol: 0.18 });
+        break;
+      case 'start': // un programme démarre
+        this.tone({ type: 'triangle', freq: 262, slideTo: 392, dur: 0.16, vol: 0.09 });
+        this.tone({ type: 'triangle', freq: 523, at: 0.15, dur: 0.18, vol: 0.07 });
+        break;
+      case 'stop': // il s'éteint
+        this.tone({ type: 'triangle', freq: 392, slideTo: 131, dur: 0.34, vol: 0.09 });
+        break;
+      case 'drop': // quelque chose est supprimé
+        this.noise({ dur: 0.26, vol: 0.06, filterFreq: 900 });
+        this.tone({ type: 'sine', freq: 330, slideTo: 82, dur: 0.24, vol: 0.06 });
+        break;
+      case 'spin': // une commande travaille pendant un build
+        for (let i = 0; i < 4; i++) this.noise({ at: i * 0.12, dur: 0.05, vol: 0.1, filterFreq: 1500 + i * 250 });
+        break;
+      case 'read': // le moteur lit une ligne de sa liste
+        this.tone({ type: 'sine', freq: up(700), dur: 0.05, vol: 0.05 });
+        break;
+      case 'ready':
+        this.tone({ type: 'sine', freq: 659, dur: 0.12, vol: 0.06 });
+        this.tone({ type: 'sine', freq: 988, at: 0.09, dur: 0.2, vol: 0.06 });
+        break;
+      case 'line': // une ligne s'écrit dans le terminal
+        this.noise({ dur: 0.018, vol: 0.05, filterFreq: 3600 });
+        break;
+      case 'key': // touche mécanique
+      case 'pick': // on touche un objet
+        this.noise({ dur: 0.02, vol: 0.07, filterFreq: 3000 });
+        this.tone({ type: 'triangle', freq: 240, slideTo: 120, dur: 0.05, vol: 0.12 });
+        break;
+      default:
+    }
+  }
+
   // --- Sons de jokers ---
 
   // Activation d'un joker : jingle propre à chacun

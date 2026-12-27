@@ -221,7 +221,10 @@ function showStep(i, animate) {
   $('step-next').innerHTML = (i === n - 1 ? 'Terminer' : 'Suivant') + ' ' + icon('arrow-right');
 
   const before = i > 0 ? lesson.steps[i - 1].state : null;
-  if (ran) {
+  if (scene.live) {
+    scene.step(i, !ran ? 'wait' : animate ? 'play' : 'end');
+    if (!ran && !isTouch()) input.focus({ preventScroll: true });
+  } else if (ran) {
     renderViz(step.state, animate ? before : null);
     renderTerm(step.cmd, step.out);
   } else {
@@ -257,10 +260,26 @@ function completeStep(typed) {
   $('step-reveal').style.display = 'none';
   setFeedback('Bien joué, commande exécutée.', 'ok');
   $('step-next').disabled = false;
+  $('step-next').focus({ preventScroll: true });
+  if (scene.live) {
+    scene.step(stepIndex, 'play', normalizeCmd(typed));
+    revealScene();
+    return;
+  }
   const before = stepIndex > 0 ? lesson.steps[stepIndex - 1].state : null;
   renderViz(step.state, before);
   renderTerm(normalizeCmd(typed), step.out);
-  $('step-next').focus({ preventScroll: true });
+}
+
+// Petit écran : la scène est sous le texte, on l'amène à l'écran quand elle s'anime
+function revealScene() {
+  const r = $('viz').getBoundingClientRect();
+  if (r.top < 0 || r.top + Math.min(r.height, 420) > innerHeight) $('viz').scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+
+function goNext() {
+  playSound('playClick');
+  if (stepIndex === lesson.steps.length - 1) showEnd(); else showStep(stepIndex + 1, true);
 }
 
 async function openLesson(id) {
@@ -284,7 +303,12 @@ async function openLesson(id) {
   lesson = found;
   lessonModule = mod;
   stepRan = [];
-  scene = mod.scene === 'zones' ? createZonesScene($('viz'), mod.zones) : (mod.scene === 'docker' ? createDockerScene : createScene)($('viz'));
+  stopScene();
+  scene = mod.scene === 'zones' ? createZonesScene($('viz'), mod.zones)
+    : mod.scene === 'docker' ? createDockerScene($('viz'), lesson, { term: $('viz-term'), onNext: () => { goNext(); $('view-lesson').scrollIntoView({ block: 'start' }); } })
+      : createScene($('viz'));
+  $('viz-legend').style.display = scene.live ? 'none' : '';
+  $('lesson-steps-view').classList.toggle('has-live-scene', !!scene.live);
   $('view-list').style.display = 'none';
   $('view-lesson').style.display = '';
   $('lesson-title').textContent = lesson.title;
@@ -296,7 +320,14 @@ async function openLesson(id) {
   window.scrollTo(0, 0);
 }
 
+// Une scène vivante a une boucle d'animation : on l'arrête en quittant la leçon
+function stopScene() {
+  if (scene && scene.stop) scene.stop();
+  scene = null;
+}
+
 function closeLesson() {
+  stopScene();
   lesson = null;
   lessonModule = null;
   $('view-lesson').style.display = 'none';
@@ -423,10 +454,7 @@ async function init() {
   $('step-form').addEventListener('submit', submitCommand);
   $('step-reveal').addEventListener('click', () => { $('step-input').value = lesson.steps[stepIndex].cmd; $('step-input').focus(); setFeedback('Voici la commande : valide avec Entrée.', 'warn'); });
   $('step-prev').addEventListener('click', () => { playSound('playClick'); showStep(stepIndex - 1, false); });
-  $('step-next').addEventListener('click', () => {
-    playSound('playClick');
-    if (stepIndex === lesson.steps.length - 1) showEnd(); else showStep(stepIndex + 1, true);
-  });
+  $('step-next').addEventListener('click', goNext);
   $('quiz-next').addEventListener('click', () => {
     playSound('playClick');
     if (quizPos + 1 < lesson.quiz.length) { quizPos++; showQuestion(); } else finishLesson();
