@@ -213,7 +213,7 @@ const Scene3d = (() => {
     // Où regarder : un objet pendant le film, l'ensemble avant et après
     function aim(rect) {
       const c = film.at(T), narrow = rect.width < 520, end = T >= film.total && !playing;
-      const f = end && !narrow ? null : (end && film.home) || c.focus;
+      const f = end && !narrow && !film.close ? null : (end && film.home) || c.focus;
       if (!f) {
         const v = decor.view(film), w = v.max[0] - v.min[0], h = v.max[1] - v.min[1];
         return { x: (v.min[0] + v.max[0]) / 2, y: (v.min[1] + v.max[1]) / 2, span: Math.max(w, h * rect.width / rect.height) };
@@ -278,14 +278,14 @@ const Scene3d = (() => {
       const head = end && !playing && film.done ? film.done : [c.title, c.text];
       if (shownChapter !== head[0] + head[1]) {
         shownChapter = head[0] + head[1];
-        root.querySelector('.fs-say b').textContent = head[0];
+        root.querySelector('.fs-say b').innerHTML = esc(head[0]).replace(/`([^`]+)`/g, '<code>$1</code>');
         root.querySelector('.fs-say span').innerHTML = esc(head[1]).replace(/`([^`]+)`/g, '<code>$1</code>');
       }
       const label = playing ? 'Pause' : end ? 'Revoir' : 'Lecture';
       if (el('play').dataset.l !== label) { el('play').dataset.l = label; el('play').innerHTML = icon(playing ? 'pause' : end ? 'rotate-ccw' : 'play', 15) + ' ' + label; }
       el('knob').style.left = (film.total ? T / film.total * 100 : 0) + '%';
       if (document.activeElement !== seek || playing) seek.value = film.total ? T / film.total * 1000 : 0;
-      seek.setAttribute('aria-valuetext', c.title);
+      seek.setAttribute('aria-valuetext', c.title.replace(/`/g, ''));
       [...el('segs').children].forEach((s, i) => { const k = film.chapters[i]; s.firstChild.style.transform = `scaleX(${clamp((T - k.s) / k.d).toFixed(3)})`; });
       el('tries').classList.toggle('is-ready', end);
       if (term) {

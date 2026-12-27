@@ -1,6 +1,6 @@
 // ==========================================================================
 // DEVARENA - SCÈNE DES COURS : ZONES GÉNÉRIQUES
-// Pour les modules sans scène vivante (Linux, Terraform, Ansible, Réseau, Cisco, AWS, Supabase).
+// Pour les modules sans scène vivante (Terraform, Ansible, Réseau, Cisco, AWS, Supabase).
 // Le module déclare ses zones : "zones": [{ "id": "fs", "title": "Fichiers", "hint": "…", "wide": true }].
 // Chaque étape décrit l'état complet : { "zones": { "fs": ["a.txt", { "k": "b", "t": "b : 3 Ko" }] } }.
 // Un élément = texte (clé = texte) ou { k, t } (clé stable, texte qui peut changer).

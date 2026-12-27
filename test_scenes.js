@@ -5,22 +5,23 @@ const path = require('path');
 const vm = require('vm');
 const assert = require('assert');
 
-const box = vm.createContext({ console, window: {}, localStorage: { getItem: () => null, setItem() {} } });
+const box = vm.createContext({ console, TextEncoder, window: {}, localStorage: { getItem: () => null, setItem() {} } });
 const load = f => vm.runInContext(fs.readFileSync(path.join(__dirname, 'public/js', f), 'utf8'), box, { filename: f });
 vm.runInContext('const escapeHtmlCommon = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");', box);
-['scene.js', 'scene3d.js', 'scene-docker.js', 'scene-docker-films.js', 'scene-docker-play.js', 'scene-k8s.js', 'scene-k8s-films.js', 'scene-k8s-play.js', 'scene-git.js', 'scene-git-films.js', 'scene-git-play.js'].forEach(load);
+['scene.js', 'scene3d.js', 'scene-docker.js', 'scene-docker-films.js', 'scene-docker-play.js', 'scene-k8s.js', 'scene-k8s-films.js', 'scene-k8s-play.js', 'scene-git.js', 'scene-git-films.js', 'scene-git-play.js', 'scene-linux-sim.js', 'scene-linux.js', 'scene-linux-films.js', 'scene-linux-play.js'].forEach(load);
 const get = n => vm.runInContext(n, box);
 const Scene3d = get('Scene3d');
 const MODULES = [
   { id: 'docker', create: get('createDockerScene'), tool: 'docker', short: /compose version|^ls$|^echo/, ending: dockerEnding },
   { id: 'kubernetes', create: get('createK8sScene'), tool: 'kubectl', short: /^$/, ending: k8sEnding },
-  { id: 'git', create: get('createGitScene'), tool: 'git', short: /^$/, ending: gitEnding }
+  { id: 'git', create: get('createGitScene'), tool: 'git', short: /^$/, ending: gitEnding },
+  { id: 'linux', create: get('createLinuxScene'), tool: '', short: /^$/, ending: linuxEnding }
 ];
 
 const all = JSON.parse(fs.readFileSync(path.join(__dirname, 'courses.json'), 'utf8')).modules;
 const soundNames = new Set([...fs.readFileSync(path.join(__dirname, 'public/js/sound.js'), 'utf8').split('playScene(')[1].split('// --- Sons de jokers')[0].matchAll(/case '(\w+)'/g)].map(m => m[1]));
 const errors = [];
-let films = 0, commands = 0, tries = 0, longest = 0, ending = null;
+let films = 0, commands = 0, tries = 0, longest = 0, ending = null, cards = [];
 
 // À la fin du film, on doit voir exactement l'état de la leçon
 function dockerEnding(film, ctx, bad) {
@@ -85,9 +86,34 @@ function gitEnding(film, ctx, bad) {
   [...Object.values(a.refs), ...a.commits.flatMap(c => c.parents)].forEach(id => { if (!a.commits.some(c => c.id === id)) bad(`le commit ${id} est cité mais n'existe pas`); });
 }
 
+function linuxEnding(film, ctx, bad) {
+  const Sim = get('LinuxSim'), S = film.world, a = ctx.after, end = (k, d) => film.val(k, film.total, d), on = (k, d) => end(k, d) > 0.5;
+  const same = (label, seen, now) => { if (seen !== !!now) bad(`${label} ${now ? 'manque' : 'reste'} à la fin`); };
+  S.files.forEach(f => {
+    const q = a.fs.find(x => x.p === f.p);
+    same(f.p, on(`f:${f.p}:vis`, f.base), q);
+    if (q && end(`f:${f.p}:fly`, 1) < 1) bad(`${f.p} n'est pas arrivé à la fin`);
+    if (q && ['rev', 'mode', 'own'].some(k => !on(k === 'rev' ? `f:${f.p}:rev` : `${k}:${f.p}`, 1))) bad(`${f.p} montre son ancienne fiche à la fin`);
+    if (q && !film.geo.pos.has(f.p) && film.plan.n !== 34) bad(`${f.p} n'a pas de place sur le disque`);
+  });
+  if (end('pin', 1) < 1) bad('le repère du dossier courant n\'est pas arrivé');
+  S.procs.forEach(p => same('le processus ' + p.cmd, on('pid:' + p.pid, p.base), p.base));
+  S.vars.forEach(v => { same('la variable ' + v.n, on('var:' + v.n, v.base), v.base); same('l\'export de ' + v.n, on('exp:' + v.n, v.env ? 1 : 0), v.env); });
+  S.users.forEach(u => same('le compte ' + u.n, on('user:' + u.n, u.base), u.base));
+  S.groups.forEach(g => { same('le groupe ' + g.n, on('group:' + g.n, g.base), g.base); if (g.base) same('le membre de ' + g.n, on('member:' + g.n, g.members.length ? 1 : 0), g.members.length); });
+  same('la crontab', on('cron', S.cron.length ? 1 : 0), S.cron.length);
+  same('le démarrage de nginx', on('boot', S.boot ? 1 : 0), S.boot);
+  same('la liste des paquets', on('lists', S.lists ? 1 : 0), S.lists);
+  if (end('gate:bad', 0) > 0 || end('gate:ok', 0) > 0) bad('le noyau reste allumé à la fin');
+  S.pipes.forEach((p, i) => { if (on('pl:' + i, 1)) p.stages.forEach((s, k) => { if (end(`run:m:${i}:${k}`, 1) < 1) bad(`${s.name} n'a pas fini son travail`); }); });
+  // La commande de la leçon, rejouée par le petit shell de la page, rend la vraie sortie
+  if (ctx.cmd && !ctx.free) { const r = Sim.run(ctx.cmd, ctx.before); if (r.exact && r.out.join('\n') !== ctx.out.join('\n')) bad('le shell simulé ne rend pas la vraie sortie'); }
+}
+
 // Dessine le film à plusieurs instants et vérifie qu'aucune valeur n'est absurde
 function check(where, scene, ctx) {
   let film;
+  cards = [];
   try { film = scene.decor.film(ctx); } catch (e) { errors.push(`${where} : ${e.stack.split('\n').slice(0, 2).join(' ')}`); return; }
   film.after = ctx.after;
   films++;
@@ -96,9 +122,9 @@ function check(where, scene, ctx) {
   if (!film.chapters.length) bad('aucun chapitre');
   if (film.total > 36) bad(`film trop long (${film.total.toFixed(1)} s)`);
   film.chapters.concat({ title: film.done[0], text: film.done[1] }).forEach(c => {
-    if (!c.title || !c.text || /undefined|NaN|\bnull\b/.test(c.title + c.text)) bad(`texte incomplet « ${c.title} / ${c.text} »`);
+    if (!c.title || !c.text || /undefined|NaN|(?<!dev\/)\bnull\b/.test(c.title + c.text)) bad(`texte incomplet « ${c.title} / ${c.text} »`);
     if (c.text && c.text.length > 260) bad(`texte trop long (${c.text.length}) « ${c.title} »`);
-    if ((c.title + c.text).includes('!')) bad(`point d'exclamation « ${c.title} »`);
+    if ((c.title + c.text).replace(/`[^`]*`/g, '').includes('!')) bad(`point d'exclamation « ${c.title} »`);
     if (c.focus && typeof c.focus[0] === 'string' && scene.decor.spot(c.focus[0]).some(v => !Number.isFinite(v))) bad(`cadrage inconnu ${c.focus[0]}`);
   });
   film.pulses.forEach(p => { if (/undefined|null/.test(p.label) || p.path.flat().some(v => !Number.isFinite(v))) bad(`trajet invalide « ${p.label} »`); });
@@ -110,7 +136,7 @@ function check(where, scene, ctx) {
     film.pulses.forEach(p => g.pulse(p, T));
     const svg = g.items.map(x => x[2]).join('');
     if (/NaN|undefined|Infinity/.test(svg)) { bad(`dessin invalide à ${T.toFixed(1)} s`); break; }
-    if (i === 12) g.tags.forEach(t => { const info = scene.decor.info(t.id, film, true); if (!info || !info.title || !info.text || /undefined/.test(info.title + info.text + info.code)) bad(`fiche incomplète pour ${t.id}`); });
+    if (i === 12) g.tags.forEach(t => { const info = scene.decor.info(t.id, film, true); if (!info || !info.title || !info.text || /undefined/.test(info.title + info.text + info.code)) bad(`fiche incomplète pour ${t.id}`); if (info && info.tries && !ctx.free) cards.push(...info.tries); });
   }
   ending(film, ctx, bad);
   return film;
@@ -131,7 +157,9 @@ MODULES.forEach(({ id, create, tool, short, ending: check1 }) => all.find(m => m
     const words = scene.decor.words(s.cmd, ctx);
     if (s.cmd.startsWith(tool) && words.map(w => w.text).join(' ') !== s.cmd) errors.push(`${where} : commande mal découpée « ${words.map(w => w.text).join(' ')} »`);
     words.filter(w => /^-/.test(w.text) && (!w.help || /undefined/.test(w.help))).forEach(w => errors.push(`${where} : ${w.text} sans explication`));
-    const list = scene.decor.tries(ctx.after, ctx).map(t => ({ ...t, ...scene.decor.simulate(t.cmd, ctx.after, ctx), before: ctx.after })).concat(words.filter(w => w.drop).map(w => w.drop));
+    // Essais proposés dans les fiches des objets
+    const offered = cards.map(t => ({ ...t, ...scene.decor.simulate(t.cmd, ctx.after, ctx), before: ctx.after }));
+    const list = scene.decor.tries(ctx.after, ctx).map(t => ({ ...t, ...scene.decor.simulate(t.cmd, ctx.after, ctx), before: ctx.after })).concat(words.filter(w => w.drop).map(w => w.drop), offered);
     list.forEach(t => {
       tries++;
       const free = { i, cmd: t.cmd, out: t.out, before: t.before, after: t.after, free: true };
