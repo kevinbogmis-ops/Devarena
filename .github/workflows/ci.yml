@@ -1,6 +1,6 @@
 # ==========================================================================
 # DEVARENA - INTÉGRATION CONTINUE
-# À chaque push et pull request sur main : les 9 suites de tests, l'audit de
+# À chaque push et pull request sur main : toutes les suites de tests, l'audit de
 # sécurité des dépendances et le build de l'image Docker (avec /health).
 # Chaque lundi, le même contrôle tourne seul pour repérer les nouvelles
 # failles publiées dans les dépendances (sans créer aucun commit).

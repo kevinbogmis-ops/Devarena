@@ -102,16 +102,18 @@ $$\text{Points} = \max\left(150,\ 1000 \times \left(1 - \frac{\text{Temps de ré
 - **Parties sur mesure** : filtres multi-sélection par catégorie et niveau, de 5 à 50 questions (mode Marathon).
 - **Jokers & jauge d'énergie** : voir [Les jokers](#-les-jokers).
 - **Classements** : Top 5 envoyé aux joueurs après chaque question, podium animé, **Hall of Fame** all-time (PostgreSQL).
-- **Apprendre de ses erreurs** : chaque question a une explication, affichée à tous après la manche. En fin de partie, chaque joueur reçoit la liste de ses questions ratées avec la bonne réponse et l'explication.
+- **Apprendre de ses erreurs** : chaque question a une explication, affichée à tous après la manche. En fin de partie, chaque joueur reçoit la liste de ses questions ratées avec la bonne réponse, l'explication et un lien vers **la leçon qui traite le sujet**.
 - **Reconnexion** : un joueur qui perd le réseau revient avec son score et sa série (depuis le même appareil : un jeton secret protège sa place, son pseudo seul ne suffit pas) ; si l'écran Host se ferme, la partie continue 45 s le temps qu'il revienne.
 - **Partie protégée** : seul l'écran Host (authentifié par un jeton secret, pas par le PIN que tout le monde connaît) peut lancer, enchaîner ou arrêter la partie ; les messages mal formés sont ignorés sans faire tomber le serveur, et le nombre de salles, de joueurs et de messages par seconde est plafonné.
 - **Contrôle du Host** : arrêt de partie à tout moment, retour au lobby avec les mêmes joueurs pour relancer.
-- **Éditeur de questions** : interface d'administration protégée par token (voir plus bas).
+- **Éditeur** : questions, labs et cours modifiables depuis une interface protégée par token (voir plus bas).
+- **Supervision** : métriques Prometheus, alertes et tableau de bord Grafana prêts à l'emploi (voir [Supervision](#-supervision-prometheus-et-grafana)).
+- **Accessible** : contrastes de 4,5:1, jeu utilisable au clavier, annonces pour lecteur d'écran.
 - **Manches « tape la commande » en partie** : l'hôte mélange des missions aux questions ; chaque joueur tape la commande sur son téléphone, plus vite = plus de points (voir [Manches commande](#️-manches-commande-en-partie)).
 - **Mode révision** : quiz solo sur les 242 questions, sans hôte ni chrono, en **répétition espacée** : une question réussie revient après 1, 3, 7 puis 21 jours, une question ratée repart de zéro, y compris celles ratées en partie multijoueur (voir [Mode révision](#-mode-révision-quiz-solo)).
-- **Labs commandes** : entraînement solo dans un terminal simulé, directement dans le navigateur et sur mobile : une mission, tu tapes la commande (voir [Labs commandes](#️-labs-commandes-dans-le-navigateur)).
+- **Labs commandes** : entraînement solo dans un terminal simulé, directement dans le navigateur et sur mobile : une mission, tu tapes la commande. Un lab réussi revient selon la même répétition espacée (voir [Labs commandes](#️-labs-commandes-dans-le-navigateur)).
 - **Labs pratiques** : terminal Docker reproductible avec DSOXLab pour pratiquer Terraform, Docker, Linux… sur de vrais systèmes (voir [Labs pratiques](#-labs-pratiques-dsoxlab)).
-- **Cours illustrés** : 11 modules de 26 à 34 leçons courtes (336 au total : Git, Docker, Linux, Terraform, Ansible, Kubernetes, Réseau, Cisco, AWS, Supabase, Monitoring ; 5 min max par leçon) avec, à côté des commandes à taper, une scène qui montre ce qui se passe vraiment (dossier/index/dépôt pour Git, conteneurs pour Docker, fichiers/état/ressources pour les autres), quiz de fin et lien vers les labs. Les sorties affichées sont de **vraies sorties** rejouées dans des bacs à sable jetables (générateur `tools/`), sauf le module Cisco (aucun équipement : sorties d'exemple), les appels API/Auth/Storage/CLI de Supabase (exemples) et AWS (émulateur moto : compte et identifiants fictifs) ; chaque module le dit dans son introduction. Cours originaux ; pour aller plus loin : [stephane-robert.info](https://www.stephane-robert.info/docs/).
+- **Cours illustrés** : 11 modules de 26 à 37 leçons courtes (365 au total : Git, Docker, Linux, Terraform, Ansible, Kubernetes, Réseau, Cisco, AWS, Supabase, Monitoring ; 5 min max par leçon) avec, à côté des commandes à taper, une scène qui montre ce qui se passe vraiment (dossier/index/dépôt pour Git, conteneurs pour Docker, fichiers/état/ressources pour les autres), quiz de fin et lien vers les labs. Les sorties affichées sont de **vraies sorties** rejouées dans des bacs à sable jetables (générateur `tools/`), sauf le module Cisco (aucun équipement : sorties d'exemple, calées sur de vrais relevés IOS publics quand il en existe), les appels API/Auth/Storage/CLI de Supabase (exemples) et AWS (émulateur moto : compte et identifiants fictifs) ; chaque module le dit dans son introduction. Cours originaux ; pour aller plus loin : [stephane-robert.info](https://www.stephane-robert.info/docs/).
 - **Design « ink »** : thème sombre bleuté, un seul accent, police `Geist` (interface) et `Geist Mono` (code), icônes Lucide en ligne, tout en touches de clavier mécanique (PIN, joueurs, réponses, podium). Le grand écran montre qui a répondu, la répartition des votes et qui monte au classement ; bouton « Animations » pour couper les mouvements.
 - **Son 100 % généré** : bruitages 8-bit et musique de fond chiptune synthétisés par la Web Audio API, **aucun fichier audio**.
 - **Prêt pour Docker** : image Alpine multi-stage, utilisateur non-root, `HEALTHCHECK`, arrêt propre ; Docker Compose avec PostgreSQL et tunnel Cloudflare pour jouer à distance en HTTPS.
@@ -125,13 +127,18 @@ devarena/
 ├── server.js                  # Point d'entrée : Express, en-têtes de sécurité, Socket.io
 ├── game.js                    # Moteur temps réel : salles, manches, scores, jokers
 ├── store.js                   # Données partagées (questions, labs, état de la base)
-├── routes-learning.js         # API des labs commandes et du mode révision
+├── courses.js                 # Lecture des cours, catalogue, lien question ou lab → leçon
+├── metrics.js                 # Métriques Prometheus (port interne séparé)
+├── routes-learning.js         # API des cours, des labs commandes et du mode révision
 ├── routes-admin.js            # API de l'éditeur admin
 ├── db.js                      # Module PostgreSQL (schéma, seed, parties, top scores)
 ├── questions.json             # Banque de 242 questions (source de vérité)
-├── commands.json              # 356 labs « tape la commande » (mission, variantes, indice, explication)
+├── commands.json              # 393 labs « tape la commande » (mission, variantes, indice, explication)
+├── courses.json               # 365 leçons illustrées (source de vérité)
 ├── command-labs.js            # Vérification des commandes côté serveur
-├── docker-compose.yml         # App + PostgreSQL + profils Cloudflare Tunnel et labs
+├── curriculum/, tools/        # Programmes de cours et générateurs de leçons (développement)
+├── monitoring/                # Prometheus, alertes et tableau de bord Grafana
+├── docker-compose.yml         # App + PostgreSQL + profils tunnel, supervision et labs
 ├── Dockerfile                 # Image Alpine multi-stage, non-root, HEALTHCHECK
 ├── package.json               # Dépendances (express, socket.io, pg, cors, compression)
 ├── test_*.js                  # Suites de tests (validation, e2e, reconnexion, jokers...)
@@ -141,7 +148,8 @@ devarena/
     ├── index.html             # Accueil (Host / Player, Hall of Fame)
     ├── host.html              # Écran Maître du jeu (PIN, QR code, filtres, podium)
     ├── player.html            # Écran joueur mobile-first (4 touches, jokers)
-    ├── admin.html             # Éditeur de questions
+    ├── admin.html             # Éditeur (questions, labs, cours)
+    ├── cours.html             # Cours : leçons, scène pas à pas, quiz
     ├── labs.html              # Labs commandes (terminal d'entraînement solo)
     ├── revision.html          # Mode révision (quiz solo, progression locale)
     ├── progression.html       # Bilan, sauvegarde et import de la progression
@@ -150,7 +158,8 @@ devarena/
         ├── client.js          # Utilitaires partagés
         ├── host.js            # Contrôleur de l'écran Host
         ├── player.js          # Contrôleur de l'écran joueur
-        ├── admin.js           # Contrôleur de l'éditeur
+        ├── admin.js           # Contrôleur de l'éditeur (admin-courses.js : onglet Cours)
+        ├── cours.js           # Contrôleur des cours (scene*.js : les scènes animées)
         ├── labs.js            # Contrôleur des labs commandes
         ├── revision.js        # Contrôleur du mode révision
         ├── backup.js          # Export, contrôle et fusion de la progression (progression.js : la page)
@@ -183,11 +192,11 @@ Sans base PostgreSQL, le serveur fonctionne en **mode fichier** (pas de Hall of 
 
 ### 3. Tests
 ```bash
-npm test            # les 13 suites
+npm test            # les 14 suites
 npm run lint        # ESLint
 npm run test:coverage   # avec mesure de couverture
 ```
-13 suites : validation des questions, des labs et du HTML, cycle de jeu complet, reconnexion joueur, jokers, nouveaux jokers (revert, virus, MITM), reconnexion hôte, durcissement, éditeur, labs commandes, récapitulatif de fin de partie, mode révision, sécurité du temps réel, manches commande.
+14 suites : validation des questions, des labs et du HTML, cycle de jeu complet, reconnexion joueur, jokers, nouveaux jokers (revert, virus, MITM), reconnexion hôte, durcissement, éditeur, labs commandes, récapitulatif de fin de partie, mode révision, sécurité du temps réel, manches commande, métriques.
 
 Les mêmes tests tournent automatiquement sur GitHub Actions à chaque push (avec l'audit de sécurité des dépendances et le build de l'image Docker), ainsi que chaque lundi pour repérer les nouvelles failles publiées.
 
@@ -243,6 +252,8 @@ DEVARENA_PORT=8088 docker compose up -d
 | `ADMIN_FAIL_WINDOW_MS` | `900000` (15 min) | Fenêtre de comptage des échecs (et durée du blocage) |
 | `QUESTIONS_FILE` | `questions.json` | Chemin du fichier de questions (surchargé par les tests pour travailler sur une copie) |
 | `COMMANDS_FILE` | `commands.json` | Chemin du fichier des labs commandes (idem) |
+| `COURSES_FILE` | `courses.json` | Chemin du fichier des cours (idem) |
+| `METRICS_PORT` | *(vide)* | Port des métriques Prometheus. Vide = aucun port ouvert. `9464` dans Docker Compose, non publié |
 | `ROOM_GAMEOVER_TTL_MS` | `1800000` (30 min) | Délai avant suppression d'une salle terminée |
 | `ROOM_IDLE_TTL_MS` | `7200000` (2 h) | Délai avant suppression d'une salle inactive |
 | `ROOM_SWEEP_INTERVAL_MS` | `300000` (5 min) | Fréquence de nettoyage des salles abandonnées |
@@ -250,21 +261,25 @@ DEVARENA_PORT=8088 docker compose up -d
 | `MAX_PLAYERS_PER_ROOM` | `50` | Nombre maximum de joueurs par salle |
 | `SOCKET_MAX_EVENTS_PER_SEC` | `20` | Messages temps réel acceptés par seconde et par connexion (au-delà, ignorés) |
 
-### 📝 Éditeur de questions et de labs (admin)
+### 📝 Éditeur de questions, de labs et de cours (admin)
 
-Une interface d'administration permet de gérer la banque de questions **et les labs commandes** sans toucher au JSON à la main (deux onglets) :
+Une interface d'administration permet de gérer la banque de questions, **les labs commandes et les cours** sans toucher au JSON à la main (trois onglets) :
 
 - **Accès** : `http://localhost:3300/admin.html` (bouton « ⚙️ Éditeur » dans l'en-tête de l'accueil).
 - **Protection** : token obligatoire, défini via `ADMIN_TOKEN` (fichier `.env` à la racine pour docker compose, non versionné). Sans token configuré, l'éditeur est désactivé.
 - **Anti-force brute** : après 10 tokens invalides en 15 minutes, un visiteur est bloqué jusqu'à la fin de la fenêtre (même avec le bon token), et au-delà de 50 échecs au total l'éditeur se ferme pour tout le monde. Derrière le tunnel Cloudflare, chaque visiteur est identifié par sa vraie adresse (`CF-Connecting-IP`). Le token est comparé en temps constant.
-- **Fonctionnalités** : liste avec recherche + filtres catégorie/niveau, ajout, modification, suppression (double confirmation). Le `timeLimit` est déduit automatiquement du niveau (Débutant 20s / Intermédiaire 25s / Avancé 30s / Expert 35s).
+- **Fonctionnalités** : liste avec recherche + filtres catégorie/niveau, ajout, modification, suppression (double confirmation). Le `timeLimit` est déduit automatiquement du niveau (Débutant 20s / Intermédiaire 25s / Avancé 30s / Expert 35s). Un **aperçu** montre la question telle que les joueurs la verront, et un champ choisit la leçon proposée en cas d'erreur.
+- **Import et export** : l'export télécharge en JSON les questions affichées ; l'import montre d'abord ce qu'il va faire, met à jour les questions dont l'`id` existe, ajoute les autres et ne supprime rien. Une seule question invalide et rien n'est importé.
+- **Cours** : titre, objectif, étapes (texte, commande, écritures acceptées, sortie, scène), points à retenir, quiz et labs liés d'une leçon existante. Créer ou supprimer une leçon passe par les générateurs de `tools/`, et relancer un générateur remplace les retouches faites ici.
 - **Persistance** : `questions.json` reste la **source de vérité** : chaque écriture réécrit le fichier (monté en volume dans le conteneur, donc versionnable dans git) puis resynchronise PostgreSQL. Les modifications sont immédiatement visibles par le moteur de jeu.
 - **Labs** : mission, contexte, solution, variantes acceptées et motifs (un par ligne), option « ignorer la casse », indice, explication. Un **banc d'essai** teste une commande sur le brouillon avant d'enregistrer. Les labs sont écrits dans `commands.json` (monté en volume lui aussi) et jouables aussitôt.
-- **API** : `GET/POST /api/admin/questions`, `PUT/DELETE /api/admin/questions/:id`, `GET/POST /api/admin/labs`, `PUT/DELETE /api/admin/labs/:id`, `POST /api/admin/labs/try` (header `x-admin-token`).
+- **API** : `GET/POST /api/admin/questions`, `PUT/DELETE /api/admin/questions/:id`, `GET/POST /api/admin/labs`, `PUT/DELETE /api/admin/labs/:id`, `POST /api/admin/labs/try`, `POST /api/admin/questions/import`, `PUT /api/admin/lessons/:id` (header `x-admin-token`).
 
-Test de persistance de bout en bout (nécessite la stack compose démarrée) :
+Test de persistance de bout en bout. Il enregistre une partie fictive : donne-lui une base jetable, jamais la vraie.
 ```bash
-npm run test:db
+docker run -d --rm --name devarena-pgtest -e POSTGRES_PASSWORD=test -p 55432:5432 postgres:16-alpine
+DATABASE_URL=postgresql://postgres:test@localhost:55432/postgres npm run test:db
+docker rm -f devarena-pgtest
 ```
 
 ### Build Docker seul (sans base)
@@ -308,6 +323,20 @@ docker compose --profile tunnel down     # ou --profile tunnel-named
 
 ---
 
+## 📈 Supervision (Prometheus et Grafana)
+
+```bash
+docker compose --profile monitoring up -d
+```
+
+- **Grafana** : `http://localhost:3301`, tableau de bord « DevArena » en lecture seule, sans compte (joueurs, réponses, jokers, requêtes HTTP, mémoire).
+- **Prometheus** : `http://localhost:9090`, avec 6 alertes (application injoignable, base absente, erreurs, ralentissement, tentatives sur l'éditeur). Elles s'affichent dans l'onglet Alerts ; aucune notification n'est envoyée.
+- **Rien n'est exposé** : les deux pages ne répondent que sur cette machine, et l'application sert ses métriques sur un port interne que le tunnel ne relaie pas. Elles ne contiennent ni pseudo ni PIN.
+
+Ports modifiables avec `GRAFANA_PORT` et `PROMETHEUS_PORT`. Pour arrêter : `docker compose --profile monitoring stop prometheus grafana`.
+
+---
+
 ## 📚 Mode révision (quiz solo)
 
 Pour réviser seul les 242 questions, à son rythme : **`http://localhost:3300/revision.html`** (bouton « 📚 Révision » dans l'en-tête de l'accueil). Pas d'hôte, pas de chrono, et ça marche sur téléphone.
@@ -334,7 +363,7 @@ Chaque lab donne une **mission** (« Liste les pods de tous les namespaces ») e
 - **Filtres** par catégorie et niveau, mode « seulement les labs pas encore réussis », **progression** gardée dans le navigateur (sans compte).
 - **Anti-triche** : comme pour le quiz, les solutions ne sont jamais envoyées au navigateur ; chaque commande est vérifiée par le serveur.
 
-356 labs sur les 11 catégories, du niveau Débutant à Expert : Docker (27), Kubernetes (36), Git (28), Linux (35), Terraform (34), Ansible (30), Réseau (34), Cisco (36), AWS (33), Supabase (35), Monitoring (28). Chaque leçon de cours (336) a au moins un lab rattaché.
+393 labs sur les 11 catégories, du niveau Débutant à Expert : Docker (32), Kubernetes (36), Git (43), Linux (39), Terraform (34), Ansible (31), Réseau (36), Cisco (42), AWS (36), Supabase (36), Monitoring (28). Chaque leçon de cours (365) a au moins un lab rattaché.
 
 **Ajouter un lab** : depuis l'onglet « Labs commandes » de l'éditeur admin (avec banc d'essai), ou directement dans [`commands.json`](commands.json) avec `mission`, `solution`, `hint`, `explanation` et, si besoin, `accepted` (autres écritures exactes), `patterns` (expressions régulières ancrées, pour les options dans le désordre) et `ignoreCase` (CLI insensibles à la casse comme Cisco IOS). `npm test` vérifie le format et que la solution est bien acceptée.
 
@@ -391,7 +420,7 @@ Ce profil ajoute un moteur `docker:dind` **privilégié**, nécessaire pour cons
 
 DevArena évolue au fil des parties. Quelques idées dans la liste :
 
-- Éditeur : prévisualisation des questions, import/export
+- Éditeur : créer une leçon complète depuis la page
 - Toujours plus de questions et de catégories
 
 Idées de questions, de jokers ou retours de partie : les **issues** et **pull requests** sont les bienvenues !
