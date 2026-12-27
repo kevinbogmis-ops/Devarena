@@ -1,0 +1,41 @@
+# Alertes visibles dans Prometheus (onglet Alerts). Aucune notification : ajouter Alertmanager pour en envoyer.
+groups:
+  - name: devarena
+    rules:
+      - alert: DevArenaInjoignable
+        expr: up{job="devarena"} == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "L'application ne répond plus"
+          action: "docker compose ps, puis docker compose logs app"
+      - alert: BaseIndisponible
+        expr: devarena_database_up == 0
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "PostgreSQL est injoignable : les scores ne sont plus enregistrés"
+          action: "docker compose logs db"
+      - alert: ErreursServeur
+        expr: sum(rate(devarena_http_request_duration_seconds_count{code=~"5.."}[5m])) > 0.05
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "Des requêtes HTTP finissent en erreur 5xx"
+      - alert: ErreursTempsReel
+        # « unless … offset » : une série qui vient d'apparaître (première erreur) compte aussi
+        expr: increase(devarena_socket_errors_total[10m]) > 0 or (devarena_socket_errors_total unless devarena_socket_errors_total offset 10m)
+        labels: { severity: warning }
+        annotations:
+          summary: "Erreur dans l'événement {{ $labels.event }}"
+      - alert: ServeurRalenti
+        expr: devarena_event_loop_delay_p99_seconds > 0.2
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "Node prend du retard : les manches peuvent saccader"
+      - alert: TentativesAdmin
+        expr: increase(devarena_admin_login_failures_total[15m]) > 10
+        labels: { severity: warning }
+        annotations:
+          summary: "Plus de 10 tokens admin refusés en 15 minutes"

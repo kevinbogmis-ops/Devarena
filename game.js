@@ -3,6 +3,7 @@
 const crypto = require('crypto');
 const db = require('./db');
 const store = require('./store');
+const metrics = require('./metrics');
 const commandLabs = require('./command-labs');
 const { lessonFor } = require('./courses');
 
@@ -84,6 +85,10 @@ const COMMAND_POINTS_FLOOR = 150;
 // Enregistre la réponse définitive d'un joueur (quiz ou commande) : points, série,
 // énergie ⚡, jokers consommés, compteur de l'hôte, et clôture anticipée si tous ont fini.
 function registerAnswer(pin, room, player, { answerIndex, isCorrect, timeTakenMs, penalty = 0 }) {
+  metrics.inc('devarena_answers_total', {
+    round: room.questions[room.currentQuestionIndex].type === 'command' ? 'command' : 'quiz',
+    result: isCorrect ? 'correct' : 'wrong'
+  });
   let points;
 
   if (isCorrect) {
@@ -295,6 +300,7 @@ const JOKERS = {
     desc: 'Intercepte le joueur au-dessus de toi : si sa réponse est juste, tu gagnes 25% de ses points (il ne perd rien).'
   }
 };
+Object.keys(JOKERS).forEach(joker => metrics.declare('devarena_jokers_total', { joker }));
 
 const VIRUS_POINTS_LOSS = 0.30;
 const MITM_POINTS_SHARE = 0.25;
@@ -457,6 +463,7 @@ function onConnection(socket) {
     }
     eventCount++;
     if (eventCount > SOCKET_MAX_EVENTS_PER_SEC) {
+      metrics.inc('devarena_socket_dropped_total');
       if (!floodLogged) {
         floodLogged = true;
         console.warn(`[Socket] ${socket.id} dépasse ${SOCKET_MAX_EVENTS_PER_SEC} messages/s : messages ignorés.`);
@@ -475,6 +482,7 @@ function onConnection(socket) {
       try {
         handler(data);
       } catch (err) {
+        metrics.inc('devarena_socket_errors_total', { event });
         console.error(`[Socket] Erreur dans ${event} (${socket.id}) :`, err);
       }
     });
@@ -789,6 +797,7 @@ function onConnection(socket) {
     room.questions = shuffle ? shuffleArray([...quizPart, ...commandPart]) : [...quizPart, ...commandPart];
     room.currentQuestionIndex = -1;
     room.state = 'STARTING';
+    metrics.inc('devarena_games_total', { stage: 'started' });
     Object.values(room.players).forEach(p => { p.mistakes = []; });
 
     const filterInfo = [
@@ -845,6 +854,7 @@ function onConnection(socket) {
       p.mistakes = [];
     });
 
+    metrics.inc('devarena_games_total', { stage: 'aborted' });
     console.log(`[Room ${cleanPin}] Partie arrêtée par l'hôte — retour au lobby (${Object.keys(room.players).length} joueur(s) conservé(s)).`);
 
     io.to(`room:${cleanPin}`).emit('game:aborted', {
@@ -1065,6 +1075,7 @@ function onConnection(socket) {
 
     console.log(`[Room ${pin}] ⚔️ ${player.nickname} utilise ${joker.name}${targetNickname ? ` sur ${targetNickname}` : ''} (reste ${player.energy} ⚡).`);
 
+    metrics.inc('devarena_jokers_total', { joker: jokerId });
     socket.emit('joker:use_ack', {
       jokerId,
       energy: player.energy,
@@ -1282,6 +1293,7 @@ function finishGame(pin) {
   if (!room) return;
 
   room.state = 'GAME_OVER';
+  metrics.inc('devarena_games_total', { stage: 'finished' });
 
   const payload = buildGameOverPayload(room);
   const finalRanking = payload.finalRanking;

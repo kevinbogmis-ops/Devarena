@@ -1,11 +1,21 @@
 // Test de persistance PostgreSQL : simule une partie complète contre le serveur
-// conteneurisé, puis vérifie que le résultat est bien enregistré via /api/scores/top.
+// DevArena, puis vérifie que le résultat est bien enregistré via /api/scores/top.
+// La partie jouée RESTE dans la base : ce test exige donc une base jetable, par exemple
+//   docker run -d --rm --name devarena-pgtest -e POSTGRES_PASSWORD=test -p 55432:5432 postgres:16-alpine
+//   DATABASE_URL=postgresql://postgres:test@localhost:55432/postgres npm run test:db
+if (!process.env.DATABASE_URL) {
+  console.error('DATABASE_URL manquante : ce test écrit une partie fictive, donne-lui une base jetable (voir le début du fichier).');
+  process.exit(1);
+}
+process.env.PORT = 3095;
+require('./server');
 const { io: Client } = require('socket.io-client');
 
-const SERVER_URL = process.env.TEST_URL || 'http://localhost:3300';
+const SERVER_URL = 'http://localhost:3095';
 
 async function run() {
-  console.log(`=== Test persistance PostgreSQL (${SERVER_URL}) ===\n`);
+  console.log('=== Test persistance PostgreSQL ===\n');
+  await new Promise(r => setTimeout(r, 4000)); // connexion à la base et chargement des questions
 
   const health = await fetch(`${SERVER_URL}/health`).then(r => r.json());
   if (health.database !== 'connected') {
@@ -59,6 +69,7 @@ async function run() {
   host.disconnect();
   player.disconnect();
   console.log('\n✅ PERSISTANCE POSTGRESQL VALIDÉE !');
+  process.exit(0); // le serveur tourne dans ce processus
   // Pas de process.exit(0) : on laisse la boucle d'événements se vider naturellement
   // (process.exit avec des sockets en fermeture déclenche une assertion libuv sous Windows)
 }

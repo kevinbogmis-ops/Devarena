@@ -12,6 +12,7 @@ const path = require('path');
 const db = require('./db');
 const store = require('./store');
 const game = require('./game');
+const metrics = require('./metrics');
 
 const app = express();
 const server = http.createServer(app);
@@ -38,6 +39,7 @@ game.attach(io);
 
 // Middlewares
 app.disable('x-powered-by');
+app.use(metrics.httpMetrics);
 
 // En-têtes de sécurité. Tous les scripts de l'app sont des fichiers de ce serveur
 // (aucun script inline) : 'self' suffit. Les styles inline sont utilisés dans les
@@ -121,6 +123,8 @@ server.listen(PORT, () => {
   console.log(`📱 Mode Player: http://localhost:${PORT}/player.html`);
   console.log('====================================================');
 });
+
+if (process.env.METRICS_PORT) metrics.listen(Number(process.env.METRICS_PORT), { rooms: game.rooms, state: store.state });
 
 // Arrêt propre : `docker stop` envoie SIGTERM. Sans ce handler, Node (PID 1
 // dans le conteneur) ignore le signal et Docker le tue après 10s (exit 137).

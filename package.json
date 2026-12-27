@@ -7,10 +7,10 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "test": "node test_validation.js && node test_e2e.js && node test_reconnect.js && node test_jokers.js && node test_jokers_new.js && node test_host_reconnect.js && node test_hardening.js && node test_admin.js && node test_labs.js && node test_recap.js && node test_revision.js && node test_security.js && node test_command_rounds.js",
+    "test": "node test_validation.js && node test_e2e.js && node test_reconnect.js && node test_jokers.js && node test_jokers_new.js && node test_host_reconnect.js && node test_hardening.js && node test_admin.js && node test_labs.js && node test_recap.js && node test_revision.js && node test_security.js && node test_command_rounds.js && node test_metrics.js",
     "test:db": "node test_pg_persistence.js",
     "lint": "eslint .",
-    "test:coverage": "node --test --test-concurrency=1 --experimental-test-coverage --test-coverage-exclude=test_*.js --test-coverage-exclude=public/** test_validation.js test_e2e.js test_reconnect.js test_jokers.js test_jokers_new.js test_host_reconnect.js test_hardening.js test_admin.js test_labs.js test_recap.js test_revision.js test_security.js test_command_rounds.js"
+    "test:coverage": "node --test --test-concurrency=1 --experimental-test-coverage --test-coverage-exclude=test_*.js --test-coverage-exclude=public/** test_validation.js test_e2e.js test_reconnect.js test_jokers.js test_jokers_new.js test_host_reconnect.js test_hardening.js test_admin.js test_labs.js test_recap.js test_revision.js test_security.js test_command_rounds.js test_metrics.js"
   },
   "keywords": [
     "quiz",

@@ -8,6 +8,7 @@ const db = require('./db');
 const commandLabs = require('./command-labs');
 const { loadCourses, lessonErrors, saveLesson } = require('./courses');
 const store = require('./store');
+const metrics = require('./metrics');
 
 const router = express.Router();
 const allQuestions = store.questions;
@@ -82,6 +83,7 @@ function requireAdmin(req, res, next) {
     clientFails.push(now);
     adminFailures.set(key, clientFails);
     adminGlobalFailures.push(now);
+    metrics.inc('devarena_admin_login_failures_total');
     // Ménage des visiteurs dont tous les échecs sont expirés
     if (adminFailures.size > 500) {
       for (const [k, list] of adminFailures) {

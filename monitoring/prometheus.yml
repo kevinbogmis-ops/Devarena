@@ -1,0 +1,15 @@
+# Prometheus de DevArena (profil compose « monitoring »)
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - alertes.yml
+
+scrape_configs:
+  - job_name: devarena
+    static_configs:
+      - targets: ["app:9464"]
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
