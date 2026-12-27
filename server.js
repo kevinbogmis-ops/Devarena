@@ -65,7 +65,9 @@ app.use((req, res, next) => {
 });
 app.use(cors({ origin: corsOrigin }));
 app.use(compression()); // pages, scripts et JSON (cours, labs, questions) : environ 4 fois plus légers
-app.use(express.json());
+const parseJson = express.json();
+// L'éditeur a son propre lecteur (corps plus gros, lu seulement après la vérification du token)
+app.use((req, res, next) => (req.path.startsWith('/api/admin/') ? next() : parseJson(req, res, next)));
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Endpoints HTTP

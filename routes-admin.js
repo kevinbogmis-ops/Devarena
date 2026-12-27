@@ -6,7 +6,7 @@ const fs = require('fs');
 const crypto = require('crypto');
 const db = require('./db');
 const commandLabs = require('./command-labs');
-const { loadCourses } = require('./courses');
+const { loadCourses, lessonErrors, saveLesson } = require('./courses');
 const store = require('./store');
 
 const router = express.Router();
@@ -97,6 +97,9 @@ function requireAdmin(req, res, next) {
   next();
 }
 
+// Toute l'API admin : le token d'abord, la lecture du corps ensuite (un import de questions dépasse 100 Ko)
+router.use('/api/admin', requireAdmin, express.json({ limit: '2mb' }));
+
 function validateQuestionPayload(body) {
   const errors = [];
   if (!body || typeof body !== 'object') return ['Payload JSON manquant.'];
@@ -159,7 +162,7 @@ async function persistQuestions(deletedId = null) {
 }
 
 // Liste complète (avec correctIndex — réservée à l'admin, jamais envoyée aux joueurs)
-router.get('/api/admin/questions', requireAdmin, (req, res) => {
+router.get('/api/admin/questions', (req, res) => {
   res.json({
     total: allQuestions.length,
     difficulties: VALID_DIFFICULTIES,
@@ -167,7 +170,7 @@ router.get('/api/admin/questions', requireAdmin, (req, res) => {
   });
 });
 
-router.post('/api/admin/questions', requireAdmin, async (req, res) => {
+router.post('/api/admin/questions', async (req, res) => {
   const validationErrors = validateQuestionPayload(req.body);
   if (validationErrors.length > 0) {
     res.status(400).json({ error: validationErrors.join(' ') });
@@ -188,7 +191,7 @@ router.post('/api/admin/questions', requireAdmin, async (req, res) => {
   res.status(201).json({ question });
 });
 
-router.put('/api/admin/questions/:id', requireAdmin, async (req, res) => {
+router.put('/api/admin/questions/:id', async (req, res) => {
   const id = parseInt(req.params.id, 10);
   const index = allQuestions.findIndex(q => q.id === id);
   if (index === -1) {
@@ -214,7 +217,7 @@ router.put('/api/admin/questions/:id', requireAdmin, async (req, res) => {
   res.json({ question: allQuestions[index] });
 });
 
-router.delete('/api/admin/questions/:id', requireAdmin, async (req, res) => {
+router.delete('/api/admin/questions/:id', async (req, res) => {
   const id = parseInt(req.params.id, 10);
   const index = allQuestions.findIndex(q => q.id === id);
   if (index === -1) {
@@ -232,6 +235,59 @@ router.delete('/api/admin/questions/:id', requireAdmin, async (req, res) => {
   }
   console.log(`[Admin] Question #${id} supprimée (${removed.category}).`);
   res.json({ deleted: id, total: allQuestions.length });
+});
+
+// Import d'un fichier exporté par l'éditeur (ou écrit à la main) : tout ou rien.
+// Un id connu met la question à jour ; sans id (ou avec un id inconnu), elle est ajoutée,
+// sauf si le même énoncé existe déjà. Rien n'est jamais supprimé. `dryRun` : aperçu sans écriture.
+const MAX_IMPORT = 1000;
+router.post('/api/admin/questions/import', async (req, res) => {
+  const { questions, dryRun } = req.body || {};
+  if (!Array.isArray(questions) || questions.length === 0) return res.status(400).json({ error: 'Ce fichier ne contient aucune question.' });
+  if (questions.length > MAX_IMPORT) return res.status(400).json({ error: `Trop de questions (${MAX_IMPORT} maximum par import).` });
+
+  const errors = [];
+  questions.forEach((q, i) => {
+    const e = validateQuestionPayload(q);
+    if (e.length) errors.push(`Question ${i + 1} du fichier : ${e.join(' ')}`);
+  });
+  if (errors.length) {
+    const more = errors.length > 5 ? ` Et ${errors.length - 5} autre(s) question(s) à corriger.` : '';
+    return res.status(400).json({ error: `Import refusé, rien n'a été modifié. ${errors.slice(0, 5).join(' ')}${more}` });
+  }
+
+  const next = allQuestions.slice();
+  const known = new Set(next.map(q => q.question));
+  const count = { added: 0, updated: 0, unchanged: 0 };
+  let nextId = next.reduce((max, q) => Math.max(max, q.id), 0) + 1;
+  questions.forEach(q => {
+    const at = Number.isInteger(q.id) ? next.findIndex(x => x.id === q.id) : -1;
+    if (at === -1) {
+      if (known.has(q.question.trim())) { count.unchanged++; return; }
+      next.push(buildQuestionFromPayload(q, nextId++));
+      count.added++;
+    } else {
+      const updated = buildQuestionFromPayload(q, q.id);
+      if (JSON.stringify(updated) === JSON.stringify(buildQuestionFromPayload(next[at], q.id))) { count.unchanged++; return; }
+      next[at] = updated;
+      count.updated++;
+    }
+    known.add(q.question.trim());
+  });
+  if (dryRun || count.added + count.updated === 0) return res.json({ ...count, written: false });
+
+  // Le tableau est partagé avec le moteur de jeu : on remplace son contenu, jamais le tableau
+  const previous = allQuestions.slice();
+  allQuestions.splice(0, allQuestions.length, ...next);
+  try {
+    await persistQuestions();
+  } catch (err) {
+    allQuestions.splice(0, allQuestions.length, ...previous);
+    console.error('[Admin] Échec d\'écriture de questions.json :', err.message);
+    return res.status(500).json({ error: 'Échec d\'écriture du fichier questions.json.' });
+  }
+  console.log(`[Admin] Import : ${count.added} question(s) ajoutée(s), ${count.updated} modifiée(s).`);
+  res.json({ ...count, written: true });
 });
 
 // ==========================================================================
@@ -314,7 +370,7 @@ function persistLabs() {
   fs.writeFileSync(COMMANDS_FILE, JSON.stringify(allLabs.map(serializeLab), null, 2) + '\n', 'utf8');
 }
 
-router.get('/api/admin/labs', requireAdmin, (req, res) => {
+router.get('/api/admin/labs', (req, res) => {
   res.json({
     total: allLabs.length,
     difficulties: commandLabs.DIFFICULTIES,
@@ -323,7 +379,7 @@ router.get('/api/admin/labs', requireAdmin, (req, res) => {
 });
 
 // Essai d'une commande sur un brouillon de lab (rien n'est enregistré)
-router.post('/api/admin/labs/try', requireAdmin, (req, res) => {
+router.post('/api/admin/labs/try', (req, res) => {
   const draft = req.body && req.body.lab;
   const answer = req.body && req.body.answer;
   const errors = validateLabPayload(draft);
@@ -337,7 +393,7 @@ router.post('/api/admin/labs/try', requireAdmin, (req, res) => {
   });
 });
 
-router.post('/api/admin/labs', requireAdmin, (req, res) => {
+router.post('/api/admin/labs', (req, res) => {
   const errors = validateLabPayload(req.body);
   if (errors.length > 0) return res.status(400).json({ error: errors.join(' ') });
   const nextId = allLabs.reduce((max, l) => Math.max(max, l.id), 0) + 1;
@@ -354,7 +410,7 @@ router.post('/api/admin/labs', requireAdmin, (req, res) => {
   res.status(201).json({ lab: serializeLab(lab) });
 });
 
-router.put('/api/admin/labs/:id', requireAdmin, (req, res) => {
+router.put('/api/admin/labs/:id', (req, res) => {
   const id = parseInt(req.params.id, 10);
   const index = allLabs.findIndex(l => l.id === id);
   if (index === -1) return res.status(404).json({ error: `Lab #${id} introuvable.` });
@@ -373,7 +429,7 @@ router.put('/api/admin/labs/:id', requireAdmin, (req, res) => {
   res.json({ lab: serializeLab(allLabs[index]) });
 });
 
-router.delete('/api/admin/labs/:id', requireAdmin, (req, res) => {
+router.delete('/api/admin/labs/:id', (req, res) => {
   const id = parseInt(req.params.id, 10);
   const index = allLabs.findIndex(l => l.id === id);
   if (index === -1) return res.status(404).json({ error: `Lab #${id} introuvable.` });
@@ -387,6 +443,37 @@ router.delete('/api/admin/labs/:id', requireAdmin, (req, res) => {
   }
   console.log(`[Admin] Lab #${id} supprimé (${removed.category}).`);
   res.json({ deleted: id, total: allLabs.length });
+});
+
+// ==========================================================================
+// ÉDITEUR DE COURS — modification d'une leçon existante (textes, commandes, quiz).
+// ==========================================================================
+router.put('/api/admin/lessons/:id', (req, res) => {
+  const module = [...loadCourses().modules.values()].find(m => m.lessons.some(l => l.id === req.params.id));
+  if (!module) return res.status(404).json({ error: `Leçon ${req.params.id} introuvable.` });
+  const errors = lessonErrors(req.body, module, new Set(allLabs.map(l => l.id)));
+  if (errors.length > 0) return res.status(400).json({ error: `À corriger : ${errors.join(' ')}` });
+
+  const { title, minutes, goal, steps, recap, quiz, labs } = req.body;
+  const lesson = {
+    id: req.params.id, title: title.trim(), minutes, goal: goal.trim(),
+    // Seuls les champs connus sont écrits dans le fichier
+    steps: steps.map(({ say, state, title: name, cmd, alt, match, out }) => ({
+      say, state,
+      ...(name && { title: name }), ...(cmd && { cmd }), ...(alt && alt.length && { alt }), ...(match && { match }), ...(out && out.length && { out })
+    })),
+    recap,
+    quiz: quiz.map(({ q, options, answer, why }) => ({ q, options, answer, why })),
+    labs: labs || []
+  };
+  try {
+    saveLesson(module.id, lesson);
+  } catch (err) {
+    console.error('[Admin] Échec d\'écriture de courses.json :', err.message);
+    return res.status(500).json({ error: 'Échec d\'écriture du fichier courses.json.' });
+  }
+  console.log(`[Admin] Leçon ${lesson.id} modifiée.`);
+  res.json({ lesson });
 });
 
 module.exports = router;

@@ -15,6 +15,9 @@ fs.copyFileSync(path.join(__dirname, 'questions.json'), TMP_QUESTIONS);
 const TMP_COMMANDS = path.join(os.tmpdir(), `devarena_commands_admin_test_${Date.now()}.json`);
 fs.copyFileSync(path.join(__dirname, 'commands.json'), TMP_COMMANDS);
 process.env.COMMANDS_FILE = TMP_COMMANDS;
+const TMP_COURSES = path.join(os.tmpdir(), `devarena_courses_admin_test_${Date.now()}.json`);
+fs.copyFileSync(path.join(__dirname, 'courses.json'), TMP_COURSES);
+process.env.COURSES_FILE = TMP_COURSES;
 
 process.env.PORT = String(PORT);
 process.env.ADMIN_TOKEN = TOKEN;
@@ -23,7 +26,7 @@ process.env.QUESTIONS_FILE = TMP_QUESTIONS;
 process.env.DATABASE_URL = 'postgresql://devarena:devarena@127.0.0.1:59999/devarena';
 // Limites de tentatives abaissées pour le test (par visiteur / au global)
 process.env.ADMIN_MAX_FAILS = '5';
-process.env.ADMIN_GLOBAL_MAX_FAILS = '8';
+process.env.ADMIN_GLOBAL_MAX_FAILS = '9';
 
 require('./server.js');
 const BASE = `http://localhost:${PORT}`;
@@ -39,6 +42,7 @@ const watchdog = setTimeout(() => {
 function cleanup() {
   try { fs.unlinkSync(TMP_QUESTIONS); } catch (_) { /* déjà supprimé */ }
   try { fs.unlinkSync(TMP_COMMANDS); } catch (_) { /* déjà supprimé */ }
+  try { fs.unlinkSync(TMP_COURSES); } catch (_) { /* déjà supprimé */ }
 }
 
 function readWorkingLabs() {
@@ -214,8 +218,46 @@ async function run() {
   }
   console.log(`11. ✓ Lab #${labId} supprimé du fichier, 404 sur un id inexistant`);
 
-  // 12. Limitation par visiteur : 5 échecs -> bloqué (429), même avec le bon token.
-  //    (Échecs comptés jusqu'ici : 2 à l'étape 1, au global.)
+  // 12. Import de questions : aperçu sans écriture, tout ou rien, mise à jour par id, doublons ignorés
+  const bank = readWorkingFile();
+  const importQ = (questions, dryRun) => call('POST', '/api/admin/questions/import', { body: { questions, dryRun } });
+  const fresh = { ...bank[0], id: undefined, question: 'TEST IMPORT : une question toute neuve ?' };
+  const changed = { ...bank[1], explanation: 'TEST IMPORT : explication modifiée.' };
+  const batch = [fresh, changed, bank[2], { ...bank[3], id: undefined }];
+  const preview = await importQ(batch, true);
+  if (preview.status !== 200 || preview.json.added !== 1 || preview.json.updated !== 1 || preview.json.unchanged !== 2 || JSON.stringify(readWorkingFile()) !== JSON.stringify(bank)) {
+    throw new Error(`Aperçu d'import incorrect (${preview.status}, ${JSON.stringify(preview.json)}).`);
+  }
+  const refused = await importQ([fresh, { ...fresh, options: ['une seule'] }]);
+  if (refused.status !== 400 || readWorkingFile().length !== bank.length) throw new Error('Un import avec une erreur doit être refusé en entier.');
+  const imported = await importQ(batch);
+  const after = readWorkingFile();
+  if (imported.status !== 200 || after.length !== bank.length + 1 || after[1].explanation !== changed.explanation || after[1].lesson !== bank[1].lesson) {
+    throw new Error(`Import incorrect (${imported.status}, ${after.length} questions).`);
+  }
+  const everything = await importQ(after); // toute la banque : plus de 100 Ko
+  if (everything.status !== 200 || everything.json.unchanged !== after.length) throw new Error(`Réimport complet incorrect (${everything.status}).`);
+  console.log('12. ✓ Import de questions : aperçu, refus en bloc si une question est invalide, ajout et mise à jour');
+
+  // 13. Modification d'une leçon : validée, écrite dans courses.json, servie aussitôt
+  const lessonUrl = '/api/admin/lessons/git-1';
+  const readLesson = () => JSON.parse(fs.readFileSync(TMP_COURSES, 'utf8')).modules.find(m => m.id === 'git').lessons.find(l => l.id === 'git-1');
+  const original = readLesson();
+  const anonymous = await call('PUT', lessonUrl, { token: '', body: original, visitor: '203.0.113.50' });
+  const badStep = await call('PUT', lessonUrl, { body: { ...original, steps: [{ say: 'x', cmd: 'git init', match: '^autre$', state: original.steps[0].state }] } });
+  const unknown = await call('PUT', '/api/admin/lessons/git-999', { body: original });
+  if (anonymous.status !== 401 || badStep.status !== 400 || unknown.status !== 404 || JSON.stringify(readLesson()) !== JSON.stringify(original)) {
+    throw new Error(`Leçon : refus attendus (${anonymous.status} / ${badStep.status} / ${unknown.status}).`);
+  }
+  const same = await call('PUT', lessonUrl, { body: original });
+  if (same.status !== 200 || JSON.stringify(readLesson()) !== JSON.stringify({ ...original, steps: same.json.lesson.steps })) throw new Error('Une leçon enregistrée sans changement doit rester la même.');
+  const edited = await call('PUT', lessonUrl, { body: { ...original, title: 'TEST LEÇON' } });
+  const served = await fetch(`${BASE}/api/courses/git`).then(r => r.json());
+  if (edited.status !== 200 || served.lessons.find(l => l.id === 'git-1').title !== 'TEST LEÇON') throw new Error(`Modification de leçon échouée (${edited.status}).`);
+  console.log('13. ✓ Leçon modifiée (motif incohérent refusé, 404 si inconnue, servie sans redémarrage)');
+
+  // 14. Limitation par visiteur : 5 échecs -> bloqué (429), même avec le bon token.
+  //    (Échecs comptés jusqu'ici : 2 à l'étape 1 et 1 à l'étape 13, au global.)
   const attacker = '198.51.100.7';
   for (let i = 1; i <= 5; i++) {
     const r = await call('GET', '/api/admin/questions', { token: `essai-${i}`, visitor: attacker });
@@ -230,15 +272,15 @@ async function run() {
   if (otherVisitor.status !== 200) {
     throw new Error(`Un autre visiteur ne doit pas être bloqué (reçu ${otherVisitor.status}).`);
   }
-  console.log(`12. ✓ Visiteur bloqué après 5 échecs (429, Retry-After ${locked.retryAfter}s, même avec le bon token) ; les autres visiteurs passent`);
+  console.log(`14. ✓ Visiteur bloqué après 5 échecs (429, Retry-After ${locked.retryAfter}s, même avec le bon token) ; les autres visiteurs passent`);
 
-  // 13. Limite globale : changer d'adresse ne contourne pas le plafond (8 échecs au total)
+  // 15. Limite globale : changer d'adresse ne contourne pas le plafond (9 échecs au total)
   const rotated = await call('GET', '/api/admin/questions', { token: 'essai-x', visitor: '192.0.2.99' });
   const anyone = await call('GET', '/api/admin/questions', { visitor: '203.0.113.42' });
   if (rotated.status !== 401 || anyone.status !== 429) {
     throw new Error(`Plafond global attendu (reçu ${rotated.status} puis ${anyone.status}).`);
   }
-  console.log('13. ✓ Plafond global atteint : un attaquant qui change d\'adresse est arrêté (429 pour tous)');
+  console.log('15. ✓ Plafond global atteint : un attaquant qui change d\'adresse est arrêté (429 pour tous)');
 
   console.log("\n✅ ÉDITEUR VALIDÉ : TOKEN, LIMITATION DES TENTATIVES, QUESTIONS ET LABS (VALIDATION, CRUD, BANC D'ESSAI, PERSISTANCE FICHIER) !");
 

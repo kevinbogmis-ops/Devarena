@@ -49,6 +49,7 @@
     <nav id="admin-tabs" class="admin-tabs" style="display: none;">
       <button type="button" class="admin-tab is-active" data-tab="list"><i data-icon="book-open"></i> Questions du quiz</button>
       <button type="button" class="admin-tab" data-tab="labs"><i data-icon="square-terminal"></i> Labs commandes</button>
+      <button type="button" class="admin-tab" data-tab="courses"><i data-icon="layers"></i> Cours</button>
     </nav>
 
     <!-- ================= VUE 2 : LISTE DES QUESTIONS ================= -->
@@ -77,6 +78,17 @@
             <option value="">Tous niveaux</option>
           </select>
           <button id="admin-new-btn" class="btn btn-cyber">+ Nouvelle question</button>
+        </div>
+        <div class="admin-transfer">
+          <button type="button" id="admin-export-btn" class="btn btn-secondary"><i data-icon="download"></i> <span>Exporter</span></button>
+          <button type="button" id="admin-import-btn" class="btn btn-secondary"><i data-icon="upload"></i> Importer un fichier</button>
+          <input type="file" id="admin-import-file" accept=".json,application/json" hidden>
+          <span class="admin-transfer-note">L'export reprend les filtres affichés. L'import ajoute ou met à jour, il ne supprime rien.</span>
+        </div>
+        <div id="admin-import-preview" class="admin-import-preview" role="status" hidden>
+          <p id="admin-import-summary"></p>
+          <button type="button" id="admin-import-confirm" class="btn btn-primary">Importer</button>
+          <button type="button" id="admin-import-cancel" class="btn btn-secondary">Annuler</button>
         </div>
 
         <div id="admin-list-feedback" class="admin-feedback" style="display: none;"></div>
@@ -131,7 +143,17 @@
           <textarea id="admin-form-explanation" class="input-field admin-textarea" rows="2" placeholder="Parce que..."></textarea>
         </div>
 
-        <div id="admin-form-error" class="admin-error" style="display: none;"></div>
+        <div class="input-group" style="margin-top: 16px;">
+          <label class="input-label" for="admin-form-lesson">Leçon à revoir en cas d'erreur (optionnel)</label>
+          <select id="admin-form-lesson" class="input-field admin-select" style="width: 100%; margin: 0;"></select>
+        </div>
+
+        <section class="admin-preview" aria-label="Aperçu de la question">
+          <span class="input-label">Aperçu : ce que verront les joueurs</span>
+          <div id="admin-form-preview"></div>
+        </section>
+
+        <div id="admin-form-error" class="admin-error" role="alert" style="display: none;"></div>
 
         <div style="display: flex; gap: 12px; margin-top: 24px;">
           <button id="admin-form-save-btn" class="btn btn-primary" style="flex: 1;"><i data-icon="save"></i> Enregistrer</button>
@@ -254,13 +276,79 @@
       </div>
     </section>
 
+    <!-- ================= VUE 6 : LISTE DES LEÇONS ================= -->
+    <section id="view-admin-courses" class="terminal-window" style="display: none;">
+      <div class="terminal-header">
+        <div class="terminal-dots"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span></div>
+        <span class="terminal-title">devarena-admin --list-lessons</span>
+        <div class="terminal-status"><span id="admin-lesson-count">0 leçons</span></div>
+      </div>
+      <div style="padding: 20px;">
+        <div class="admin-toolbar">
+          <input type="text" id="admin-lesson-search" class="input-field" aria-label="Rechercher une leçon" placeholder="Rechercher dans les titres et objectifs" style="flex: 1; min-width: 200px; margin: 0;">
+          <select id="admin-lesson-module" class="input-field admin-select" aria-label="Module"></select>
+        </div>
+        <div id="admin-lesson-feedback" class="admin-feedback" role="status" style="display: none;"></div>
+        <div id="admin-lesson-list" class="admin-question-list"></div>
+      </div>
+    </section>
+
+    <!-- ================= VUE 7 : FORMULAIRE D'UNE LEÇON ================= -->
+    <section id="view-admin-lesson-form" class="terminal-window" style="display: none;">
+      <div class="terminal-header">
+        <div class="terminal-dots"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span></div>
+        <span class="terminal-title" id="admin-lesson-form-title">devarena-admin --edit-lesson</span>
+        <div class="terminal-status"><span>Édition</span></div>
+      </div>
+      <form id="admin-lesson-form" class="admin-lesson-form" novalidate>
+        <div class="admin-lesson-head">
+          <div class="input-group">
+            <label class="input-label" for="admin-lesson-title">Titre</label>
+            <input type="text" id="admin-lesson-title" class="input-field">
+          </div>
+          <div class="input-group">
+            <label class="input-label" for="admin-lesson-minutes">Durée (min)</label>
+            <input type="number" id="admin-lesson-minutes" class="input-field" min="1" max="5">
+          </div>
+        </div>
+        <div class="input-group">
+          <label class="input-label" for="admin-lesson-goal">Objectif</label>
+          <input type="text" id="admin-lesson-goal" class="input-field">
+        </div>
+
+        <h2 class="admin-lesson-heading">Étapes</h2>
+        <p class="admin-lesson-help">Dans les textes, `code` s'affiche en code et **mot** en gras.</p>
+        <div id="admin-lesson-steps"></div>
+
+        <h2 class="admin-lesson-heading">À retenir</h2>
+        <label class="input-label" for="admin-lesson-recap">Un point par ligne</label>
+        <textarea id="admin-lesson-recap" class="input-field admin-textarea" rows="4"></textarea>
+
+        <h2 class="admin-lesson-heading">Quiz de fin</h2>
+        <div id="admin-lesson-quiz"></div>
+
+        <div class="input-group">
+          <label class="input-label" for="admin-lesson-labs">Labs liés (numéros séparés par des virgules)</label>
+          <input type="text" id="admin-lesson-labs" class="input-field admin-code">
+        </div>
+
+        <div id="admin-lesson-error" class="admin-error" role="alert" style="display: none;"></div>
+        <div class="admin-lesson-actions">
+          <button type="submit" class="btn btn-primary"><i data-icon="save"></i> Enregistrer</button>
+          <button type="button" id="admin-lesson-cancel" class="btn btn-secondary">Annuler</button>
+        </div>
+      </form>
+    </section>
+
   </main>
 
   <footer style="text-align: center; padding: 16px; color: var(--text-muted); font-size: 0.8rem; border-top: 1px solid var(--border-color);">
-    &copy; 2026 <strong>DevArena</strong> &bull; Éditeur &bull; Les questions sont écrites dans <code>questions.json</code> (puis synchronisées en base), les labs dans <code>commands.json</code>.
+    &copy; 2026 <strong>DevArena</strong> &bull; Éditeur &bull; Les questions sont écrites dans <code>questions.json</code> (puis synchronisées en base), les labs dans <code>commands.json</code>, les cours dans <code>courses.json</code>.
   </footer>
 
   <script src="js/icons.js"></script>
+  <script src="js/client.js"></script>
   <script src="js/admin.js"></script>
+  <script src="js/admin-courses.js"></script>
 </body>
 </html>

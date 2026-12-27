@@ -2794,3 +2794,40 @@ body.infected {
 .lab-path-title { flex: 1; }
 .lab-path-count { font-family: 'Geist Mono', monospace; font-size: 0.78rem; color: var(--text-muted); }
 .lab-path-item.done .lab-path-count { color: var(--accent); }
+
+/* Éditeur : import/export, aperçu d'une question, formulaire d'une leçon */
+.admin-transfer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 16px; }
+.admin-transfer .btn, .admin-import-preview .btn, .admin-step-actions .btn { padding: 8px 14px; font-size: 0.85rem; }
+.admin-transfer-note, .admin-lesson-help { color: var(--text-muted); font-size: 0.8rem; }
+.admin-import-preview { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 16px; margin-bottom: 16px; border: 1px solid var(--border-color); border-radius: 12px; }
+.admin-import-preview[hidden] { display: none; }
+.admin-import-preview p { flex: 1 1 260px; margin: 0; }
+.admin-preview { margin-top: 24px; padding: 16px; border: 1px dashed var(--border-color); border-radius: 12px; }
+.admin-preview > .input-label { display: block; margin-bottom: 12px; }
+.admin-preview-question { margin: 12px 0; font-size: 1.1rem; }
+.admin-preview-code { margin: 0 0 12px; padding: 12px; overflow-x: auto; border-radius: 8px; background: var(--bg-main, #0b0d14); font-family: var(--font-mono); font-size: 0.85rem; }
+.admin-preview-keys { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.admin-preview-keys .key-btn { cursor: default; pointer-events: none; min-height: 64px; }
+.admin-preview-mark { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 0.75rem; white-space: nowrap; }
+.admin-preview-why { margin: 16px 0 0; color: var(--text-muted); }
+.admin-row-lesson { min-width: 100px; }
+.admin-lesson-form { padding: 24px; }
+.admin-lesson-form .input-group { margin: 0 0 16px; }
+.admin-lesson-form .input-field { margin: 0; }
+.admin-lesson-head { display: grid; grid-template-columns: 1fr 120px; gap: 16px; }
+.admin-lesson-heading { margin: 24px 0 8px; font-size: 1.05rem; font-weight: 500; }
+.admin-lesson-help { margin: 0 0 12px; }
+.admin-step { margin-bottom: 8px; border: 1px solid var(--border-color); border-radius: 12px; }
+.admin-step > summary { padding: 12px 16px; cursor: pointer; }
+.admin-step-body { padding: 4px 16px 16px; }
+.admin-step-body details { margin-bottom: 16px; }
+.admin-step-body details > summary { margin-bottom: 8px; cursor: pointer; color: var(--text-muted); font-size: 0.85rem; }
+.admin-step-actions, .admin-lesson-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.admin-lesson-actions { margin-top: 24px; }
+.admin-lesson-actions .btn { flex: 1; }
+.admin-quiz { margin: 0 0 16px; padding: 16px; border: 1px solid var(--border-color); border-radius: 12px; }
+.admin-quiz legend { padding: 0 8px; color: var(--text-muted); font-size: 0.85rem; }
+.admin-quiz .admin-options-grid { margin-bottom: 16px; }
+@media (max-width: 640px) {
+  .admin-preview-keys { grid-template-columns: 1fr; }
+}

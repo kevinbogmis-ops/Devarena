@@ -1,5 +1,5 @@
 // ==========================================================================
-// DEVARENA - ÉDITEUR DE QUESTIONS (ADMIN)
+// DEVARENA - ÉDITEUR (ADMIN) : questions et labs. Les cours sont dans admin-courses.js.
 // Connexion par token, liste filtrable, formulaire d'ajout/modification,
 // suppression à double confirmation. Toutes les écritures passent par
 // l'API /api/admin/questions (header x-admin-token).
@@ -17,7 +17,8 @@
     editingId: null, // null = création, sinon id de la question modifiée
     labs: [],
     labDifficulties: [],
-    editingLabId: null
+    editingLabId: null,
+    modules: [] // catalogue des cours : liste des leçons liées et onglet Cours
   };
 
   // --- Raccourcis DOM ---
@@ -27,7 +28,9 @@
     list: $('view-admin-list'),
     form: $('view-admin-form'),
     labs: $('view-admin-labs'),
-    labForm: $('view-admin-lab-form')
+    labForm: $('view-admin-lab-form'),
+    courses: $('view-admin-courses'),
+    lessonForm: $('view-admin-lesson-form')
   };
 
   function showView(name) {
@@ -36,7 +39,7 @@
     });
     // Onglets : visibles une fois connecté, l'onglet actif suit la vue
     $('admin-tabs').style.display = name === 'login' ? 'none' : 'flex';
-    const activeTab = (name === 'labs' || name === 'labForm') ? 'labs' : 'list';
+    const activeTab = { labs: 'labs', labForm: 'labs', courses: 'courses', lessonForm: 'courses' }[name] || 'list';
     document.querySelectorAll('.admin-tab').forEach(tab => {
       tab.classList.toggle('is-active', tab.dataset.tab === activeTab);
     });
@@ -87,6 +90,7 @@
   async function loadAll() {
     await loadQuestions();
     await loadLabs();
+    state.modules = (await api('/api/courses')).modules;
   }
 
   // --- Vue connexion ---
@@ -211,7 +215,91 @@
     }
   }
 
+  // --- Export et import de questions ---
+  function exportQuestions() {
+    const visible = filteredQuestions();
+    if (!visible.length) return showFeedback('Aucune question à exporter avec ces filtres.', true);
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(visible, null, 2) + '\n'], { type: 'application/json' }));
+    const d = new Date();
+    link.download = `devarena-questions-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.json`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    showFeedback(`${visible.length} question(s) exportée(s).`);
+  }
+
+  let pendingImport = null; // questions lues dans le fichier, en attente de confirmation
+  function closeImport() {
+    pendingImport = null;
+    $('admin-import-preview').hidden = true;
+  }
+
+  async function readImportFile(file) {
+    closeImport();
+    let questions;
+    try {
+      const data = JSON.parse(await file.text());
+      questions = Array.isArray(data) ? data : data.questions;
+    } catch (_) {
+      return showFeedback("Ce fichier n'est pas un JSON valide.", true);
+    }
+    try {
+      const r = await api('/api/admin/questions/import', { method: 'POST', body: JSON.stringify({ questions, dryRun: true }) });
+      const changes = r.added + r.updated;
+      $('admin-import-summary').textContent = changes
+        ? `${file.name} : ${r.added} à ajouter, ${r.updated} à mettre à jour, ${r.unchanged} déjà identique(s).`
+        : `${file.name} : rien à importer, tout est déjà dans la banque.`;
+      $('admin-import-confirm').hidden = !changes;
+      $('admin-import-preview').hidden = false;
+      pendingImport = questions;
+    } catch (err) {
+      if (err.status === 401) return logout();
+      showFeedback(err.message, true);
+    }
+  }
+
+  async function confirmImport() {
+    if (!pendingImport) return;
+    try {
+      const r = await api('/api/admin/questions/import', { method: 'POST', body: JSON.stringify({ questions: pendingImport }) });
+      closeImport();
+      await loadQuestions();
+      initListView();
+      showFeedback(`${r.added} question(s) ajoutée(s), ${r.updated} mise(s) à jour.`);
+    } catch (err) {
+      if (err.status === 401) return logout();
+      showFeedback(err.message, true);
+    }
+  }
+
   // --- Vue formulaire ---
+  // Leçons proposées : celles du module de la catégorie, sinon toutes
+  function renderLessonSelect(selected) {
+    const category = $('admin-form-category').value.trim();
+    const own = state.modules.filter(m => m.category === category || m.lessons.some(l => l.id === selected));
+    $('admin-form-lesson').innerHTML = '<option value="">Aucune (lien vers le module)</option>' +
+      (own.length ? own : state.modules).map(m => `<optgroup label="${escapeHtml(m.title)}">` +
+        m.lessons.map(l => `<option value="${escapeHtml(l.id)}">${escapeHtml(l.title)}</option>`).join('') + '</optgroup>').join('');
+    $('admin-form-lesson').value = selected || '';
+  }
+
+  function renderPreview() {
+    const q = readForm();
+    const letters = ['a', 'b', 'c', 'd'];
+    $('admin-form-preview').innerHTML = `
+      <span class="${badgeClass(q.category)}">${escapeHtml(q.category || 'Catégorie')}</span>
+      <span class="admin-row-difficulty">${escapeHtml(q.difficulty)}</span>
+      <p class="admin-preview-question">${q.question ? formatInlineCode(q.question) : 'Énoncé de la question'}</p>
+      ${q.codeSnippet ? `<pre class="admin-preview-code">${escapeHtml(q.codeSnippet)}</pre>` : ''}
+      <div class="admin-preview-keys">${q.options.map((o, i) => `
+        <div class="key-btn key-${letters[i]}${i === q.correctIndex ? ' is-answer' : ''}">
+          <span class="key-badge">${letters[i].toUpperCase()}</span>
+          <span class="key-text">${o ? formatInlineCode(o) : 'Option ' + letters[i].toUpperCase()}</span>
+          ${i === q.correctIndex ? `<span class="admin-preview-mark">${icon('check')} bonne réponse</span>` : ''}
+        </div>`).join('')}</div>
+      ${q.explanation ? `<p class="admin-preview-why">${formatExplanationHtml(q.explanation)}</p>` : ''}`;
+  }
+
   function renderOptionInputs(options = ['', '', '', ''], correctIndex = 0) {
     const labels = ['A', 'B', 'C', 'D'];
     $('admin-form-options').innerHTML = labels.map((label, i) => `
@@ -243,6 +331,8 @@
     $('admin-form-snippet').value = (question && question.codeSnippet) || '';
     $('admin-form-explanation').value = (question && question.explanation) || '';
     renderOptionInputs(question ? question.options : ['', '', '', ''], question ? question.correctIndex : 0);
+    renderLessonSelect(question && question.lesson);
+    renderPreview();
 
     $('admin-form-error').style.display = 'none';
     showView('form');
@@ -257,7 +347,8 @@
       codeSnippet: $('admin-form-snippet').value.trim() || null,
       options: [0, 1, 2, 3].map(i => $(`admin-option-${i}`).value.trim()),
       correctIndex: checked ? parseInt(checked.value, 10) : -1,
-      explanation: $('admin-form-explanation').value.trim() || null
+      explanation: $('admin-form-explanation').value.trim() || null,
+      lesson: $('admin-form-lesson').value || null
     };
   }
 
@@ -453,7 +544,10 @@
 
   // --- Écouteurs ---
   document.querySelectorAll('.admin-tab').forEach(tab => {
-    tab.addEventListener('click', () => showView(tab.dataset.tab));
+    tab.addEventListener('click', () => {
+      showView(tab.dataset.tab);
+      if (tab.dataset.tab === 'courses') window.devarenaAdmin.openCourses();
+    });
   });
 
   $('admin-lab-search').addEventListener('input', renderLabList);
@@ -496,8 +590,25 @@
     }
   });
 
+  $('view-admin-form').addEventListener('input', renderPreview);
+  $('view-admin-form').addEventListener('change', renderPreview);
+  $('admin-form-category').addEventListener('change', () => renderLessonSelect($('admin-form-lesson').value));
+
+  $('admin-export-btn').addEventListener('click', exportQuestions);
+  $('admin-import-btn').addEventListener('click', () => $('admin-import-file').click());
+  $('admin-import-file').addEventListener('change', e => {
+    const [file] = e.target.files;
+    e.target.value = ''; // le même fichier peut être choisi à nouveau
+    if (file) readImportFile(file);
+  });
+  $('admin-import-confirm').addEventListener('click', confirmImport);
+  $('admin-import-cancel').addEventListener('click', closeImport);
+
   $('admin-form-save-btn').addEventListener('click', saveForm);
   $('admin-form-cancel-btn').addEventListener('click', () => showView('list'));
+
+  // Outils partagés avec admin-courses.js
+  window.devarenaAdmin = { $, api, state, showView, logout, escapeHtml };
 
   // --- Démarrage : reconnexion auto si un token est déjà en session ---
   (async function initSession() {

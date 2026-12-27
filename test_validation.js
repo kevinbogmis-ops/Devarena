@@ -1,3 +1,4 @@
+const { lessonErrors } = require('./courses');
 const fs = require('fs');
 const path = require('path');
 
@@ -143,21 +144,7 @@ try {
       nLessons++;
       if (lessonIds.has(l.id)) errors.push(`courses.json : id de leçon en double (${l.id}).`);
       lessonIds.add(l.id);
-      if (!l.title || !l.goal || !Array.isArray(l.steps) || l.steps.length === 0) errors.push(`courses.json : leçon ${l.id} incomplète.`);
-      if ((l.minutes || 0) > 5) errors.push(`courses.json : leçon ${l.id} trop longue (${l.minutes} min, 5 max).`);
-      (l.steps || []).forEach((st, i) => {
-        if (!st.say || !st.state || (m.scene === 'zones' ? !st.state.zones || typeof st.state.zones !== 'object' || Object.keys(st.state.zones).some(z => !(m.zones || []).some(d => d.id === z)) : m.scene === 'docker' ? !Array.isArray(st.state.images) || !Array.isArray(st.state.containers) : !Array.isArray(st.state.work) || !Array.isArray(st.state.commits))) errors.push(`courses.json : ${l.id} étape ${i + 1} invalide.`);
-        if (st.match) {
-          try {
-            if (!st.match.startsWith('^') || !st.match.endsWith('$')) errors.push(`courses.json : ${l.id} étape ${i + 1} : motif non ancré.`);
-            else if (!new RegExp(st.match).test(st.cmd)) errors.push(`courses.json : ${l.id} étape ${i + 1} : le motif refuse la commande canonique.`);
-          } catch (e) { errors.push(`courses.json : ${l.id} étape ${i + 1} : motif invalide.`); }
-        }
-      });
-      (l.quiz || []).forEach((q, i) => {
-        if (!q.q || !Array.isArray(q.options) || q.options.length !== 4 || !Number.isInteger(q.answer) || q.answer < 0 || q.answer > 3 || !q.why) errors.push(`courses.json : ${l.id} question ${i + 1} invalide.`);
-      });
-      (l.labs || []).forEach(id => { if (!labIds.has(id)) errors.push(`courses.json : ${l.id} renvoie vers le lab ${id}, qui n'existe pas.`); });
+      lessonErrors(l, m, labIds).forEach(e => errors.push(`courses.json : ${l.id}, ${e}`));
     });
   });
   console.log(`   ✓ ${nLessons} leçons validées`);

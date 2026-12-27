@@ -45,4 +45,46 @@ function lessonFor({ lesson, labId, category }) {
   }
 }
 
-module.exports = { COURSES_FILE, loadCourses, lessonFor };
+// Contrôle d'une leçon : liste d'erreurs lisibles (vide si tout va bien). Partagé par l'éditeur et les tests.
+function lessonErrors(l, m, labIds) {
+  const errors = [];
+  const text = v => typeof v === 'string' && v.trim() !== '';
+  if (!l || typeof l !== 'object') return ['leçon vide.'];
+  if (!text(l.title) || !text(l.goal) || !Array.isArray(l.steps) || l.steps.length === 0) errors.push('titre, objectif et au moins une étape sont requis.');
+  if (!Number.isInteger(l.minutes) || l.minutes < 1 || l.minutes > 5) errors.push('durée entre 1 et 5 minutes.');
+  (Array.isArray(l.steps) ? l.steps : []).forEach((st, i) => {
+    const at = `étape ${i + 1}`;
+    if (!st || !text(st.say)) return errors.push(`${at} : texte manquant.`);
+    const s = st.state;
+    const scene = s && typeof s === 'object' && (m.scene === 'zones'
+      ? s.zones && typeof s.zones === 'object' && Object.keys(s.zones).every(z => (m.zones || []).some(d => d.id === z))
+      : m.scene === 'docker' ? Array.isArray(s.images) && Array.isArray(s.containers) : Array.isArray(s.work) && Array.isArray(s.commits));
+    if (!scene) errors.push(`${at} : scène invalide.`);
+    if (st.out !== undefined && (!Array.isArray(st.out) || st.out.some(x => typeof x !== 'string'))) errors.push(`${at} : la sortie doit être une liste de lignes.`);
+    if (st.alt !== undefined && (!Array.isArray(st.alt) || st.alt.some(x => !text(x)))) errors.push(`${at} : variantes invalides.`);
+    if ((st.match || st.alt) && !text(st.cmd)) errors.push(`${at} : variantes sans commande.`);
+    if (st.match) {
+      try {
+        if (!st.match.startsWith('^') || !st.match.endsWith('$')) errors.push(`${at} : motif non ancré (^ au début, $ à la fin).`);
+        else if (!new RegExp(st.match).test(st.cmd)) errors.push(`${at} : le motif refuse la commande attendue.`);
+      } catch (e) { errors.push(`${at} : motif invalide.`); }
+    }
+  });
+  if (!Array.isArray(l.recap) || !l.recap.length || l.recap.some(r => !text(r))) errors.push('« à retenir » vide.');
+  if (!Array.isArray(l.quiz) || !l.quiz.length) errors.push('quiz vide.');
+  (Array.isArray(l.quiz) ? l.quiz : []).forEach((q, i) => {
+    if (!q || !text(q.q) || !Array.isArray(q.options) || q.options.length !== 4 || q.options.some(o => !text(o)) || !Number.isInteger(q.answer) || q.answer < 0 || q.answer > 3 || !text(q.why)) errors.push(`question ${i + 1} du quiz : énoncé, 4 réponses et explication requis.`);
+  });
+  (l.labs || []).forEach(id => { if (!labIds.has(id)) errors.push(`le lab ${id} n'existe pas.`); });
+  return errors;
+}
+
+// Remplace une leçon dans courses.json. Écriture directe : le fichier est monté tel quel dans le conteneur.
+function saveLesson(moduleId, lesson) {
+  const courses = JSON.parse(fs.readFileSync(COURSES_FILE, 'utf8'));
+  const { lessons } = courses.modules.find(m => m.id === moduleId);
+  lessons[lessons.findIndex(l => l.id === lesson.id)] = lesson;
+  fs.writeFileSync(COURSES_FILE, JSON.stringify(courses, null, 2) + '\n', 'utf8');
+}
+
+module.exports = { COURSES_FILE, loadCourses, lessonFor, lessonErrors, saveLesson };
