@@ -19,6 +19,18 @@ const MAX_LINES = 16;
 
 const q = s => "'" + String(s).replace(/'/g, "'\\''") + "'";
 
+// Leçons à plusieurs machines (sb.machines : { nom: ip }) : des conteneurs neufs pour chaque leçon, sur un réseau à part
+const docker = (...args) => spawnSync('docker', args, { encoding: 'utf8', env: { ...process.env, MSYS_NO_PATHCONV: '1' } });
+const boxes = sb && sb.machines ? Object.entries(sb.machines) : [];
+function machines(up) {
+  boxes.forEach(([name]) => docker('rm', '-f', `${sb.net}-${name}`));
+  if (!up) return;
+  boxes.forEach(([name, ip]) => {
+    const r = docker('run', '-d', '--rm', '--name', `${sb.net}-${name}`, '--hostname', name, '--network', sb.net, '--network-alias', name, '--ip', ip, '--user', 'root', '--entrypoint', '/usr/sbin/sshd', sb.image, '-D');
+    if (r.status) throw new Error(`machine ${name} : ${r.stderr}`);
+  });
+}
+
 function runLesson(lesson, attempt = 1) {
   const runnable = lesson.steps.map((s, i) => ({ s, i })).filter(({ s }) => s.cmd && s.out === undefined && !s.noRun);
   if (!runnable.length || !sb || flag === '--no-run') return {};
@@ -31,7 +43,9 @@ function runLesson(lesson, attempt = 1) {
   const args = sb.exec
     ? ['exec', '-t', sb.exec, sb.shell || 'sh', ...(sb.shellArgs || ['-c']), full]
     : ['run', '--rm', '-t', ...(sb.args || []), '--entrypoint', sb.shell || 'bash', sb.image, ...(sb.shellArgs || ['-c']), full];
+  machines(true);
   const r = spawnSync('docker', args, { encoding: 'utf8', env: { ...process.env, MSYS_NO_PATHCONV: '1' }, timeout: 300000, maxBuffer: 1 << 24 });
+  machines(false);
   if (r.status === null) throw new Error(lesson.id + ' : exécution interrompue');
   const text = (r.stdout || '').replace(/\r/g, '').split('\n@@END')[0];
   if (process.env.DEBUG_LESSON === lesson.id) console.error(r.status, r.signal, text.slice(-1500));
@@ -55,6 +69,7 @@ function clean(raw, lesson, step) {
 
 const modules = JSON.parse(fs.readFileSync(COURSES, 'utf8'));
 const existing = modules.modules.find(m => m.id === modId);
+if (boxes.length) docker('network', 'create', '--subnet', sb.subnet, sb.net);
 const lessons = spec.lessons.map((L, n) => {
   const id = `${modId}-${n + 1}`;
   if (FROM && n + 1 < FROM) {
@@ -88,6 +103,7 @@ const lessons = spec.lessons.map((L, n) => {
   });
   return { id, title: L.t, minutes: L.min || 4, goal: L.goal, steps, recap: L.recap, quiz, labs: L.labs || [] };
 });
+if (boxes.length) docker('network', 'rm', sb.net);
 
 let at = 0;
 let sections = spec.module.sections.map(([title, count]) => { const ids = lessons.slice(at, at + count).map(l => l.id); at += count; return { title, lessons: ids }; });

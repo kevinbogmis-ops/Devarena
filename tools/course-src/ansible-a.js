@@ -1,4 +1,4 @@
-// Ansible, leçons 1 à 13. Les « machines » web1, web2, db1 sont des alias qui pointent sur le conteneur (connexion locale).
+// Ansible, leçons 1 à 13. web1, web2 et db1 sont trois conteneurs jetables, joints en SSH (voir `machines` dans ansible.js).
 const ZERO = { inv: ["web1", "web2", "db1"], play: [], hosts: [] };
 module.exports = [
 {
@@ -7,7 +7,7 @@ module.exports = [
   steps: [
     { say: "**Ansible** automatise la configuration de machines : installer un paquet, copier un fichier, démarrer un service. Il est **sans agent** : rien à installer sur les machines gérées, il suffit d'un accès (SSH) et de Python. Le poste qui lance Ansible s'appelle le **nœud de contrôle**." },
     { say: "`ansible --version` confirme l'installation et donne la configuration utilisée.", cmd: "ansible --version", max: 10, title: "L'outil" },
-    { say: "`ansible all -m ping` appelle le module **ping** sur toutes les machines de l'inventaire. Ce n'est pas un ping réseau : il vérifie qu'Ansible peut se connecter **et** exécuter du Python. (Ici, les trois « machines » sont des alias de ton conteneur.)", cmd: "ansible all -m ping", max: 18, z: { hosts: ["web1 : joignable", "web2 : joignable", "db1 : joignable"] }, title: "Joindre les machines" },
+    { say: "`ansible all -m ping` appelle le module **ping** sur toutes les machines de l'inventaire. Ce n'est pas un ping réseau : il vérifie qu'Ansible peut se connecter **et** exécuter du Python. Les trois machines répondent, dans l'ordre où elles ont fini.", cmd: "ansible all -m ping", max: 18, z: { hosts: ["web1 : joignable", "web2 : joignable", "db1 : joignable"] }, title: "Joindre les machines" },
     { say: "La réponse `SUCCESS` avec `\"changed\": false` signale qu'Ansible n'a rien modifié : un ping ne change rien." },
     { say: "**Piège** : Ansible est **déclaratif et idempotent** quand on utilise les bons modules : on décrit l'état voulu (« ce paquet est présent »), et Ansible ne fait que ce qui manque. Éviter les commandes brutes (`shell`) quand un module existe, c'est garder cette propriété." }
   ],
@@ -30,14 +30,13 @@ db
 
 [web:vars]
 http_port=8080
-EOF
-sed -i 's/^web1$/web1 ansible_connection=local/;s/^web2$/web2 ansible_connection=local/;s/^db1$/db1 ansible_connection=local/' inventaire.ini`,
+EOF`,
   init: ZERO,
   steps: [
     { say: "L'**inventaire** liste les machines et les range en **groupes**. Le format INI est le plus simple : un `[groupe]` suivi des machines. `[groupe:children]` crée un groupe de groupes, `[groupe:vars]` des variables communes.", cmd: "cat inventaire.ini", title: "Lire l'inventaire" },
     { say: "`ansible-inventory --graph` dessine l'arbre des groupes : indispensable pour vérifier qu'une machine est bien où l'on croit.", cmd: "ansible-inventory --graph", title: "Voir les groupes" },
     { say: "On vise un groupe par son nom : seules les machines `web` répondent.", cmd: "ansible web -m ping", max: 10, z: { hosts: ["web1 : joignable", "web2 : joignable"] }, title: "Cibler un groupe" },
-    { say: "`--list` donne l'inventaire complet avec les variables de chaque machine, au format JSON : c'est ce que voit Ansible une fois tout fusionné.", cmd: "ansible-inventory --host web1", max: 8, title: "Les variables d'une machine" },
+    { say: "`--host` donne les variables d'une machine, au format JSON : c'est ce que voit Ansible une fois tout fusionné. `--list` fait de même pour l'inventaire entier.", cmd: "ansible-inventory --host web1", max: 8, title: "Les variables d'une machine" },
     { say: "Les motifs de sélection se combinent : `web:db` (union), `web:&production` (intersection), `all:!db` (exclusion). `--list-hosts` montre la sélection sans rien exécuter.", cmd: "ansible 'all:!db' --list-hosts", m: "^ansible ['\"]?all:!db['\"]? --list-hosts$", title: "Combiner" },
     { say: "**Piège** : le nom d'une machine dans l'inventaire n'est pas forcément son adresse : `web1 ansible_host=10.0.0.11` associe un nom lisible à une IP. Un nom mal écrit est traité comme un nom DNS, d'où des erreurs de connexion trompeuses." }
   ],
@@ -81,7 +80,7 @@ EOF`,
     { say: "Un **playbook** est un fichier YAML qui décrit l'état voulu. Il contient des **plays** : chacun dit sur quelles machines (`hosts`) appliquer une liste de **tâches** (`tasks`). Chaque tâche appelle un module avec ses arguments.", cmd: "cat site.yml", z: { play: ["Play : Préparer les serveurs web (hosts: web)", "Tâche 1 : dossier /tmp/site", "Tâche 2 : page index.html"] }, title: "Lire" },
     { say: "`ansible-playbook` l'exécute. On voit un `PLAY`, puis un `TASK` par tâche avec l'état sur chaque machine, puis un `PLAY RECAP`.", cmd: "ansible-playbook site.yml", max: 24, z: { hosts: ["web1 : /tmp/site/index.html", "web2 : /tmp/site/index.html"] }, title: "Exécuter" },
     { say: "Le **récapitulatif** résume le résultat par machine : `ok` (déjà bon ou fait), `changed` (modifié), `failed`, `unreachable`. Zéro `failed` = succès.", z: {} },
-    { say: "On vérifie le résultat sur la machine.", cmd: "cat /tmp/site/index.html", title: "Vérifier" },
+    { say: "Le fichier est sur **web1**, pas sur ton poste. On va le lire en SSH.", cmd: "ssh web1 cat /tmp/site/index.html", title: "Vérifier" },
     { say: "Le YAML est sensible à l'**indentation** (2 espaces, jamais de tabulations). Une liste commence par `- `, une table est une suite de `clé: valeur`.", z: {} },
     { say: "**Piège** : toujours nommer les tâches (`name:`) : le nom apparaît à l'exécution et dans les journaux. Utilise les noms complets de modules (`ansible.builtin.copy`) : ils évitent toute ambiguïté avec des collections tierces." }
   ],
@@ -105,7 +104,7 @@ EOF`,
     { say: "Second passage : tout est déjà conforme, donc `ok` partout et `changed=0`. **On peut rejouer un playbook sans risque** : c'est ce qui permet de l'utiliser pour corriger les dérives.", cmd: "ansible-playbook site.yml", max: 14, title: "Rejouer" },
     { say: "Un changement dans le playbook (port 9090).", hidden: "sed -i 's/port=8080/port=9090/' site.yml", z: {} },
     { say: "`--check` simule : Ansible dit ce qu'il **ferait**, sans rien modifier (« dry run »). `--diff` montre le contenu avant/après. Les deux se combinent.", cmd: "ansible-playbook site.yml --check --diff", max: 24, title: "Prévisualiser" },
-    { say: "Le fichier n'a pas bougé : on vient de le vérifier.", cmd: "cat /tmp/app.conf", title: "Rien n'a changé" },
+    { say: "Allons voir sur web1 : le fichier n'a pas bougé.", cmd: "ssh web1 cat /tmp/app.conf", title: "Rien n'a changé" },
     { say: "**Piège** : `--check` ne peut pas tout prédire. Certaines tâches (celles qui dépendent du résultat d'une commande) sont ignorées ou approximées. C'est un filet de sécurité, pas une garantie." }
   ],
   recap: ["Un playbook bien écrit est idempotent : le rejouer ne change rien s'il n'y a rien à faire.", "`--check` simule, `--diff` montre les différences.", "`--check` est un filet de sécurité, pas une garantie."],

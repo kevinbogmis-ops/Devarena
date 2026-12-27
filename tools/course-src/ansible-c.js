@@ -62,7 +62,7 @@ rm -rf /tmp/appconf`,
 
     - name: Majuscules
       ansible.builtin.debug:
-        msg: "{{ utilisateurs | map('upper') | list }}"
+        msg: "{{ utilisateurs | map('upper') | join(' ') }}"
 
     - name: Convertir et calculer
       ansible.builtin.debug:
@@ -70,7 +70,7 @@ rm -rf /tmp/appconf`,
 
     - name: Sélectionner
       ansible.builtin.debug:
-        msg: "{{ utilisateurs | select('match', '^[ab]') | list }}"
+        msg: "{{ utilisateurs | select('match', '^[ab]') | join(' ') }}"
 EOF`,
   init: ZERO,
   steps: [
@@ -114,7 +114,7 @@ rm -f /tmp/marqueur`,
     { say: "Quand aucun module ne convient, trois modules lancent une commande. `command` l'exécute **directement** (sûr, mais sans tube ni redirection). `shell` passe par un shell (tubes, `&&`, variables). `script` envoie un script local et l'exécute sur la machine.", cmd: "cat site.yml", max: 30, title: "Lire" },
     { say: "Preuve de la différence : `command` ne comprend pas le tube, il passe `|` et `wc` comme de simples arguments à `echo`.", cmd: "ansible localhost -m command -a 'echo a | wc -w'", m: "^ansible localhost -m command -a .echo a \\| wc -w.$", title: "command ignore le tube" },
     { say: "Premier passage du playbook : le marqueur est créé, la tâche `shell` est `ok` (grâce à `changed_when: false`), mais la dernière tâche sans protection est signalée `changed`.", cmd: "ansible-playbook site.yml | grep -E 'TASK|changed:|ok:|skipping'", m: "^ansible-playbook site\\.yml( \\| grep .+)?$", title: "Premier passage" },
-    { say: "Second passage : `creates:` dit « si ce fichier existe, ne rien faire ». La tâche est **sautée** (skipping) : la commande est devenue idempotente. La dernière tâche reste `changed` à chaque fois, car Ansible ne peut pas deviner si `echo` a modifié quelque chose.", cmd: "ansible-playbook site.yml | grep -E 'TASK|changed:|ok:|skipping'", m: "^ansible-playbook site\\.yml( \\| grep .+)?$", title: "Second passage" },
+    { say: "Second passage : `creates:` dit « si ce fichier existe, ne rien faire ». La commande n'est pas relancée et la tâche répond `ok` : elle est devenue idempotente. La dernière tâche reste `changed` à chaque fois, car Ansible ne peut pas deviner si `echo` a modifié quelque chose.", cmd: "ansible-playbook site.yml | grep -E 'TASK|changed:|ok:|skipping'", m: "^ansible-playbook site\\.yml( \\| grep .+)?$", title: "Second passage" },
     { say: "Pour une commande **de lecture**, ajoute `changed_when: false` (rien n'est modifié) ; pour juger autrement, `changed_when: \"'créé' in resultat.stdout\"` ou `failed_when:` sur le code de retour ou la sortie.", cmd: "ansible-playbook site.yml | grep -A1 RECAP", m: "^ansible-playbook site\\.yml( \\| grep .+)?$", title: "Le bilan" },
     { say: "**Piège** : `shell` avec des variables non contrôlées expose à l'injection de commandes. Préfère toujours un **module dédié** (`file`, `user`, `package`…), puis `command`, et n'utilise `shell` que si tu as besoin d'un tube ou d'une redirection." }
   ],

@@ -219,15 +219,15 @@ all:
     web:
       hosts:
         web1:
-          ansible_connection: local
+          ansible_host: 10.0.0.11
         web2:
-          ansible_connection: local
+          ansible_host: 10.0.0.12
       vars:
         http_port: 8080
     db:
       hosts:
         db1:
-          ansible_connection: local
+          ansible_host: 10.0.0.21
           db_engine: postgres
     production:
       children:
@@ -294,6 +294,7 @@ EOF`,
 collections:
   - name: ansible.posix
 EOF`,
+  sub: [[/^[|\/\\-]+(?=[A-Za-z])/, ''], [/^[|\/\\-]{4,}$/, '']],
   init: ZERO,
   steps: [
     { say: "Depuis Ansible 2.10, les modules sont distribués en **collections** : `ansible.builtin` est inclus dans `ansible-core`, le reste (Docker, AWS, réseau…) s'installe à part depuis **Ansible Galaxy**. Le nom complet d'un module (**FQCN**) est `espace.collection.module`.", z: {} },

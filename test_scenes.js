@@ -8,7 +8,7 @@ const assert = require('assert');
 const box = vm.createContext({ console, TextEncoder, window: {}, localStorage: { getItem: () => null, setItem() {} } });
 const load = f => vm.runInContext(fs.readFileSync(path.join(__dirname, 'public/js', f), 'utf8'), box, { filename: f });
 vm.runInContext('const escapeHtmlCommon = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");', box);
-['scene.js', 'scene3d.js', 'scene-docker.js', 'scene-docker-films.js', 'scene-docker-play.js', 'scene-k8s.js', 'scene-k8s-films.js', 'scene-k8s-play.js', 'scene-git.js', 'scene-git-films.js', 'scene-git-play.js', 'scene-linux-sim.js', 'scene-linux.js', 'scene-linux-films.js', 'scene-linux-play.js', 'scene-net-sim.js', 'scene-net.js', 'scene-net-films.js', 'scene-net-play.js', 'scene-tf-hcl.js', 'scene-tf-sim.js', 'scene-tf.js', 'scene-tf-films.js', 'scene-tf-play.js'].forEach(load);
+['scene.js', 'scene3d.js', 'scene-docker.js', 'scene-docker-films.js', 'scene-docker-play.js', 'scene-k8s.js', 'scene-k8s-films.js', 'scene-k8s-play.js', 'scene-git.js', 'scene-git-films.js', 'scene-git-play.js', 'scene-linux-sim.js', 'scene-linux.js', 'scene-linux-films.js', 'scene-linux-play.js', 'scene-net-sim.js', 'scene-net.js', 'scene-net-films.js', 'scene-net-play.js', 'scene-tf-hcl.js', 'scene-tf-sim.js', 'scene-tf.js', 'scene-tf-films.js', 'scene-tf-play.js', 'scene-ans-text.js', 'scene-ans-sim.js', 'scene-ans.js', 'scene-ans-films.js', 'scene-ans-play.js'].forEach(load);
 const get = n => vm.runInContext(n, box);
 const Scene3d = get('Scene3d');
 const MODULES = [
@@ -17,7 +17,8 @@ const MODULES = [
   { id: 'git', create: get('createGitScene'), tool: 'git', short: /^$/, ending: gitEnding },
   { id: 'linux', create: get('createLinuxScene'), tool: '', short: /^$/, ending: linuxEnding },
   { id: 'reseau', create: get('createNetScene'), tool: '', short: /^$/, ending: netEnding },
-  { id: 'terraform', create: get('createTfScene'), tool: '', short: /^$/, ending: tfEnding }
+  { id: 'terraform', create: get('createTfScene'), tool: '', short: /^$/, ending: tfEnding },
+  { id: 'ansible', create: get('createAnsScene'), tool: '', short: /^$/, ending: ansEnding }
 ];
 
 const all = JSON.parse(fs.readFileSync(path.join(__dirname, 'courses.json'), 'utf8')).modules;
@@ -145,6 +146,22 @@ function tfEnding(film, ctx, bad) {
     if (!r.sure) return bad('commande que le petit Terraform ne sait pas jouer');
     let at = 0;
     ctx.out.map(bare).filter(l => l && l !== '...').forEach(l => { const k = a.indexOf(l, at); if (k < 0) bad(`ligne absente de la sortie simulée « ${l.slice(0, 60)} »`); else at = k + 1; });
+  }
+}
+
+function ansEnding(film, ctx, bad) {
+  const Sim = get('AnsSim'), S = film.world;
+  S.keys.forEach(k => { const now = S.has(k), end = film.val(k, film.total, now ? 1 : 0); if ((end > 0.5) !== now) bad(`${k} ${now ? 'manque' : 'reste'} à la fin`); if (S.had(k) !== now && !film.tracks.has(k)) bad(`${k} change sans être raconté`); if (now && film.val('rev:' + k, film.total, 1) < 1) bad(`${k} montre son ancien contenu à la fin`); });
+  if (film.untold) bad(`un changement n'est pas raconté (${film.untold})`);
+  const open = film.panels.filter((p, i) => film.val('pnl:' + i, film.total, i ? 0 : 1) > 0.5), t = open.length === 1 && ctx.after.files[open[0].file];
+  if (open.length !== 1) bad(`${open.length} fichiers ouverts à la fin`); else if (t !== undefined && t !== open[0].text) bad(`${open[0].file} montre son ancien texte à la fin`);
+  if (film.boards.filter((b, i) => film.val('bd:' + i, film.total, 0) > 0.5).length > 1) bad('deux tableaux à la fois');
+  film.boards.concat(film.panels).forEach(b => { if (!b.rows.length || b.rows.some(r => !r.t || /undefined|NaN|\[object/.test(r.t))) bad(`tableau incomplet « ${b.title} »`); });
+  // La commande de la leçon, rejouée par le petit Ansible de la page, rend la vraie sortie (à l'ordre des machines près)
+  if (ctx.cmd && !ctx.free) {
+    const r = Sim.run(ctx.cmd, ctx.before), a = r.out.map(bare);
+    if (!r.sure) return bad('commande que le petit Ansible ne sait pas jouer');
+    if (r.exact) ctx.out.map(bare).filter(l => l && l !== '...').forEach(l => { const k = a.indexOf(l); if (k < 0) bad(`ligne absente de la sortie simulée « ${l.slice(0, 60)} »`); else a.splice(k, 1); });
   }
 }
 
