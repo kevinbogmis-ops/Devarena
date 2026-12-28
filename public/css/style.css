@@ -2773,7 +2773,7 @@ body.infected {
   .lesson-grid.has-live-scene { grid-template-columns: minmax(0, 1fr); }
   .has-live-scene .visual-body { padding: 12px; }
   .fs { min-height: min(calc(100dvh - 16px), 720px); }
-  .fs-stage { flex: 1 0 200px; height: auto; }
+  .fs-stage { flex: 1 0 180px; height: auto; }
   .fs-say { min-height: 6.4em; }
   .fs-cmd:not(:has([aria-expanded="true"])) { max-height: 84px; }
   /* Une seule ligne d'essais, à faire glisser ; « Étape suivante » reste visible */

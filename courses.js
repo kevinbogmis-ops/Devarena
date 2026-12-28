@@ -63,6 +63,7 @@ function lessonErrors(l, m, labIds) {
       : m.scene === 'net' ? !s.zones && typeof s.topo === 'string' && Array.isArray(s.hosts) && s.hosts.every(h => h && typeof h.id === 'string' && Array.isArray(h.ifs))
       : m.scene === 'tf' ? !s.zones && ['files', 'real', 'tf', 'got'].every(k => s[k] && typeof s[k] === 'object' && !Array.isArray(s[k])) && !!s.tf[s.ws]
       : m.scene === 'ans' ? !s.zones && ['files', 'm', 'vault', 'coll'].every(k => s[k] && typeof s[k] === 'object' && !Array.isArray(s[k])) && !!s.m.localhost
+      : m.scene === 'aws' ? !s.zones && ['files', 'vars', 'r'].every(k => s[k] && typeof s[k] === 'object' && !Array.isArray(s[k])) && typeof s.t === 'number'
       : m.scene === 'docker' ? Array.isArray(s.images) && Array.isArray(s.containers) : Array.isArray(s.work) && Array.isArray(s.commits));
     if (!scene) errors.push(`${at} : scène invalide.`);
     if (st.out !== undefined && (!Array.isArray(st.out) || st.out.some(x => typeof x !== 'string'))) errors.push(`${at} : la sortie doit être une liste de lignes.`);
