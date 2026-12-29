@@ -162,7 +162,7 @@ const SceneKit = (() => {
   }
 
   // Le tableau : sa taille, et le cadrage qui le montre en entier
-  function boardSize(b) { return { w: Math.max(6.4, Math.max(chars(b.title) + 2, ...b.rows.map(r => chars(r.t))) * CH * 1.09 + 0.6), h: Math.max(3, b.rows.length) * 0.42 + 0.78 }; }
+  function boardSize(b) { return { w: Math.max(b.curve ? 5 : 6.4, Math.max(chars(b.title) + 2, ...b.rows.map(r => chars(r.t))) * CH * 1.09 + 0.6), h: Math.max(3, b.rows.length) * 0.42 + 0.78 }; }
   function boardFocus(b) { const { w, h } = boardSize(b), a = iso(XB, YB, h + 0.35), c = iso(XB + w, YB, 0); return [[XB + w / 2, YB, h / 2 + 0.2], Math.max(400, c[0] - a[0] + 70, (c[1] - a[1] + 46) / 0.62)]; }
   function board(g, G, film, v) {
     film.boards.forEach((b, n) => {
@@ -241,7 +241,7 @@ const SceneKit = (() => {
     },
     board(X, c, title, rows, a = 0, b = 0.9, more = {}) {
       const F = X.F, n = F.boards.length, max = more.max || 12, wideC = more.wide || 54, R = rows.length > max ? [...rows.slice(0, max - 1), { t: `… et ${rows.length - max + 1} de plus`, tone: 'dim' }] : rows;
-      F.boards.push({ title: cut(title, 50), rows: R.map(r => ({ ...r, t: cut(r.t, wideC) })), ...more }); if (X.bn !== undefined) c.set('bd:' + X.bn, 1, 0, a, a + 0.08); c.set('bd:' + n, 0, 1, a, a + 0.12);
+      F.boards.push({ title: cut(title.replace(/`/g, ''), 50), rows: R.map(r => ({ ...r, t: cut(r.t, wideC) })), ...more }); if (X.bn !== undefined) c.set('bd:' + X.bn, 1, 0, a, a + 0.08); c.set('bd:' + n, 0, 1, a, a + 0.12);
       R.forEach((r, i) => { const s = a + 0.12 + (b - a - 0.2) * i / Math.max(1, R.length); c.set(`br:${n}:${i}`, 0, 1, s, s + 0.07); if (i < 8) c.cue('line', s, i); }); if (more.curve) c.set('cv:' + n, 0, 1, a + 0.15, b);
       X.bn = n; X.bf = boardFocus(F.boards[n]); if (c.focus === AT.board || c.focus && Array.isArray(c.focus[0]) && c.focus[0][1] === YB) c.focus = X.bf; return n;
     },
@@ -294,7 +294,7 @@ const SceneKit = (() => {
       if (SIGNS[b]) { add({ text: w, help: SIGNS[b] + tail }); if (b !== '2>&1') reset(); continue; }
       if (!name) { const e = /^([A-Za-z_]+)=/.exec(b); if (e) { add({ text: w, short: e[1] + '=', help: `Donne une valeur à ${q('$' + e[1])}.` + tail }); continue; } name = b; add({ text: w, help: (D.CMDS[b] || 'Une commande.') + tail }); if (end) reset(); continue; }
       if (b[0] === '-' && b.length > 1) {
-        const eq = /^(--[\w-]+)=(.*)$/.exec(b), key = eq ? eq[1] : b, O = D.OPTS[name] || {}, h = O[key] || (/^-\d+$/.test(b) ? `Garde ${b.slice(1)} ligne${b === '-1' ? '' : 's'}.` : /^-c\d/.test(b) && name === 'cut' ? `Garde les caractères ${b.slice(2).replace('-', ' à ')}.` : /^-f\d/.test(b) ? `Garde le morceau n° ${b.slice(2)}.` : /^-d./.test(b) && name === 'cut' ? `Coupe à chaque ${q(b.slice(2))}.` : ''), takes = !eq && !(D.FLAG[name] || []).includes(b) && /\{v\}/.test(h);
+        const eq = /^(--[\w.-]+)=(.*)$/.exec(b), key = eq ? eq[1] : b, O = D.OPTS[name] || {}, h = O[key] || (/^-\d+$/.test(b) ? `Garde ${b.slice(1)} ligne${b === '-1' ? '' : 's'}.` : /^-c\d/.test(b) && name === 'cut' ? `Garde les caractères ${b.slice(2).replace('-', ' à ')}.` : /^-f\d/.test(b) ? `Garde le morceau n° ${b.slice(2)}.` : /^-d./.test(b) && name === 'cut' ? `Coupe à chaque ${q(b.slice(2))}.` : ''), takes = !eq && !(D.FLAG[name] || []).includes(b) && /\{v\}/.test(h);
         const parts = !eq && D.sub && raw[i + 1] !== undefined && D.sub(name, b, raw[i + 1], ctx); if (parts) { add({ text: w, help: (O[key + '+'] || h).replace('{v}', '…') }); i++; parts.forEach(add); past.push(b); if (/;$/.test(raw[i]) && !/^['"].*['"]$/.test(raw[i])) reset(); continue; }
         const val = eq ? eq[2] : takes ? strip((raw[i + 1] || '').replace(/;$/, '')) : '';
         const text = takes && raw[i + 1] !== undefined ? `${w} ${raw[++i]}` : w, x = { text, short: takes || eq ? key : undefined, help: h.replace('{v}', cut(val.replace(/`/g, '\''), 44)) + (/;$/.test(text) && !/^['"].*['"]$/.test(raw[i]) ? ' Le `;` enchaîne sur la suite.' : ''), drop: dropFor ? dropFor(text, ctx) : undefined }; add(x); past.push(b); if (/;$/.test(text) && !/['"]$/.test(text)) reset(); continue;

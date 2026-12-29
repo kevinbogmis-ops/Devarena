@@ -1,7 +1,7 @@
 // Monitoring, leçons 22 à 26 : Grafana (piloté par son API) et exploitation de Prometheus.
 const { CONF } = require('./monitoring-lib.js');
 const T = (say, z) => (z ? { say, z } : { say });
-const BASE = CONF('', '2s') + '\nstart_ne; start_prom; sleep 8';
+const BASE = CONF('', '2s') + '\nstart_ne; start_prom; sleep 12';
 const DS = `mkdir -p provisioning/datasources provisioning/dashboards dashboards
 cat > provisioning/datasources/prometheus.yaml <<'EOF'
 apiVersion: 1
@@ -57,7 +57,7 @@ module.exports = [
   steps: [
     T("**Prometheus** stocke et interroge les métriques ; **Grafana** les **affiche** en tableaux de bord. Grafana n'a pas de données propres : il interroge des **sources de données** (Prometheus, journaux, bases SQL…). Tout ce qu'on fait dans son interface web se fait aussi par une **API HTTP**, ce qui permet de l'automatiser. Ici, comme il n'y a pas d'écran, on la pilote en ligne de commande."),
     { say: "On démarre Grafana (port 3000). Le premier lancement crée sa base interne, ce qui prend quelques secondes.", cmd: "grafana server --homepath=/usr/share/grafana > /tmp/grafana.log 2>&1 &", m: "^grafana server .*$", after: "wait_http localhost:3000/api/health", z: { sorties: ["Grafana :3000"] }, title: "Démarrer" },
-    { say: "`/api/health` ne demande aucune authentification : version et état de la base interne.", cmd: "curl -s localhost:3000/api/health | jq -c .", m: "^curl -s localhost:3000/api/health.*$", sub: [[/"commit":"[0-9a-f]+"/, '"commit":"7d4519f"']], title: "Santé" },
+    { say: "`/api/health` ne demande aucune authentification : version et état de la base interne.", cmd: "curl -s localhost:3000/api/health | jq -c .", m: "^curl -s localhost:3000/api/health.*$", title: "Santé" },
     { say: "Le compte par défaut est `admin` / `admin` (défini ici par une variable d'environnement). On l'utilise pour interroger l'API : voici l'organisation par défaut.", cmd: "curl -s -u admin:admin localhost:3000/api/org | jq -c '{id, name}'", m: "^curl -s -u admin:.+ localhost:3000/api/org.*$", title: "L'organisation" },
     { say: "Aucune source de données n'est encore configurée : la liste est vide.", cmd: "curl -s -u admin:admin localhost:3000/api/datasources | jq length", m: "^curl -s -u admin:.+ localhost:3000/api/datasources.*$", title: "Pas encore de source" },
     { say: "Premier réflexe de sécurité : **changer le mot de passe par défaut**. L'API le permet aussi.", cmd: "curl -s -X PUT -u admin:admin -H 'Content-Type: application/json' -d '{\"oldPassword\":\"admin\",\"newPassword\":\"MotDePasse-2026\",\"confirmNew\":\"MotDePasse-2026\"}' localhost:3000/api/user/password | jq -r .message", m: "^curl -s -X PUT -u admin:.+ localhost:3000/api/user/password.*$", title: "Changer le mot de passe" },
@@ -118,7 +118,7 @@ module.exports = [
   steps: [
     T("Prometheus stocke ses données dans une base temporelle locale (**TSDB**). En production, il faut savoir **combien de temps** il les garde, **combien de place** elles prennent, comment les **sauvegarder**, et le **surveiller** comme tout autre service."),
     { say: "La **rétention** par défaut est de 15 jours. On la lit dans les paramètres de démarrage.", cmd: "curl -s localhost:9090/api/v1/status/flags | jq -r '.data[\"storage.tsdb.retention.time\"]'", m: "^curl -s localhost:9090/api/v1/status/flags.*$", title: "Rétention actuelle" },
-    { say: "On redémarre Prometheus avec une rétention de 7 jours **et** un plafond de taille (le premier seuil atteint supprime les plus vieux blocs).", cmd: "pkill prometheus; prometheus --config.file=prometheus.yml --storage.tsdb.retention.time=7d --storage.tsdb.retention.size=1GB --web.enable-admin-api > /tmp/prometheus.log 2>&1 &", m: "^.*prometheus --config\\.file[ =]prometheus\\.yml .retention.$", after: "wait_http localhost:9090/-/ready", title: "Régler la rétention" },
+    { say: "On redémarre Prometheus avec une rétention de 7 jours **et** un plafond de taille (le premier seuil atteint supprime les plus vieux blocs).", cmd: "pkill prometheus; prometheus --config.file=prometheus.yml --storage.tsdb.retention.time=7d --storage.tsdb.retention.size=1GB --web.enable-admin-api > /tmp/prometheus.log 2>&1 &", m: "^.*prometheus --config\\.file[ =]prometheus\\.yml .*retention.*$", after: "wait_http localhost:9090/-/ready", title: "Régler la rétention" },
     { say: "On vérifie : Prometheus affiche `1w` (une semaine, soit 7 jours) et `1GiB`.", cmd: "curl -s localhost:9090/api/v1/status/flags | jq -r '.data | [.[\"storage.tsdb.retention.time\"], .[\"storage.tsdb.retention.size\"]] | @tsv'", m: "^curl -s localhost:9090/api/v1/status/flags.*$", title: "Nouvelle rétention" },
     { say: "L'espace occupé se mesure avec `du` ; la règle usuelle est environ **1 à 2 octets par échantillon** : `échantillons par seconde × rétention × 2`.", cmd: "du -sh data", sub: [[/^\S+/, '1.2M']], title: "Place utilisée" },
     { say: "Pour **sauvegarder**, l'API d'administration crée un instantané cohérent sans arrêter le serveur (l'option `--web.enable-admin-api` est nécessaire).", cmd: "curl -s -X POST localhost:9090/api/v1/admin/tsdb/snapshot | jq -r .status", m: "^curl -s -X POST localhost:9090/api/v1/admin/tsdb/snapshot.*$", title: "Créer un instantané" },

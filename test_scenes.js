@@ -8,7 +8,7 @@ const assert = require('assert');
 const box = vm.createContext({ console, TextEncoder, TextDecoder, window: {}, localStorage: { getItem: () => null, setItem() {} } });
 const load = f => vm.runInContext(fs.readFileSync(path.join(__dirname, 'public/js', f), 'utf8'), box, { filename: f });
 vm.runInContext('const escapeHtmlCommon = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");', box);
-['scene.js', 'scene3d.js', 'scene-docker.js', 'scene-docker-films.js', 'scene-docker-play.js', 'scene-k8s.js', 'scene-k8s-films.js', 'scene-k8s-play.js', 'scene-git.js', 'scene-git-films.js', 'scene-git-play.js', 'scene-linux-sim.js', 'scene-linux.js', 'scene-linux-films.js', 'scene-linux-play.js', 'scene-net-sim.js', 'scene-net.js', 'scene-net-films.js', 'scene-net-play.js', 'scene-tf-hcl.js', 'scene-tf-sim.js', 'scene-tf.js', 'scene-tf-films.js', 'scene-tf-play.js', 'scene-ans-text.js', 'scene-ans-sim.js', 'scene-ans.js', 'scene-ans-films.js', 'scene-ans-play.js', 'scene-aws-text.js', 'scene-aws-sim.js', 'scene-aws.js', 'scene-aws-films.js', 'scene-aws-play.js', 'scene-cisco-net.js', 'scene-cisco-sim.js', 'scene-cisco-show.js', 'scene-cisco.js', 'scene-cisco-films.js', 'scene-cisco-tours.js', 'scene-cisco-play.js', 'scene-kit.js', 'scene-supa-sql.js', 'scene-supa-db.js', 'scene-supa-psql.js', 'scene-supa-sim.js', 'scene-supa.js', 'scene-supa-texts.js', 'scene-supa-films.js', 'scene-supa-play.js'].forEach(load);
+['scene.js', 'scene3d.js', 'scene-docker.js', 'scene-docker-films.js', 'scene-docker-play.js', 'scene-k8s.js', 'scene-k8s-films.js', 'scene-k8s-play.js', 'scene-git.js', 'scene-git-films.js', 'scene-git-play.js', 'scene-linux-sim.js', 'scene-linux.js', 'scene-linux-films.js', 'scene-linux-play.js', 'scene-net-sim.js', 'scene-net.js', 'scene-net-films.js', 'scene-net-play.js', 'scene-tf-hcl.js', 'scene-tf-sim.js', 'scene-tf.js', 'scene-tf-films.js', 'scene-tf-play.js', 'scene-ans-text.js', 'scene-ans-sim.js', 'scene-ans.js', 'scene-ans-films.js', 'scene-ans-play.js', 'scene-aws-text.js', 'scene-aws-sim.js', 'scene-aws.js', 'scene-aws-films.js', 'scene-aws-play.js', 'scene-cisco-net.js', 'scene-cisco-sim.js', 'scene-cisco-show.js', 'scene-cisco.js', 'scene-cisco-films.js', 'scene-cisco-tours.js', 'scene-cisco-play.js', 'scene-kit.js', 'scene-supa-sql.js', 'scene-supa-db.js', 'scene-supa-psql.js', 'scene-supa-sim.js', 'scene-supa.js', 'scene-supa-texts.js', 'scene-supa-films.js', 'scene-supa-play.js', 'scene-mon-data.js', 'scene-mon-promql.js', 'scene-mon-jq.js', 'scene-mon-tsdb.js', 'scene-mon-sim.js', 'scene-mon.js', 'scene-mon-texts.js', 'scene-mon-films.js', 'scene-mon-play.js'].forEach(load);
 const get = n => vm.runInContext(n, box);
 const Scene3d = get('Scene3d');
 const MODULES = [
@@ -21,7 +21,8 @@ const MODULES = [
   { id: 'ansible', create: get('createAnsScene'), tool: '', short: /^$/, ending: ansEnding },
   { id: 'aws', create: get('createAwsScene'), tool: '', short: /^$/, ending: awsEnding },
   { id: 'cisco', create: get('createCiscoScene'), tool: '', short: /^$/, ending: ciscoEnding },
-  { id: 'supabase', create: get('createSupaScene'), tool: '', short: /^$/, ending: supaEnding }
+  { id: 'supabase', create: get('createSupaScene'), tool: '', short: /^$/, ending: supaEnding },
+  { id: 'monitoring', create: get('createMonScene'), tool: '', short: /^$/, ending: monEnding }
 ].filter(m => !process.argv[2] || m.id === process.argv[2]); // node test_scenes.js cisco : un seul module
 
 const all = JSON.parse(fs.readFileSync(path.join(__dirname, 'courses.json'), 'utf8')).modules;
@@ -206,6 +207,9 @@ function ciscoEnding(film, ctx, bad) {
   }
 }
 
+// Un vrai message d'Alertmanager contient le mot « undefined » : il n'est pas le signe d'une erreur de la page
+const real = (t, ctx) => (ctx.out.some(l => l.includes('undefined receiver')) ? t.replace(/undefined/g, '') : t);
+
 // Ce que partagent les scènes écrites avec scene-kit.js
 function kitEnding(film, ctx, bad) {
   const S = film.world, val = (k, d) => film.val(k, film.total, d), open = film.panels.filter((p, i) => val('pnl:' + i, i ? 0 : 1) > 0.5), t = open.length === 1 && ctx.after.files[open[0].file];
@@ -214,7 +218,7 @@ function kitEnding(film, ctx, bad) {
   if (open.length !== Math.min(1, film.panels.length)) bad(`${open.length} fichiers ouverts à la fin`); else if (t !== undefined && open.length && t !== open[0].text) bad(`${open[0].file} montre son ancien texte à la fin`);
   if (film.boards.filter((b, i) => val('bd:' + i, 0) > 0.5).length > 1) bad('deux tableaux à la fois');
   if (film.gates.filter((b, i) => val('gt:' + i, i ? 0 : 1) > 0.5).length !== 1) bad('le poste central montre deux textes, ou aucun');
-  film.boards.concat(film.panels).forEach(b => { if (!b.rows.length || b.rows.some(r => (!r.t && !film.panels.includes(b)) || /undefined|NaN|\[object/.test(r.t))) bad(`tableau incomplet « ${b.title} »`); });
+  film.boards.concat(film.panels).forEach(b => { if (!b.rows.length || b.rows.some(r => (!r.t && !film.panels.includes(b)) || /undefined|NaN|\[object/.test(real(r.t, ctx)))) bad(`tableau incomplet « ${b.title} »`); });
 }
 function supaEnding(film, ctx, bad) {
   kitEnding(film, ctx, bad);
@@ -223,6 +227,16 @@ function supaEnding(film, ctx, bad) {
     const r = get('SupaSim').run(ctx.cmd, ctx.before), trim = l => l.join('\n').replace(/\d+\.\d+ ms/g, 'N ms').replace(/[ \t]+$/gm, '').trimEnd();
     if (!r.sure) return bad(`commande que le petit Supabase ne sait pas jouer : ${r.why}`);
     if (r.exact && trim(r.out) !== trim(ctx.out)) bad(`sortie simulée différente « ${r.out.join(' ').slice(0, 80)} »`);
+  }
+}
+
+function monEnding(film, ctx, bad) {
+  kitEnding(film, ctx, bad);
+  // La commande de la leçon, rejouée par le petit laboratoire de la page, rend la vraie sortie
+  if (ctx.cmd && !ctx.free) {
+    const r = get('MonSim').run(ctx.cmd, ctx.before);
+    if (!r.sure) { if (!/^du /.test(ctx.cmd)) bad(`commande que le petit laboratoire ne sait pas jouer : ${r.why}`); return; }
+    if (r.exact && r.out.join('\n') !== ctx.out.join('\n')) bad(`sortie simulée différente « ${r.out.join(' ').slice(0, 80)} »`);
   }
 }
 
@@ -252,7 +266,7 @@ function check(where, scene, ctx) {
     scene.decor.draw(g, film, T, null);
     film.pulses.forEach(p => g.pulse(p, T));
     const svg = g.items.map(x => x[2]).join('');
-    if (/NaN|undefined|Infinity/.test(svg)) { bad(`dessin invalide à ${T.toFixed(1)} s`); break; }
+    if (/NaN|undefined|Infinity/.test(real(svg, ctx))) { bad(`dessin invalide à ${T.toFixed(1)} s`); break; }
     if (i === 12) g.tags.forEach(t => { const info = scene.decor.info(t.id, film, true); if (!info || !info.title || !info.text || /undefined/.test(info.title + info.text + info.code)) bad(`fiche incomplète pour ${t.id}`); if (info && info.tries && !ctx.free) cards.push(...info.tries); });
   }
   ending(film, ctx, bad);

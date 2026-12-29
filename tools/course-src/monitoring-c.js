@@ -37,9 +37,9 @@ module.exports = [
   steps: [
     T("Tout n'a pas besoin d'un exporter dédié. Pour un **script** (sauvegarde, cron), `node_exporter` propose le collecteur **textfile** : le script écrit un fichier `.prom` dans un dossier surveillé, et l'exporter republie son contenu."),
     { say: "Le script écrit la date de la dernière sauvegarde réussie. **Il écrit d'abord un fichier temporaire puis le renomme** : l'exporter ne lit jamais un fichier à moitié écrit.", cmd: "cat > sauvegarde.sh <<'EOF'\n#!/bin/bash\nf=textfile/sauvegarde.prom\ncat > \"$f.tmp\" <<METRIC\n# HELP sauvegarde_derniere_reussite_timestamp_seconds Date de la derniere sauvegarde reussie.\n# TYPE sauvegarde_derniere_reussite_timestamp_seconds gauge\nsauvegarde_derniere_reussite_timestamp_seconds $(date +%s)\nMETRIC\nmv \"$f.tmp\" \"$f\"\nEOF", z: { cibles: ["node_exporter : localhost:9100", "sauvegarde.sh → textfile/"] }, title: "Écrire le script" },
-    { say: "On l'exécute puis on regarde le fichier produit : c'est le format d'exposition habituel.", cmd: "bash sauvegarde.sh && cat textfile/sauvegarde.prom", sub: [[/\d{10}$/, '1797000000']], title: "Produire la métrique" },
+    { say: "On l'exécute puis on regarde le fichier produit : c'est le format d'exposition habituel.", cmd: "bash sauvegarde.sh && cat textfile/sauvegarde.prom", title: "Produire la métrique" },
     { say: "On démarre `node_exporter` en lui indiquant le dossier avec `--collector.textfile.directory`.", cmd: "node_exporter --collector.textfile.directory=textfile > /tmp/ne.log 2>&1 &", m: "^node_exporter --collector\\.textfile\\.directory[ =]textfile.*$", after: "wait_http localhost:9100/metrics", title: "Activer le collecteur" },
-    { say: "La métrique du script apparaît parmi celles de la machine.", cmd: "curl -s localhost:9100/metrics | grep '^sauvegarde_'", sub: [[/ \S+$/, ' 1.797e+09']], m: "^curl -s localhost:9100/metrics \\| grep .+sauvegarde.*$", title: "Elle est publiée" },
+    { say: "La métrique du script apparaît parmi celles de la machine.", cmd: "curl -s localhost:9100/metrics | grep '^sauvegarde_'", m: "^curl -s localhost:9100/metrics \\| grep .+sauvegarde.*$", title: "Elle est publiée" },
     { say: "L'exporter signale aussi si la lecture du dossier a réussi, et la date de modification de chaque fichier : de quoi détecter un script qui ne tourne plus.", cmd: "curl -s localhost:9100/metrics | grep -E '^node_textfile_(scrape_error|mtime_seconds\\{file)'", sub: [[/(mtime_seconds\{[^}]*\}) .*$/, '$1 1.797e+09']], title: "Surveiller le collecteur" },
     T("**Piège** : si le script plante, l'ancien fichier **reste** et la métrique garde sa dernière valeur : elle paraît saine alors que plus rien n'est mis à jour. C'est pourquoi on publie une **date** (`..._timestamp_seconds`) et on alerte sur `time() - date > seuil`, plutôt qu'un simple état « réussi ».")
   ],
@@ -70,7 +70,7 @@ mkdir -p textfile
 { echo '# HELP demo_requetes_total Requetes par utilisateur.'; echo '# TYPE demo_requetes_total counter'; for i in $(seq 1 300); do echo "demo_requetes_total{utilisateur=\\"u$i\\"} 1"; done; } > textfile/demo.prom
 { echo '# HELP demo_erreurs_total Erreurs par statut.'; echo '# TYPE demo_erreurs_total counter'; for s in 400 404 500; do echo "demo_erreurs_total{statut=\\"$s\\"} 1"; done; } > textfile/erreurs.prom
 printf '# HELP demo_latence_ms Latence.\\n# TYPE demo_latence_ms gauge\\ndemo_latence_ms 12\\n# HELP demo_requetes Requetes.\\n# TYPE demo_requetes counter\\ndemo_requetes 5\\n' > textfile/mauvais.prom
-start_ne --collector.textfile.directory=textfile; start_prom; sleep 8`,
+start_ne --collector.textfile.directory=textfile; start_prom; sleep 12`,
   init: { cibles: ["node_exporter + textfile"], prom: ["Prometheus : collecte toutes les 2 s"], sorties: [] },
   steps: [
     T("Chaque **combinaison unique de labels** est une **série** à stocker en mémoire et sur disque : c'est la **cardinalité**. Elle est le premier facteur de coût d'un Prometheus. Ici, deux métriques de démonstration : l'une avec un label `utilisateur` (300 valeurs), l'autre avec un label `statut` (3 valeurs)."),
