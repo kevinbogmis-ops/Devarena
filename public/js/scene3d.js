@@ -255,7 +255,7 @@ const Scene3d = (() => {
 
     function paint(dt) {
       const rect = stage.getBoundingClientRect();
-      if (!rect.width || !film) return true;
+      if (!rect.width || !rect.height || !film) return true;
       const to = aim(rect), q = dt === null || !cam.span ? 1 : 1 - Math.pow(0.03, dt);
       cam.x += (to.x - cam.x) * q; cam.y += (to.y - cam.y) * q; cam.span += (to.span - cam.span) * q;
       const settled = Math.abs(to.x - cam.x) < 0.4 && Math.abs(to.y - cam.y) < 0.4 && Math.abs(to.span - cam.span) < 0.6;

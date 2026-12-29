@@ -65,6 +65,7 @@ function lessonErrors(l, m, labIds) {
       : m.scene === 'ans' ? !s.zones && ['files', 'm', 'vault', 'coll'].every(k => s[k] && typeof s[k] === 'object' && !Array.isArray(s[k])) && !!s.m.localhost
       : m.scene === 'aws' ? !s.zones && ['files', 'vars', 'r'].every(k => s[k] && typeof s[k] === 'object' && !Array.isArray(s[k])) && typeof s.t === 'number'
       : m.scene === 'cisco' ? !s.zones && !!s.devs && !!s.con && !!s.devs[s.con.d] && typeof s.con.m === 'string' && Array.isArray(s.wires) && s.wires.every(w => s.devs[w[0]] && s.devs[w[2]])
+      : m.scene === 'supa' ? !s.zones && ['files', 'vars', 'db', 'svc'].every(k => s[k] && typeof s[k] === 'object' && !Array.isArray(s[k])) && ['t', 'v', 'f', 'y', 'p'].every(k => s.db[k] && typeof s.db[k] === 'object')
       : m.scene === 'docker' ? Array.isArray(s.images) && Array.isArray(s.containers) : Array.isArray(s.work) && Array.isArray(s.commits));
     if (!scene) errors.push(`${at} : scène invalide.`);
     if (st.out !== undefined && (!Array.isArray(st.out) || st.out.some(x => typeof x !== 'string'))) errors.push(`${at} : la sortie doit être une liste de lignes.`);

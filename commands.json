@@ -3375,10 +3375,10 @@
     "id": 276,
     "category": "Supabase",
     "difficulty": "Avancé",
-    "mission": "Crée le bucket privé documents par l'API Storage (clé secrète en Bearer).",
-    "solution": "curl -s -X POST \"$SUPABASE_URL/storage/v1/bucket\" -H \"Authorization: Bearer $SUPABASE_SECRET_KEY\" -H \"Content-Type: application/json\" -d '{\"name\":\"documents\",\"public\":false}'",
+    "mission": "Crée le bucket privé documents par l'API Storage (clé secrète dans l'en-tête apikey).",
+    "solution": "curl -s -X POST \"$SUPABASE_URL/storage/v1/bucket\" -H \"apikey: $SUPABASE_SECRET_KEY\" -H \"Content-Type: application/json\" -d '{\"name\":\"documents\",\"public\":false}'",
     "patterns": [
-      "^curl -s -X POST \\$SUPABASE_URL/storage/v1/bucket -H Authorization: Bearer \\$SUPABASE_SECRET_KEY -H Content-Type: application/json -d \\{name:documents,public:false\\}$"
+      "^curl -s -X POST \\$SUPABASE_URL/storage/v1/bucket -H apikey: \\$SUPABASE_SECRET_KEY -H Content-Type: application/json -d \\{name:documents,public:false\\}$"
     ],
     "hint": "POST sur /storage/v1/bucket avec un corps JSON.",
     "explanation": "Un bucket public n'est pas soumis aux politiques pour la lecture ; privé = politiques sur `storage.objects`."

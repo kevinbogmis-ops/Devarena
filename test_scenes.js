@@ -8,7 +8,7 @@ const assert = require('assert');
 const box = vm.createContext({ console, TextEncoder, TextDecoder, window: {}, localStorage: { getItem: () => null, setItem() {} } });
 const load = f => vm.runInContext(fs.readFileSync(path.join(__dirname, 'public/js', f), 'utf8'), box, { filename: f });
 vm.runInContext('const escapeHtmlCommon = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");', box);
-['scene.js', 'scene3d.js', 'scene-docker.js', 'scene-docker-films.js', 'scene-docker-play.js', 'scene-k8s.js', 'scene-k8s-films.js', 'scene-k8s-play.js', 'scene-git.js', 'scene-git-films.js', 'scene-git-play.js', 'scene-linux-sim.js', 'scene-linux.js', 'scene-linux-films.js', 'scene-linux-play.js', 'scene-net-sim.js', 'scene-net.js', 'scene-net-films.js', 'scene-net-play.js', 'scene-tf-hcl.js', 'scene-tf-sim.js', 'scene-tf.js', 'scene-tf-films.js', 'scene-tf-play.js', 'scene-ans-text.js', 'scene-ans-sim.js', 'scene-ans.js', 'scene-ans-films.js', 'scene-ans-play.js', 'scene-aws-text.js', 'scene-aws-sim.js', 'scene-aws.js', 'scene-aws-films.js', 'scene-aws-play.js', 'scene-cisco-net.js', 'scene-cisco-sim.js', 'scene-cisco-show.js', 'scene-cisco.js', 'scene-cisco-films.js', 'scene-cisco-tours.js', 'scene-cisco-play.js'].forEach(load);
+['scene.js', 'scene3d.js', 'scene-docker.js', 'scene-docker-films.js', 'scene-docker-play.js', 'scene-k8s.js', 'scene-k8s-films.js', 'scene-k8s-play.js', 'scene-git.js', 'scene-git-films.js', 'scene-git-play.js', 'scene-linux-sim.js', 'scene-linux.js', 'scene-linux-films.js', 'scene-linux-play.js', 'scene-net-sim.js', 'scene-net.js', 'scene-net-films.js', 'scene-net-play.js', 'scene-tf-hcl.js', 'scene-tf-sim.js', 'scene-tf.js', 'scene-tf-films.js', 'scene-tf-play.js', 'scene-ans-text.js', 'scene-ans-sim.js', 'scene-ans.js', 'scene-ans-films.js', 'scene-ans-play.js', 'scene-aws-text.js', 'scene-aws-sim.js', 'scene-aws.js', 'scene-aws-films.js', 'scene-aws-play.js', 'scene-cisco-net.js', 'scene-cisco-sim.js', 'scene-cisco-show.js', 'scene-cisco.js', 'scene-cisco-films.js', 'scene-cisco-tours.js', 'scene-cisco-play.js', 'scene-kit.js', 'scene-supa-sql.js', 'scene-supa-db.js', 'scene-supa-psql.js', 'scene-supa-sim.js', 'scene-supa.js', 'scene-supa-texts.js', 'scene-supa-films.js', 'scene-supa-play.js'].forEach(load);
 const get = n => vm.runInContext(n, box);
 const Scene3d = get('Scene3d');
 const MODULES = [
@@ -20,7 +20,8 @@ const MODULES = [
   { id: 'terraform', create: get('createTfScene'), tool: '', short: /^$/, ending: tfEnding },
   { id: 'ansible', create: get('createAnsScene'), tool: '', short: /^$/, ending: ansEnding },
   { id: 'aws', create: get('createAwsScene'), tool: '', short: /^$/, ending: awsEnding },
-  { id: 'cisco', create: get('createCiscoScene'), tool: '', short: /^$/, ending: ciscoEnding }
+  { id: 'cisco', create: get('createCiscoScene'), tool: '', short: /^$/, ending: ciscoEnding },
+  { id: 'supabase', create: get('createSupaScene'), tool: '', short: /^$/, ending: supaEnding }
 ].filter(m => !process.argv[2] || m.id === process.argv[2]); // node test_scenes.js cisco : un seul module
 
 const all = JSON.parse(fs.readFileSync(path.join(__dirname, 'courses.json'), 'utf8')).modules;
@@ -205,6 +206,26 @@ function ciscoEnding(film, ctx, bad) {
   }
 }
 
+// Ce que partagent les scènes écrites avec scene-kit.js
+function kitEnding(film, ctx, bad) {
+  const S = film.world, val = (k, d) => film.val(k, film.total, d), open = film.panels.filter((p, i) => val('pnl:' + i, i ? 0 : 1) > 0.5), t = open.length === 1 && ctx.after.files[open[0].file];
+  S.keys.forEach(k => { const now = S.has(k), end = val(k, now ? 1 : 0); if ((end > 0.5) !== now) bad(`${k} ${now ? 'manque' : 'reste'} à la fin`); if (S.had(k) !== now && !film.tracks.has(k)) bad(`${k} change sans être raconté`); if (now && val('rev:' + k, 1) < 1) bad(`${k} montre son ancien contenu à la fin`); ['hid:', 'out:', 'look:', 'hot:'].forEach(x => { if (val(x + k, 0) > 0.01) bad(`${x}${k} reste allumé à la fin`); }); });
+  if (film.untold) bad(`un changement n'est pas raconté (${film.untold})`);
+  if (open.length !== Math.min(1, film.panels.length)) bad(`${open.length} fichiers ouverts à la fin`); else if (t !== undefined && open.length && t !== open[0].text) bad(`${open[0].file} montre son ancien texte à la fin`);
+  if (film.boards.filter((b, i) => val('bd:' + i, 0) > 0.5).length > 1) bad('deux tableaux à la fois');
+  if (film.gates.filter((b, i) => val('gt:' + i, i ? 0 : 1) > 0.5).length !== 1) bad('le poste central montre deux textes, ou aucun');
+  film.boards.concat(film.panels).forEach(b => { if (!b.rows.length || b.rows.some(r => (!r.t && !film.panels.includes(b)) || /undefined|NaN|\[object/.test(r.t))) bad(`tableau incomplet « ${b.title} »`); });
+}
+function supaEnding(film, ctx, bad) {
+  kitEnding(film, ctx, bad);
+  // La commande de la leçon, rejouée par le petit Supabase de la page, rend la vraie sortie (aux durées près)
+  if (ctx.cmd && !ctx.free) {
+    const r = get('SupaSim').run(ctx.cmd, ctx.before), trim = l => l.join('\n').replace(/\d+\.\d+ ms/g, 'N ms').replace(/[ \t]+$/gm, '').trimEnd();
+    if (!r.sure) return bad(`commande que le petit Supabase ne sait pas jouer : ${r.why}`);
+    if (r.exact && trim(r.out) !== trim(ctx.out)) bad(`sortie simulée différente « ${r.out.join(' ').slice(0, 80)} »`);
+  }
+}
+
 // Dessine le film à plusieurs instants et vérifie qu'aucune valeur n'est absurde
 function check(where, scene, ctx) {
   let film;
@@ -217,9 +238,10 @@ function check(where, scene, ctx) {
   if (!film.chapters.length) bad('aucun chapitre');
   if (film.total > 36) bad(`film trop long (${film.total.toFixed(1)} s)`);
   film.chapters.concat({ title: film.done[0], text: film.done[1] }).forEach(c => {
-    if (!c.title || !c.text || /undefined|NaN|(?<!dev\/)\bnull\b/.test(c.title + c.text)) bad(`texte incomplet « ${c.title} / ${c.text} »`);
+    if (!c.title || !c.text || /undefined|NaN|(?<!dev\/|set |not |is )\bnull\b/.test(c.title + c.text)) bad(`texte incomplet « ${c.title} / ${c.text} »`);
     if (c.text && c.text.length > 260) bad(`texte trop long (${c.text.length}) « ${c.title} »`);
     if ((c.title + c.text).replace(/`[^`]*`/g, '').includes('!')) bad(`point d'exclamation « ${c.title} »`);
+    if (c.focus && !Number.isFinite(c.focus[1])) bad(`cadrage sans largeur « ${c.focus} »`);
     if (c.focus && typeof c.focus[0] === 'string' && scene.decor.spot(c.focus[0]).some(v => !Number.isFinite(v))) bad(`cadrage inconnu ${c.focus[0]}`);
   });
   film.pulses.forEach(p => { if (/undefined|null/.test(p.label) || p.path.flat().some(v => !Number.isFinite(v))) bad(`trajet invalide « ${p.label} »`); });
