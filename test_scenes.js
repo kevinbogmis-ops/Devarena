@@ -8,7 +8,7 @@ const assert = require('assert');
 const box = vm.createContext({ console, TextEncoder, TextDecoder, window: {}, localStorage: { getItem: () => null, setItem() {} } });
 const load = f => vm.runInContext(fs.readFileSync(path.join(__dirname, 'public/js', f), 'utf8'), box, { filename: f });
 vm.runInContext('const escapeHtmlCommon = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");', box);
-['scene.js', 'scene3d.js', 'scene-docker.js', 'scene-docker-films.js', 'scene-docker-play.js', 'scene-k8s.js', 'scene-k8s-films.js', 'scene-k8s-play.js', 'scene-git.js', 'scene-git-films.js', 'scene-git-play.js', 'scene-linux-sim.js', 'scene-linux.js', 'scene-linux-films.js', 'scene-linux-play.js', 'scene-net-sim.js', 'scene-net.js', 'scene-net-films.js', 'scene-net-play.js', 'scene-tf-hcl.js', 'scene-tf-sim.js', 'scene-tf.js', 'scene-tf-films.js', 'scene-tf-play.js', 'scene-ans-text.js', 'scene-ans-sim.js', 'scene-ans.js', 'scene-ans-films.js', 'scene-ans-play.js', 'scene-aws-text.js', 'scene-aws-sim.js', 'scene-aws.js', 'scene-aws-films.js', 'scene-aws-play.js'].forEach(load);
+['scene.js', 'scene3d.js', 'scene-docker.js', 'scene-docker-films.js', 'scene-docker-play.js', 'scene-k8s.js', 'scene-k8s-films.js', 'scene-k8s-play.js', 'scene-git.js', 'scene-git-films.js', 'scene-git-play.js', 'scene-linux-sim.js', 'scene-linux.js', 'scene-linux-films.js', 'scene-linux-play.js', 'scene-net-sim.js', 'scene-net.js', 'scene-net-films.js', 'scene-net-play.js', 'scene-tf-hcl.js', 'scene-tf-sim.js', 'scene-tf.js', 'scene-tf-films.js', 'scene-tf-play.js', 'scene-ans-text.js', 'scene-ans-sim.js', 'scene-ans.js', 'scene-ans-films.js', 'scene-ans-play.js', 'scene-aws-text.js', 'scene-aws-sim.js', 'scene-aws.js', 'scene-aws-films.js', 'scene-aws-play.js', 'scene-cisco-net.js', 'scene-cisco-sim.js', 'scene-cisco-show.js', 'scene-cisco.js', 'scene-cisco-films.js', 'scene-cisco-tours.js', 'scene-cisco-play.js'].forEach(load);
 const get = n => vm.runInContext(n, box);
 const Scene3d = get('Scene3d');
 const MODULES = [
@@ -19,8 +19,9 @@ const MODULES = [
   { id: 'reseau', create: get('createNetScene'), tool: '', short: /^$/, ending: netEnding },
   { id: 'terraform', create: get('createTfScene'), tool: '', short: /^$/, ending: tfEnding },
   { id: 'ansible', create: get('createAnsScene'), tool: '', short: /^$/, ending: ansEnding },
-  { id: 'aws', create: get('createAwsScene'), tool: '', short: /^$/, ending: awsEnding }
-];
+  { id: 'aws', create: get('createAwsScene'), tool: '', short: /^$/, ending: awsEnding },
+  { id: 'cisco', create: get('createCiscoScene'), tool: '', short: /^$/, ending: ciscoEnding }
+].filter(m => !process.argv[2] || m.id === process.argv[2]); // node test_scenes.js cisco : un seul module
 
 const all = JSON.parse(fs.readFileSync(path.join(__dirname, 'courses.json'), 'utf8')).modules;
 const soundNames = new Set([...fs.readFileSync(path.join(__dirname, 'public/js/sound.js'), 'utf8').split('playScene(')[1].split('// --- Sons de jokers')[0].matchAll(/case '(\w+)'/g)].map(m => m[1]));
@@ -183,6 +184,27 @@ function awsEnding(film, ctx, bad) {
   }
 }
 
+function ciscoEnding(film, ctx, bad) {
+  const Sim = get('CiscoSim'), W = get('CiscoWorld'), S = film.world, val = (k, d) => film.val(k, film.total, d);
+  S.keys.forEach(k => { const now = S.has(k), end = val(k, now ? 1 : 0); if ((end > 0.5) !== now) bad(`${k} ${now ? 'manque' : 'reste'} à la fin`); if (S.had(k) !== now && !film.tracks.has(k)) bad(`${k} change sans être raconté`); });
+  if (film.untold) bad(`un changement n'est pas raconté (${film.untold})`);
+  if (val('tok', S.stepAt) !== S.stepAt) bad('la mauvaise marche à la fin');
+  if (val('mtu', S.mtu) !== S.mtu) bad('la MTU du tunnel est fausse à la fin');
+  Object.entries(S.counts(ctx.after)).forEach(([k, n]) => { if (val('pk:' + k, n) !== n) bad(`le compteur de ${k} est faux à la fin`); });
+  film.boards.forEach(b => { if (!b.rows.length || b.rows.some(r => !r.t || /undefined|NaN|\[object/.test(r.t))) bad(`tableau incomplet « ${b.title} »`); });
+  if (film.boards.length > 1 && film.boards.filter((b, i) => val('bd:' + i, 0) > 0.5).length > 1) bad('deux tableaux à la fois');
+  film.pk.forEach(p => { if (/undefined|null|NaN/.test(p.label) || !(p.t1 > p.t0) || p.path.flat().some(v => !Number.isFinite(v))) bad(`paquet invalide « ${p.label} »`); });
+  S.rows.flat().forEach(r => { if (/undefined|NaN|\[object/.test(r.t)) bad(`ligne incomplète « ${r.t} »`); });
+  S.rows.forEach(l => { const by = {}; l.filter(r => S.has(r.k)).forEach(r => { if (by[r.s]) bad(`deux lignes au même endroit : « ${by[r.s]} » et « ${r.t} »`); by[r.s] = r.t; }); });
+  if (W.rows && !S.names(ctx.after.con.d).length) bad('équipement sans nom');
+  // La commande de la leçon, rejouée par le petit IOS de la page, rend la sortie de la leçon
+  if (ctx.cmd && !ctx.free) {
+    const r = Sim.run(ctx.cmd, ctx.before);
+    if (!r.sure) return bad(`commande que le petit IOS ne sait pas jouer : ${r.act.why}`);
+    if (r.out !== ctx.out.join('\n')) bad(`sortie simulée différente « ${r.out.slice(0, 80)} »`);
+  }
+}
+
 // Dessine le film à plusieurs instants et vérifie qu'aucune valeur n'est absurde
 function check(where, scene, ctx) {
   let film;
@@ -218,6 +240,8 @@ function check(where, scene, ctx) {
 MODULES.forEach(({ id, create, tool, short, ending: check1 }) => all.find(m => m.id === id).lessons.forEach(l => {
   const scene = create(null, l);
   ending = check1;
+  // Le même essai, joué sur le même état, n'est vérifié qu'une fois par leçon
+  const played = new Set(), once = (cmd, state) => { const k = cmd + JSON.stringify(state); return !played.has(k) && !!played.add(k); };
   l.steps.forEach((s, i) => {
     const where = `${l.id} étape ${i + 1}`, ctx = scene.context(i, false);
     if (s.cmd) check(where + ' (avant)', scene, scene.context(i, true));
@@ -233,11 +257,11 @@ MODULES.forEach(({ id, create, tool, short, ending: check1 }) => all.find(m => m
     // Essais proposés dans les fiches des objets
     const offered = cards.map(t => ({ ...t, ...scene.decor.simulate(t.cmd, ctx.after, ctx), before: ctx.after }));
     const list = scene.decor.tries(ctx.after, ctx).map(t => ({ ...t, ...scene.decor.simulate(t.cmd, ctx.after, ctx), before: ctx.after })).concat(words.filter(w => w.drop).map(w => w.drop), offered);
-    list.forEach(t => {
+    list.filter(t => once(t.cmd, t.before)).forEach(t => {
       tries++;
       const free = { i, cmd: t.cmd, out: t.out, before: t.before, after: t.after, free: true };
       check(`${where}, essai « ${t.cmd} »`, scene, free);
-      scene.decor.tries(t.after, free).forEach(u => { tries++; check(`${where}, essai « ${t.cmd} » puis « ${u.cmd} »`, scene, { i, cmd: u.cmd, ...scene.decor.simulate(u.cmd, t.after, free), before: t.after, free: true }); });
+      scene.decor.tries(t.after, free).filter(u => once(u.cmd, t.after)).forEach(u => { tries++; check(`${where}, essai « ${t.cmd} » puis « ${u.cmd} »`, scene, { i, cmd: u.cmd, ...scene.decor.simulate(u.cmd, t.after, free), before: t.after, free: true }); });
     });
   });
 }));

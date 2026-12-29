@@ -10,6 +10,7 @@
 //   view(film)           → { min: [x, y], max: [x, y] } en coordonnées écran, vue d'ensemble
 //   spot(id)             → [x, y, z] d'un objet, pour la caméra
 //   info(id, state)      → fiche affichée quand on touche un objet
+//   prompt(ctx)          → facultatif : l'invite à afficher devant la commande, à la place de `$`
 //   words(cmd, ctx)      → morceaux de la commande, avec leur explication
 //   tries(state, ctx)    → essais libres proposés à la fin
 //   simulate(cmd, state) → { after, out } d'un essai libre
@@ -243,7 +244,7 @@ const Scene3d = (() => {
     // Où regarder : un objet pendant le film, l'ensemble avant et après
     function aim(rect) {
       const c = film.at(T), narrow = rect.width < 520, end = T >= film.total && !playing;
-      const f = end && !narrow && !film.close ? null : (end && film.home) || c.focus;
+      const f0 = end && !narrow && !film.close ? null : (end && film.home) || c.focus, f = f0 && f0[2] && !narrow ? null : f0; // [où, largeur, vrai] : l'ensemble sur grand écran
       if (!f) {
         const v = decor.view(film), w = v.max[0] - v.min[0], h = v.max[1] - v.min[1];
         return { x: (v.min[0] + v.max[0]) / 2, y: (v.min[1] + v.max[1]) / 2, span: Math.max(w, h * rect.width / rect.height) };
@@ -303,13 +304,15 @@ const Scene3d = (() => {
       [...tagBox.children].forEach(b => { if (!seen.has(b.dataset.id)) b.remove(); });
     }
 
+    // L'invite devant la commande : `$ `, ou celle du décor (`R1#`, sans espace, comme sur un vrai équipement)
+    const ps1 = () => { const p = decor.prompt ? decor.prompt(ctx) : '$'; return p ? `<span class="viz-prompt">${esc(p)}</span>${p === '$' ? ' ' : ''}` : ''; };
     function chrome() {
       const c = film.at(T), end = T >= film.total;
       const head = end && !playing && film.done ? film.done : [c.title, c.text];
       if (shownChapter !== head[0] + head[1]) {
         shownChapter = head[0] + head[1];
-        root.querySelector('.fs-say b').innerHTML = esc(head[0]).replace(/`([^`]+)`/g, '<code>$1</code>');
-        root.querySelector('.fs-say span').innerHTML = esc(head[1]).replace(/`([^`]+)`/g, '<code>$1</code>');
+        root.querySelector('.fs-say b').innerHTML = formatInlineCode(head[0]);
+        root.querySelector('.fs-say span').innerHTML = formatInlineCode(head[1]);
       }
       const label = playing ? 'Pause' : end ? 'Revoir' : 'Lecture';
       if (el('play').dataset.l !== label) { el('play').dataset.l = label; el('play').innerHTML = icon(playing ? 'pause' : end ? 'rotate-ccw' : 'play', 15) + ' ' + label; }
@@ -324,7 +327,7 @@ const Scene3d = (() => {
           if (playing && n > shownLines && shownLines >= 0) sound('line');
           shownLines = n;
           term.style.display = ctx.cmd ? '' : 'none';
-          term.innerHTML = ctx.cmd ? `<span class="viz-prompt">$</span> ${esc(ctx.shown || ctx.cmd)}` + (n ? '\n' + ctx.out.slice(0, n).map(esc).join('\n') : '') : '';
+          term.innerHTML = ctx.cmd ? ps1() + esc(ctx.shown || ctx.cmd) + (n ? '\n' + ctx.out.slice(0, n).map(esc).join('\n') : '') : '';
           term.scrollTop = playing ? term.scrollHeight : 0; // sortie longue : on suit la dernière ligne pendant le film
         }
       }
@@ -352,7 +355,7 @@ const Scene3d = (() => {
       const card = el('card'), info = id && decor.info(id, film, T >= film.total);
       card.hidden = !info;
       if (info) {
-        card.innerHTML = `<button type="button" class="fs-x" aria-label="Fermer">${icon('x', 16)}</button><h3>${esc(info.title)}</h3><p>${esc(info.text).replace(/`([^`]+)`/g, '<code>$1</code>')}</p>`
+        card.innerHTML = `<button type="button" class="fs-x" aria-label="Fermer">${icon('x', 16)}</button><h3>${esc(info.title)}</h3><p>${formatInlineCode(info.text)}</p>`
           + (info.code ? `<pre>${esc(info.code)}</pre>` : '')
           + (info.tries && info.tries.length ? `<div class="fs-card-acts">${info.tries.map((t, i) => `<button type="button" data-try="${i}">${esc(t.label)}</button>`).join('')}</div>` : '');
         card.querySelector('.fs-x').addEventListener('click', () => select(null));
@@ -378,7 +381,7 @@ const Scene3d = (() => {
     function paintCommand() {
       const found = ctx.cmd ? decor.words(ctx.cmd, ctx) : [], words = !found.length && ctx.free ? [{ text: ctx.cmd }] : found, box = el('cmd');
       box.hidden = !words.length;
-      box.innerHTML = '<span class="viz-prompt">$</span>' + words.map((w, i) => w.help
+      box.innerHTML = ps1() + words.map((w, i) => w.help
         ? `<button type="button" data-w="${i}" aria-expanded="false">${esc(w.text)}</button>` : `<span>${esc(w.text)}</span>`).join('')
         + (ctx.free ? `<button type="button" class="fs-back">${icon('undo', 14)} Revenir à la leçon</button>` : '');
       box.querySelectorAll('[data-w]').forEach(b => b.addEventListener('click', () => {
@@ -390,7 +393,7 @@ const Scene3d = (() => {
         b.setAttribute('aria-expanded', 'true');
         const h = document.createElement('p');
         h.className = 'fs-help';
-        h.innerHTML = esc(w.help).replace(/`([^`]+)`/g, '<code>$1</code>');
+        h.innerHTML = formatInlineCode(w.help);
         if (w.drop) {
           const t = document.createElement('button');
           t.type = 'button';

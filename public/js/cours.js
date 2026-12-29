@@ -7,7 +7,7 @@
 
 const PROGRESS_KEY = 'devarena_courses_progress';
 // Modules à scène vivante (décor en relief, un film par commande)
-const LIVE_SCENES = { docker: createDockerScene, k8s: createK8sScene, git: createGitScene, linux: createLinuxScene, net: createNetScene, tf: createTfScene, ans: createAnsScene, aws: createAwsScene };
+const LIVE_SCENES = { docker: createDockerScene, k8s: createK8sScene, git: createGitScene, linux: createLinuxScene, net: createNetScene, tf: createTfScene, ans: createAnsScene, aws: createAwsScene, cisco: createCiscoScene };
 const $ = id => document.getElementById(id);
 
 let course = null;      // catalogue { modules: [...] } : leçons sans leur contenu
@@ -185,6 +185,7 @@ function isAcceptedCmd(step, typed) {
   const t = normalizeCmd(typed);
   if (!t) return false;
   if (t === normalizeCmd(step.cmd)) return true;
+  if (scene && scene.accepts && scene.accepts(stepIndex, t)) return true;
   if ((step.alt || []).some(a => t === normalizeCmd(a))) return true;
   return !!step.match && new RegExp(step.match).test(t);
 }
@@ -214,6 +215,7 @@ function showStep(i, animate) {
   const ran = !hasCmd || stepRan[i];
   const input = $('step-input');
   $('step-form').style.display = hasCmd ? '' : 'none';
+  document.querySelector('#step-form .lab-ps1').textContent = hasCmd && scene.prompt ? scene.prompt(i) : '$';
   input.value = hasCmd && ran ? step.cmd : '';
   input.disabled = ran;
   $('step-run').disabled = ran;
@@ -247,9 +249,11 @@ function submitCommand(ev) {
   playSound('playWrong');
   const t = normalizeCmd(typed).split(' ');
   const want = normalizeCmd(step.cmd).split(' ');
-  setFeedback(t[0] === want[0] && t[1] === want[1]
+  const said = scene.refusal && scene.refusal(stepIndex, normalizeCmd(typed)); // le message que l'équipement afficherait
+  setFeedback((t[0] === want[0] && t[1] === want[1]
     ? 'Presque : la bonne commande, mais vérifie les options ou le nom.'
-    : t[0] === want[0] ? 'Le bon outil, mais pas la bonne sous-commande.' : 'Ce n\'est pas la commande attendue. Relis l\'explication.', 'ko');
+    : t[0] === want[0] ? 'Le bon outil, mais pas la bonne sous-commande.' : 'Ce n\'est pas la commande attendue. Relis l\'explication.')
+    + (said ? ` L'équipement répondrait : ${said}` : ''), 'ko');
   if (attempts >= 2) $('step-reveal').style.display = '';
 }
 
