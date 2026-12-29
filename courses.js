@@ -56,17 +56,15 @@ function lessonErrors(l, m, labIds) {
     const at = `étape ${i + 1}`;
     if (!st || !text(st.say)) return errors.push(`${at} : texte manquant.`);
     const s = st.state;
-    const scene = s && typeof s === 'object' && (m.scene === 'zones'
-      ? s.zones && typeof s.zones === 'object' && Object.keys(s.zones).every(z => (m.zones || []).some(d => d.id === z))
-      : m.scene === 'k8s' ? !s.zones && ['pods', 'objects', 'files', 'spaces', 'addons'].every(k => s[k] === undefined || Array.isArray(s[k]))
-      : m.scene === 'linux' ? !s.zones && typeof s.cwd === 'string' && Array.isArray(s.fs) && s.fs.every(f => f && typeof f.p === 'string')
-      : m.scene === 'net' ? !s.zones && typeof s.topo === 'string' && Array.isArray(s.hosts) && s.hosts.every(h => h && typeof h.id === 'string' && Array.isArray(h.ifs))
-      : m.scene === 'tf' ? !s.zones && ['files', 'real', 'tf', 'got'].every(k => s[k] && typeof s[k] === 'object' && !Array.isArray(s[k])) && !!s.tf[s.ws]
-      : m.scene === 'ans' ? !s.zones && ['files', 'm', 'vault', 'coll'].every(k => s[k] && typeof s[k] === 'object' && !Array.isArray(s[k])) && !!s.m.localhost
-      : m.scene === 'aws' ? !s.zones && ['files', 'vars', 'r'].every(k => s[k] && typeof s[k] === 'object' && !Array.isArray(s[k])) && typeof s.t === 'number'
-      : m.scene === 'cisco' ? !s.zones && !!s.devs && !!s.con && !!s.devs[s.con.d] && typeof s.con.m === 'string' && Array.isArray(s.wires) && s.wires.every(w => s.devs[w[0]] && s.devs[w[2]])
-      : m.scene === 'supa' ? !s.zones && ['files', 'vars', 'db', 'svc'].every(k => s[k] && typeof s[k] === 'object' && !Array.isArray(s[k])) && ['t', 'v', 'f', 'y', 'p'].every(k => s.db[k] && typeof s.db[k] === 'object')
-      : m.scene === 'mon' ? !s.zones && ['files', 'vars', 'am'].every(k => s[k] && typeof s[k] === 'object' && !Array.isArray(s[k])) && Array.isArray(s.log) && typeof s.at === 'number'
+    const scene = s && typeof s === 'object' && (m.scene === 'k8s' ? ['pods', 'objects', 'files', 'spaces', 'addons'].every(k => s[k] === undefined || Array.isArray(s[k]))
+      : m.scene === 'linux' ? typeof s.cwd === 'string' && Array.isArray(s.fs) && s.fs.every(f => f && typeof f.p === 'string')
+      : m.scene === 'net' ? typeof s.topo === 'string' && Array.isArray(s.hosts) && s.hosts.every(h => h && typeof h.id === 'string' && Array.isArray(h.ifs))
+      : m.scene === 'tf' ? ['files', 'real', 'tf', 'got'].every(k => s[k] && typeof s[k] === 'object' && !Array.isArray(s[k])) && !!s.tf[s.ws]
+      : m.scene === 'ans' ? ['files', 'm', 'vault', 'coll'].every(k => s[k] && typeof s[k] === 'object' && !Array.isArray(s[k])) && !!s.m.localhost
+      : m.scene === 'aws' ? ['files', 'vars', 'r'].every(k => s[k] && typeof s[k] === 'object' && !Array.isArray(s[k])) && typeof s.t === 'number'
+      : m.scene === 'cisco' ? !!s.devs && !!s.con && !!s.devs[s.con.d] && typeof s.con.m === 'string' && Array.isArray(s.wires) && s.wires.every(w => s.devs[w[0]] && s.devs[w[2]])
+      : m.scene === 'supa' ? ['files', 'vars', 'db', 'svc'].every(k => s[k] && typeof s[k] === 'object' && !Array.isArray(s[k])) && ['t', 'v', 'f', 'y', 'p'].every(k => s.db[k] && typeof s.db[k] === 'object')
+      : m.scene === 'mon' ? ['files', 'vars', 'am'].every(k => s[k] && typeof s[k] === 'object' && !Array.isArray(s[k])) && Array.isArray(s.log) && typeof s.at === 'number'
       : m.scene === 'docker' ? Array.isArray(s.images) && Array.isArray(s.containers) : Array.isArray(s.work) && Array.isArray(s.commits));
     if (!scene) errors.push(`${at} : scène invalide.`);
     if (st.out !== undefined && (!Array.isArray(st.out) || st.out.some(x => typeof x !== 'string'))) errors.push(`${at} : la sortie doit être une liste de lignes.`);

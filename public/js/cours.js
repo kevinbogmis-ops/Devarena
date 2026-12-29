@@ -165,14 +165,6 @@ function renderModule(m) {
 // --- Visualisation ---
 
 let scene = null;
-function renderViz(state, prev) { scene.render(state, prev); }
-
-function renderTerm(cmd, out) {
-  const term = $('viz-term');
-  if (!cmd) { term.textContent = ''; term.style.display = 'none'; return; }
-  term.style.display = '';
-  term.innerHTML = `<span class="viz-prompt">$</span> ${escapeHtmlCommon(cmd)}` + (out && out.length ? '\n' + out.map(escapeHtmlCommon).join('\n') : '');
-}
 
 // --- Vue 2 : une leçon ---
 
@@ -224,18 +216,8 @@ function showStep(i, animate) {
   $('step-next').disabled = !ran;
   $('step-next').innerHTML = (i === n - 1 ? 'Terminer' : 'Suivant') + ' ' + icon('arrow-right');
 
-  const before = i > 0 ? lesson.steps[i - 1].state : null;
-  if (scene.live) {
-    scene.step(i, !ran ? 'wait' : animate ? 'play' : 'end');
-    if (!ran && !isTouch()) input.focus({ preventScroll: true });
-  } else if (ran) {
-    renderViz(step.state, animate ? before : null);
-    renderTerm(step.cmd, step.out);
-  } else {
-    renderViz(before || step.state, null);
-    renderTerm(null);
-    if (!isTouch()) input.focus({ preventScroll: true });
-  }
+  scene.step(i, !ran ? 'wait' : animate ? 'play' : 'end');
+  if (!ran && !isTouch()) input.focus({ preventScroll: true });
 }
 
 function submitCommand(ev) {
@@ -258,7 +240,6 @@ function submitCommand(ev) {
 }
 
 function completeStep(typed) {
-  const step = lesson.steps[stepIndex];
   stepRan[stepIndex] = true;
   playSound('playCorrect');
   $('step-input').disabled = true;
@@ -267,14 +248,8 @@ function completeStep(typed) {
   setFeedback('Bien joué, commande exécutée.', 'ok');
   $('step-next').disabled = false;
   $('step-next').focus({ preventScroll: true });
-  if (scene.live) {
-    scene.step(stepIndex, 'play', normalizeCmd(typed));
-    revealScene();
-    return;
-  }
-  const before = stepIndex > 0 ? lesson.steps[stepIndex - 1].state : null;
-  renderViz(step.state, before);
-  renderTerm(normalizeCmd(typed), step.out);
+  scene.step(stepIndex, 'play', normalizeCmd(typed));
+  revealScene();
 }
 
 // Petit écran : la scène est sous le texte, on l'amène à l'écran quand elle s'anime
@@ -310,10 +285,7 @@ async function openLesson(id) {
   lessonModule = mod;
   stepRan = [];
   stopScene();
-  scene = mod.scene === 'zones' ? createZonesScene($('viz'), mod.zones)
-    : LIVE_SCENES[mod.scene]($('viz'), lesson, { term: $('viz-term'), onNext: () => { goNext(); $('view-lesson').scrollIntoView({ block: 'start' }); } });
-  $('viz-legend').style.display = scene.live ? 'none' : '';
-  $('lesson-steps-view').classList.toggle('has-live-scene', !!scene.live);
+  scene = LIVE_SCENES[mod.scene]($('viz'), lesson, { term: $('viz-term'), onNext: () => { goNext(); $('view-lesson').scrollIntoView({ block: 'start' }); } });
   $('view-list').style.display = 'none';
   $('view-lesson').style.display = '';
   $('lesson-title').textContent = lesson.title;
@@ -330,7 +302,7 @@ async function openLesson(id) {
 // la scène garde toute la hauteur libre. Sur téléphone, la sortie reste sous la scène.
 const WIDE = window.matchMedia('(min-width: 861px) and (min-height: 640px), (min-width: 1200px) and (min-height: 520px)');
 function fitLesson() {
-  const fit = !!(scene && scene.live) && $('lesson-steps-view').style.display !== 'none';
+  const fit = !!scene && $('lesson-steps-view').style.display !== 'none';
   document.body.classList.toggle('is-lesson-fit', fit);
   const term = $('viz-term'), left = fit && WIDE.matches;
   if (left) $('step-form').after(term); else $('viz').after(term);
@@ -338,7 +310,7 @@ function fitLesson() {
 
 // Une scène vivante a une boucle d'animation : on l'arrête en quittant la leçon
 function stopScene() {
-  if (scene && scene.stop) scene.stop();
+  if (scene) scene.stop();
   scene = null;
 }
 

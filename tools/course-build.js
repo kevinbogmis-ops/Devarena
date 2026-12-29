@@ -84,10 +84,8 @@ const lessons = spec.lessons.map((L, n) => {
   }
   const lesson = { ...L, id };
   const outs = runLesson(lesson);
-  let state = JSON.parse(JSON.stringify({ zones: lesson.init || {} }));
   const steps = lesson.steps.map((s, i) => {
-    if (s.z) state = { zones: { ...state.zones, ...JSON.parse(JSON.stringify(s.z)) } };
-    const st = { say: s.say, state: JSON.parse(JSON.stringify(state)) };
+    const st = { say: s.say, state: null }; // rempli plus bas par spec.states
     if (s.cmd) {
       st.cmd = s.cmd;
       if (s.alt) st.alt = s.alt;
@@ -100,7 +98,7 @@ const lessons = spec.lessons.map((L, n) => {
     if (s.title) st.title = s.title;
     return st;
   });
-  if (spec.states) spec.states(id, steps).forEach((s, i) => { steps[i].state = s; }); // scène vivante : états structurés
+  spec.states(id, steps).forEach((s, i) => { steps[i].state = s; }); // scène vivante : états structurés
   const quiz = (L.quiz || []).map(([qq, opts, why], k) => {
     const rot = (n * 3 + k * 2 + 1) % 4; // la bonne réponse est donnée en premier, puis déplacée
     const o = opts.slice(); const right = o.shift(); o.splice(rot, 0, right);
@@ -117,7 +115,7 @@ if (process.env.PARTIAL) { const have = new Set(lessons.map(l => l.id)); section
 // Les labs sont rattachés après coup (tools/labs-*.js) : une reconstruction ne doit pas les perdre
 const linked = new Map((JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'courses.json'), 'utf8')).modules.find(m => m.id === modId)?.lessons || []).map(l => [l.id, l.labs]));
 lessons.forEach(l => { if (!l.labs?.length && linked.get(l.id)?.length) l.labs = linked.get(l.id); });
-const mod = { id: modId, category: spec.module.category, scene: spec.module.scene || 'zones', title: spec.module.title, intro: spec.module.intro, more: spec.module.more, zones: spec.module.zones, lessons, sections };
+const mod = { id: modId, category: spec.module.category, scene: spec.module.scene, title: spec.module.title, intro: spec.module.intro, more: spec.module.more, lessons, sections };
 const idx = modules.modules.findIndex(m => m.id === modId);
 if (idx >= 0) modules.modules[idx] = mod; else modules.modules.push(mod);
 fs.writeFileSync(COURSES, JSON.stringify(modules, null, 2) + '\n');
